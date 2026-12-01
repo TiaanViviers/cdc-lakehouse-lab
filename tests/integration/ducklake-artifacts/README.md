@@ -65,7 +65,8 @@ umount /mnt/probe
 poweroff
 ```
 
-Expect exit 0, exact engine and extension identities, exact payload, wrong-build
-and signature rejection, PostgreSQL format 1.0, and the cleanup marker. Preserve
+Expect exit 0, denial of a file open on the PostgreSQL bootstrap secret by the
+actual client UID/GID, exact engine and extension identities, exact payload,
+wrong-build and signature rejection, PostgreSQL format 1.0, and the cleanup marker. Preserve
 console evidence before disposing of the overlay. If cleanup reports uncertainty,
 retain the guest evidence and protections and power off under the same lease.

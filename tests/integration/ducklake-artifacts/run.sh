@@ -107,12 +107,14 @@ ext[-1] ^= 1
 (root / "tampered/ducklake.duckdb_extension").write_bytes(ext)
 PY
 chmod a+r "$work"/{extensions,wrong,tampered}/*
-for role in admin writer reader; do
+install -d -m 0700 "$work/bootstrap"
+openssl rand -hex 24 > "$work/bootstrap/admin"
+for role in writer reader; do
     openssl rand -hex 24 > "$work/$role"
 done
 chown 65534:65534 "$work"/{writer,reader}
-# The image entrypoint reads this mount during initialization.
-chmod 0444 "$work/admin"
+# Only the PostgreSQL container receives the file as a bind mount.
+chmod 0444 "$work/bootstrap/admin"
 
 net=$(d network create --internal --ipv6 --label "$label" \
     --opt "com.docker.network.bridge.name=$bridge" "$project")
@@ -131,7 +133,7 @@ pg=$(d run -d --pull=never --name "$project-db" --label "$label" --network "$net
     --tmpfs /var/run/postgresql:size=8m --tmpfs /tmp:size=8m \
     --log-driver json-file --log-opt max-size=1m --log-opt max-file=2 \
     --mount "type=volume,src=$volume,dst=/var/lib/postgresql/data" \
-    --mount "type=bind,src=$work/admin,dst=/run/admin,readonly" \
+    --mount "type=bind,src=$work/bootstrap/admin,dst=/run/admin,readonly" \
     -e POSTGRES_PASSWORD_FILE=/run/admin -e POSTGRES_DB=smoke \
     -e "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --wal-segsize=8" \
     --health-cmd 'pg_isready -h 127.0.0.1 -d smoke -U postgres -t 1' \
@@ -174,11 +176,13 @@ test "$pid" -gt 1
 test -n "$ip"
 cp "$here/smoke.py" "$work/smoke.py"
 chmod 0444 "$work/smoke.py"
+test -s "$work/bootstrap/admin"
 client_started=1
 systemd-run --quiet --wait --pipe --collect --unit="$project" --working-directory="$work" \
     -p RuntimeMaxSec=75 -p TimeoutStopSec=3 -p MemoryMax=384M -p CPUQuota=75% -p TasksMax=64 -p LimitCORE=0 \
     nsenter -t "$pid" -n -S 65534 -G 65534 env -i HOME="$work" PYTHONPATH="$work/wheel" \
-    PATH=/usr/bin:/bin python3 -X faulthandler -B -u "$work/smoke.py" "$ip" "$work/writer" "$work/reader" </dev/null
+    PATH=/usr/bin:/bin python3 -X faulthandler -B -u "$work/smoke.py" "$ip" "$work/writer" "$work/reader" \
+    "$work/bootstrap/admin" </dev/null
 
 observed=$(admin -At <<'SQL'
 SELECT current_setting('server_version_num'), current_database(), current_setting('max_connections');

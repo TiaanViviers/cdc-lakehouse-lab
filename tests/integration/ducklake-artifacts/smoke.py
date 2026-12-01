@@ -8,7 +8,13 @@ import sys
 import duckdb
 
 root = Path.cwd()
-catalog_ip, writer_file, reader_file = sys.argv[1:]
+catalog_ip, writer_file, reader_file, admin_file = sys.argv[1:]
+assert os.geteuid() == os.getegid() == 65534
+try:
+    with Path(admin_file).open("rb"):
+        raise SystemExit("STOP: DuckDB client can open the PostgreSQL bootstrap secret")
+except PermissionError:
+    print("PASS: PostgreSQL bootstrap secret inaccessible to client UID/GID 65534")
 assert sys.version_info[:3] == (3, 12, 3), sys.version
 assert duckdb.__version__ == "1.5.6", duckdb.__version__
 print("CPython", sys.version.split()[0], "wheel", duckdb.__version__)
