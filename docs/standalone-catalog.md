@@ -162,3 +162,7 @@ cleanup, leave the firewall in place and power off under the same lease.
 Unmount the ISO and power down before releasing the lock. The normal replacement
 operation preserves volumes within a scenario. The outer lab run owns and
 deletes its disposable volumes at the end.
+
+## Handover to a transformation worker
+
+Retain the catalog UUID, numeric input version, stream, generation, certified sequence and prefix digest with the run. Keep referenced objects and catalog versions available through retry and verification. Use the existing guarded client and verify both the catalog identity and a signed file read from the new process. Treat an expired cut, partial restore or failed identity check as a stopped run. The worker admission experiment is [4.3](../backlog/phase-4.md#43-verify-a-scheduled-worker-reads-a-certified-bronze-cut).
