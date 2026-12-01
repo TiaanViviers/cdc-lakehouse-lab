@@ -100,14 +100,13 @@ def run(config):
   waits. Use that directory only for coordination signals. Use separate processes for PostgreSQL login switching because
   the scanner uses process-local libpq credentials. See the [transaction
   scenario and staging procedure](experiments/EXP-030-ducklake-transactions.md#procedure).
-- **3.7** can use `catalog_replace` after quiescing both client slots. The
-  function replaces the catalog and object-store containers against the same
-  volumes, reruns bridge checks and validates the existing attachment.
-  `catalog_sample` records service peaks and stops on disk thresholds.
-  Preserve the reserved `_cdc_lab/catalog-id` key in matched backups and
-  exclude it from cleanup inventories. Run destructive fault and restore
-  tests only in their disposable project. Fresh runs generate a new UUID
-  even when their numeric snapshots coincide.
+- **3.7** runs the [maintenance and recovery scenario](experiments/EXP-031-ducklake-maintenance-recovery.md#procedure-and-expected-results)
+  against its own fresh catalog and bucket. The scenario uses the two client
+  slots for attended fault barriers and `catalog_sample` for service peaks
+  and disk thresholds. It protects the reserved `_cdc_lab/catalog-id` key
+  during cleanup and verifies the catalog and object backup pair at a
+  quiescent cut. Fresh runs generate a new UUID even when their numeric
+  snapshots coincide.
 
 Each Compose client is bounded to 40 seconds. `catalog_cli` accepts up to
 64 KiB of SQL characters on stdin and uses CSV output without headers. Python

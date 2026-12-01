@@ -146,3 +146,23 @@ R29 verified fresh format 1.0 metadata and separate authenticated writer and rea
 
 Source transaction completeness, recovery and Phase 3 gate review retain their
 separate acceptance conditions. [Transaction experiment](experiments/EXP-030-ducklake-transactions.md)
+
+### Phase 3 maintenance and recovery checkpoint (3.7)
+
+- **R06 and R07 — EXPERIMENT-VERIFIED for the bounded lifecycle.** Two inline
+  rows flushed to one managed Parquet object. Four small files compacted
+  into one while retained and current payloads stayed exact. Cleanup
+  preserved the full reachability set and signed object hashes. Matched
+  restoration recovered the same catalog and object data.
+- **R30 — EXPERIMENT-VERIFIED for the pre-commit interruption.** Killing the
+  staged writer preserved the published snapshot and hashes. An independent
+  read reconciled the result before one replay published the row.
+- **R31 — EXPERIMENT-VERIFIED for the quiescent disposable fixture.** Only the
+  designated cut expired. Guarded cleanup removed the expected scheduled
+  files and the controlled orphan. The catalog, object store and writer
+  fault checks recovered within their 60-second bounds. A same-UUID pairing
+  from different cuts failed on the missing Parquet, and matched restore
+  recovered the earlier exact state. Live backup, host-loss recovery and
+  the integrated repeatability gate remain open.
+
+[Maintenance and recovery experiment](experiments/EXP-031-ducklake-maintenance-recovery.md)
