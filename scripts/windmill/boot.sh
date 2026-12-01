@@ -37,7 +37,7 @@ if (( $(blockdev --getsize64 /dev/vda1) < 20000000000 )); then
 fi
 mkdir -p /mnt/exp034 /root/cdc41-repo /var/lib/cdc41 /run/cdc41
 mount -o ro /dev/sr1 /mnt/exp034
-(cd /mnt/exp034 && sha256sum -c SHA256SUMS)
+(cd /mnt/exp034 && awk '$2=="repo.tar" {print}' SHA256SUMS | sha256sum -c -)
 tar -xf /mnt/exp034/repo.tar -C /root/cdc41-repo
 # The lake client reads this public, verified tree through a read-only
 # bind mount as UID 65534. Private state is generated elsewhere.

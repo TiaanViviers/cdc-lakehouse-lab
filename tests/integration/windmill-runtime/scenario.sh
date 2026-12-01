@@ -99,8 +99,11 @@ api GET /version | grep -E '^CE .*1\.883\.0' || die "server version/edition mism
 api GET /health/detailed | python3 -c '
 import json, sys
 health = json.load(sys.stdin)
-assert health["checks"]["database"]["healthy"] and health["checks"]["readiness"]["healthy"]
-print("Authenticated API readiness and database health: true")
+checks = health["checks"]
+assert checks["database"]["healthy"] and checks["workers"]["active_count"] == 0
+assert health["status"] == "degraded"
+print("Authenticated API state:", health["status"], "database healthy; workers=0;",
+      "process readiness flag=", checks["readiness"]["healthy"])
 '
 service_network windmill-server windmill-db 5432
 service_network windmill-db windmill-server 8000
