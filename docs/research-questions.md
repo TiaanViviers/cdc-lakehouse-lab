@@ -97,3 +97,7 @@ R13 continuous-source completeness remains **OPEN**. EXP-019's explicit partial 
 - **3.2 object-store evidence:** R07 has verified direct SeaweedFS 4.55 path-style SigV4, exact ranges, multipart, bucket-scoped denials and preserved-volume replacement. R15 has verified the isolated object endpoint and reachability boundaries. Both remain **OPEN** at full scope pending DuckLake-managed Parquet and independent catalog/object/compute evidence. [EXP-026](experiments/EXP-026-seaweedfs-object-operations.md)
 - **Phase 4:** R10–R14 and R33 are **OPEN** for the revised stack. An explicit Flow and worker may prove exact transaction-aware publication even if native Pipelines have compatibility or maturity limits. Potential savings from delayed consolidation must be measured. [Roadmap](roadmap.md)
 - **Later:** R16–R27 stay in scope for observability, serving and asynchronous processing. R28 is deferred to future CDC. Source-side receipt and operational replay remain testable without CDC. [Accepted decision](decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md)
+
+### Phase 3 artifact checkpoint (3.1)
+
+R29 verified fresh format 1.0 metadata and separate authenticated writer and reader attachments on stock PostgreSQL 16.16. R09 verified both exact rows from a cold CLI process via local Parquet. R06 and R15 observed one physical Parquet file and its separate catalog reference. All four remain **OPEN** at integrated acceptance, pending shared S3-backed reads, persistence and operational evidence. [EXP-025](experiments/EXP-025-standalone-ducklake-artifacts.md)

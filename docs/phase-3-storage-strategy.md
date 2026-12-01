@@ -16,7 +16,7 @@ Checked on **2026-12-01**, targeting Linux amd64 and CPython 3.12.3. Upstream's 
 | Stock PostgreSQL 16.16-bookworm | Registry index in the compatibility matrix and Linux amd64 member `sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998`. [Registry tag](https://hub.docker.com/v2/repositories/library/postgres/tags/16.16-bookworm/) |
 | SeaweedFS 4.55 Community | Registry index in the compatibility matrix and Linux amd64 member `sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352`. [Registry tag](https://hub.docker.com/v2/repositories/chrislusf/seaweedfs/tags/4.55/) |
 
-The extension gzip footers identify `v1.5.6` and `linux_amd64`. Artifact inspection established availability and provenance. Ticket 3.1 will verify the wheel and CLI, signed extension loading, actual catalog format and role support in the isolated environment. Stage hash-verified media offline and stop on identity, signature, permission or version mismatch.
+The extension gzip footers identify `v1.5.6` and `linux_amd64`. Artifact inspection established availability and provenance. Ticket 3.1 verified both clients, all three signed extension builds, rejection controls, and independent role-scoped reads from a format 1.0 catalog on stock PostgreSQL 16.16 with local Parquet. The shared S3 path and persistent deployment are subsequent experiments. [EXP-025](experiments/EXP-025-standalone-ducklake-artifacts.md) Stage hash-verified media offline and stop on identity, signature, permission or version mismatch.
 
 ## Catalog and storage proof
 
