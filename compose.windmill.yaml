@@ -71,6 +71,9 @@ services:
 
   windmill-server:
     <<: *windmill
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - export SUPERADMIN_SECRET="$$(cat /run/secrets/api-admin)"; exec windmill
     environment:
       MODE: server
       BASE_URL: http://windmill-server:8000
@@ -78,7 +81,7 @@ services:
       DATABASE_URL_FILE: /run/secrets/server-db-url
       DATABASE_CONNECTIONS: "8"
       SYNC_CACHED_RT: "false"
-    secrets: [server-db-url]
+    secrets: [server-db-url, api-admin]
     depends_on:
       windmill-db:
         condition: service_healthy
@@ -136,3 +139,5 @@ secrets:
     file: ${WINDMILL_SERVER_DB_URL_FILE:?set the private server database URL file}
   worker-db-url:
     file: ${WINDMILL_WORKER_DB_URL_FILE:?set the private worker database URL file}
+  api-admin:
+    file: ${WINDMILL_API_ADMIN_FILE:?set the private API bootstrap token file}

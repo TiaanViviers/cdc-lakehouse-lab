@@ -1,0 +1,146 @@
+"""Submit and reconcile the bounded Flow cases from the server's network namespace."""
+
+import json
+from datetime import datetime
+from pathlib import Path
+import re
+import sys
+from time import monotonic, sleep
+from urllib.error import HTTPError
+from uuid import UUID
+
+from api import request_bytes
+
+WORKSPACE = "lab_runtime"
+PREFIX = f"/w/{WORKSPACE}"
+FLOW = "f/runtime/offline_probe"
+SCHEDULE = "f/runtime/offline_tick"
+PYTHON_SHA = "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230"
+
+
+def expect(test, label):
+    if not test:
+        raise SystemExit(f"STOP: {label}")
+
+
+def wait_for(check, seconds, label):
+    deadline = monotonic() + seconds
+    while monotonic() < deadline:
+        result = check()
+        if result:
+            return result
+        sleep(0.5)
+    raise SystemExit(f"STOP: {label} deadline ({seconds}s)")
+
+
+class Run:
+    def __init__(self, token):
+        self.token = token
+
+    def request(self, method, path, data=None, *, allow_missing=False):
+        try:
+            return request_bytes(
+                self.token, method, path, json.dumps(data).encode() if data is not None else None
+            )
+        except HTTPError as error:
+            if allow_missing and error.code == 404:
+                return None
+            raise SystemExit(f"{method} {path}: HTTP {error.code}") from None
+
+    def get(self, path, *, allow_missing=False):
+        payload = self.request("GET", path, allow_missing=allow_missing)
+        return json.loads(payload) if payload is not None else None
+
+    def completed(self, job_id):
+        UUID(job_id)
+        return self.get(f"{PREFIX}/jobs_u/completed/get/{job_id}", allow_missing=True)
+
+    def submit(self, root, out, outer_namespace):
+        self.request("POST", "/workspaces/create", {"id": WORKSPACE, "name": "Lab runtime"})
+        self.request("POST", f"{PREFIX}/folders/create", {"name": "runtime"})
+        flow = json.loads((root / "flow.json").read_text())
+        flow["value"]["modules"][0]["value"]["content"] = (root / "probe.py").read_text()
+        self.request("POST", f"{PREFIX}/flows/create", flow)
+        deploy = self.get(f"{PREFIX}/flows/deployment_status/p/{FLOW}")
+        dependency = wait_for(lambda: self.completed(deploy["job_id"]), 30, "deployment dependency")
+        expect(dependency["success"], "deployment dependency failed")
+        print("Deployment dependency", json.dumps(identity(dependency)), flush=True)
+
+        reply = self.request("POST", f"{PREFIX}/jobs/run/f/{FLOW}", {})
+        manual_id = str(UUID(reply.decode().strip().strip('"')))
+        manual = self.prove(manual_id, None, outer_namespace, 20)
+        self.request("POST", f"{PREFIX}/schedules/create", {
+            "path": SCHEDULE, "schedule": "0 * * * * *", "timezone": "UTC",
+            "script_path": FLOW, "is_flow": True, "enabled": True, "args": {},
+            "tag": "lab-runtime", "no_flow_overlap": True,
+        })
+        try:
+            def tick():
+                jobs = self.get(f"{PREFIX}/jobs/list?schedule_path={SCHEDULE}&per_page=5")
+                matches = [job for job in jobs if job.get("schedule_path") == SCHEDULE
+                           and job.get("script_path") == FLOW and not job.get("is_flow_step")]
+                expect(len(matches) <= 1, "more than one scheduled candidate")
+                return matches[0] if matches else None
+
+            queued = wait_for(tick, 15, "schedule queue insertion")
+            tick_id = queued["id"]
+            expect(tick_id != manual_id, "manual and scheduled job IDs match")
+            print("Scheduled queue", json.dumps(identity(queued)), flush=True)
+            scheduled = self.prove(tick_id, SCHEDULE, outer_namespace, 80)
+        finally:
+            self.request("POST", f"{PREFIX}/schedules/setenabled/{SCHEDULE}", {"enabled": False})
+        expect(manual[1]["worker"] == scheduled[1]["worker"], "steps routed to different workers")
+        out.write_text(json.dumps(manual + scheduled))
+
+    def prove(self, job_id, schedule, outer_namespace, seconds):
+        parent = wait_for(lambda: self.completed(job_id), seconds, "Flow completion")
+        expect(parent["success"] and parent.get("schedule_path") == schedule, "parent result or trigger mismatch")
+        module, = parent["flow_status"]["modules"]
+        expect(module["type"] == "Success", "Flow step did not succeed")
+        child = wait_for(lambda: self.completed(module["job"]), 4, "completed step record")
+        expect(child["success"] and child["parent_job"] == job_id and child["tag"] == "lab-runtime",
+               "child status, parent link or tag mismatch")
+        expect(child["worker"] == parent["worker"], "parent and step worker differ")
+        result = child["result"]
+        expect(
+            result == parent["result"]
+            and result["total"] == 42 and result["python_version"] == "3.12.16"
+            and result["python_sha256"] == PYTHON_SHA and result["pid"] > 0
+            and re.fullmatch(r"pid:\[\d+\]", result["pid_namespace"])
+            and result["pid_namespace"] != outer_namespace,
+            "exact payload or step PID namespace mismatch",
+        )
+        records = [identity(job, include_result=True) for job in (parent, child)]
+        print("Completed Flow", json.dumps(records), flush=True)
+        return records
+
+    def reconcile(self, saved):
+        for record in json.loads(saved.read_text()):
+            actual = self.completed(record["id"])
+            expect(actual and identity(actual, include_result=True) == record, "original job record changed")
+        print("Original manual and scheduled parent/step records retained after replacement", flush=True)
+
+
+def identity(job, *, include_result=False):
+    keys = ("id", "tag", "job_kind", "scheduled_for", "created_at", "started_at", "completed_at",
+            "duration_ms", "worker", "parent_job", "schedule_path", "success")
+    if include_result:
+        stamps = [datetime.fromisoformat(job[key]) for key in ("created_at", "started_at", "completed_at")]
+        expect(stamps == sorted(stamps), "non-monotonic job timestamps")
+        keys += ("result",)
+    return {key: job[key] for key in keys if key in job}
+
+
+def main():
+    token_file, mode, evidence, *arguments = sys.argv[1:]
+    run = Run(Path(token_file).read_text().strip())
+    if mode == "submit":
+        run.submit(Path(__file__).parent, Path(evidence), arguments[0])
+    elif mode == "reconcile":
+        run.reconcile(Path(evidence))
+    else:
+        raise SystemExit("invalid Flow mode")
+
+
+if __name__ == "__main__":
+    main()

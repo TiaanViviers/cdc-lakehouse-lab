@@ -13,4 +13,5 @@ def main():
         "python_version": ".".join(map(str, sys.version_info[:3])),
         "python_sha256": interpreter_sha256,
         "pid": os.getpid(),
+        "pid_namespace": os.readlink("/proc/self/ns/pid"),
     }
