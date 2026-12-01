@@ -181,7 +181,7 @@ Four independent pieces of work earn early starts because the probe is small, pu
 
 ### 2.10 Review Phase 2 findings and hand over to Phase 3
 
-**Current:** [#47 revised acceptance](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/47) requires the final negative closeout, ADR-004, a standalone Phase 3 plan and explicit approval before publication. The Phase 2 milestone remains open pending the [approved publication procedure](../docs/project-management.md#approved-phase-3-publication-and-phase-2-transition). The original acceptance below is retained as historical context.
+**Current:** [#47 revised acceptance](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/47) requires the final negative closeout, ADR-004, a standalone Phase 3 plan and explicit approval before publication. The Phase 3 issues are [published](phase-3.md#verified-publication). The Phase 2 milestone remains open pending the publication record merge. The original acceptance below is retained as historical context.
 
 **Type:** docs · **Research:** R01–R09, R13, R16 · **Dependencies:** D 1.9, D 2.9 and closure of all other Phase 2 work · **Begin:** once the Phase 2 gate and reviews are available. **Own:** Phase 2 closeout, docs/ADR/roadmap and later approved registry and board transition.
 

@@ -1,6 +1,6 @@
 # ADR-004 — Continue with a standalone lakehouse after the negative CDC investigation
 
-- **Status:** Accepted direction for the research lab, 2026-12-01. Phase 3 ticket publication awaits separate backlog approval.
+- **Status:** Accepted direction for the research lab, 2026-12-01. Phase 3 backlog approved and published. [Publication record](../../backlog/phase-3.md#verified-publication)
 - **Scope:** Phase 2 disposition, Phase 3 input and storage boundary, Phase 4 transformation direction
 - **Related research IDs:** R01–R16, R28–R33
 - **Supersedes:** [ADR-003](ADR-003-phase-2-gate-and-phase-3-boundary.md) transition prerequisites, proposed corrective revalidation, colocated writer/catalog, and held DuckPipe input for Phases 3 and 4.

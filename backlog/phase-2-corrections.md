@@ -8,7 +8,7 @@
 | 2.12 | [#60](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/60) | Ready |
 | 2.13 | [#61](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/61) | Backlog |
 
-The issues and ticket registry record the dependencies. Native GitHub blocked-by links include the two corrective prerequisites of 2.13 and all three corrective prerequisites of 2.10. Phase 3 publication remains pending under [the revised workflow](../docs/project-management.md#approved-phase-3-publication-and-phase-2-transition).
+The issues and ticket registry record the dependencies. Native GitHub blocked-by links include the two corrective prerequisites of 2.13 and all three corrective prerequisites of 2.10. Phase 3 issues are [published](phase-3.md#verified-publication). Final Phase 2 closure awaits the publication record merge.
 
 **Final dispositions (2026-12-01).** 2.11 completed as negative research with no verified feedback correction. 2.12 closed as not planned with a partial correction and an unresolved COPY boundary. 2.13 closed as not planned and the integrated gate was cancelled. All three are Done on Project 3 as closed work. **M2 unmet.** The original scope and acceptance criteria below are historical. [Closeout](../docs/phase-2-closeout.md#final-disposition)
  [Closeout](../docs/phase-2-closeout.md) · [Existing full M2 review](../docs/cdc-gate.md#review-the-full-m2-decision)

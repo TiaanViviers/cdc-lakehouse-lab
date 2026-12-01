@@ -1,6 +1,6 @@
 # Phase 2 closeout and handover review
 
-**2026-12-01 · Investigation concluded · M2 unmet.** The maintainer discontinued DuckPipe as the active CDC candidate. Standalone lakehouse research proceeds under [ADR-004](decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) independently of M2. [2.10 / #47](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/47) and Phase 2's administrative milestone remain open pending reviewed Phase 3 planning and approved publication.
+**2026-12-01 · Investigation concluded · M2 unmet.** The maintainer discontinued DuckPipe as the active CDC candidate. Standalone lakehouse research proceeds under [ADR-004](decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) independently of M2. [2.10 / #47](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/47) and Phase 2's administrative milestone remain open pending review and merge of the [Phase 3 publication record](../backlog/phase-3.md#verified-publication).
 
 ## Merged record
 
