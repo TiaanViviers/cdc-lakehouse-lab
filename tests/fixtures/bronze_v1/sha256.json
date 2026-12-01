@@ -1,0 +1,22 @@
+{
+  "legacy": {
+    "deliveries": "61beb3b9f772b7d42087408f272b451cf9b44c1b906ece30aa876df6a2257742",
+    "final_prefix": "d36f5edf12c93be6c9f70ddd30f6cb2e8d8db06ed7e750acf7030b906bdc6a1a"
+  },
+  "s04-rollback": {
+    "deliveries": "0edc25e2d85b77e3c1f9e109507d381458898c91855b39fabb436750bf137246",
+    "final_prefix": "ffe90c15ed8f8576e1327f5ecc638b60a11b8851afd4208f3706c76e6cf322d1"
+  },
+  "s05-b-abort": {
+    "deliveries": "829860cbe8895d238f9838302dfa88a32b3d38f829ffe9088bdebb8ce9c2da15",
+    "final_prefix": "a386b03f14538631c0e85ab03cab539f60a12742ca31955394e06ca814376d78"
+  },
+  "repeated-key": {
+    "deliveries": "80eaebdb05ae82cf5b34f7709b2ffefbb7c88cdcfdab38a47995a58c3b4fc7ed",
+    "final_prefix": "504d7a10dad2fae78d3bfcb20d1e39d6ed235f47fe37573dc783499a4679f939"
+  },
+  "zero-payments": {
+    "deliveries": "30083cde24ea277ea33231dbf8ac302499ffdee89c83f7bb247237648c8fabff",
+    "final_prefix": "9398dd5a4ad06334e8818529b29f1141a67f1b617cb0e495d893b95d094d3b11"
+  }
+}

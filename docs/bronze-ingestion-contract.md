@@ -32,3 +32,42 @@ Phase 4 consumes the normalized tables and cut tuple without transport knowledge
 - Confirm all parts of S04 together in the logical reconstruction after the marker. Check S04 rollback exclusion and S05 A-before-B intermediate state, including B-abort. Reuse checked-in expectations and independently declare expectations for supplemental cases.
 - Duplicate a row and a marker, then compare exact logical output and physical deliveries. Inject conflicting duplicates, wrong count/digest, missing ordinal, missing marker, an early marker and a later complete transaction beyond a gap. Confirm that a held prefix advances only after the missing evidence arrives.
 - Replay the delivery schedule from fresh state and compare manifest identities, payload digests, event order, exact keyed rows and reports. Compare one old and one new retained snapshot using an independent process. Snapshot IDs are local to their catalog.
+
+## Bounded offline fixture interface
+
+Issue 3.3 implements the fixture producer and independent reader in
+[`scripts/bronze`](../scripts/bronze). The [manifest](../scripts/bronze/manifest.json)
+fixes the workload revision, generation per published scenario, ordered relation scope,
+key columns, supported row schemas, baseline coverage and baseline payload digests.
+V1 business fields are non-null in the scoped schema. Absent operation images are JSON
+`null`. The source schema is `fixture` and the legacy scenario uses seed 42.
+
+- Run `python3 -m scripts.bronze.generate legacy` for physical deliveries in append order.
+  Other scenarios are `s04-rollback`, `s05-b-abort`, `repeated-key` and `zero-payments`.
+  Python callers can use `generate.delivery_batches(scenario)` to obtain the named
+  append batches; each item is a pair of the batch name and a list of deliveries.
+- Each line is compact UTF-8 JSON with sorted keys, literal Unicode and a single LF.
+  IDs are strings containing the compact JSON encoding of the identity tuple.
+  Baseline row positions contain the baseline ordinal. The baseline marker position
+  is empty. A change position contains the transaction sequence followed by the event
+  ordinal. Transaction and transaction marker positions contain the transaction sequence.
+  The final prefix digest hashes the baseline rows by ordinal followed by their marker,
+  then each certified transaction's changes by ordinal followed by its marker. All
+  logical digests omit `delivery_seq`.
+- To certify one exported view, call `verify.verify(deliveries, scenario=...,
+  catalog_id=..., snapshot_id=...)` or use `python3 -m scripts.bronze.verify SCENARIO FILE
+  --catalog-id ID --snapshot-id N`. The caller supplies the catalog identity and data
+  from the specific snapshot. The reader accepts unordered deliveries with unique
+  positive delivery numbers. It returns the cut, ordered logical prefix, reconstructed
+  rows and both customers' report rows, plus physical/unique counts and a reason for
+  stopping. A missing baseline returns a null cut. A missing transaction or ordinal
+  holds the previous cut. A malformed record, contradictory evidence or a digest
+  mismatch in a complete group raises a contract error even above a gap. A larger
+  plausible transaction count holds the prefix until there is evidence for every ordinal.
+- The input contract allows at most 128 deliveries of 4,096 bytes each, including LF
+  (512 KiB of JSONL), sequences 0–32, at most 32 row records per group and delivery
+  numbers 1–1,024. These are fixed lab fixture bounds. Verification runs with the
+  standard library and no services.
+
+See the [offline observations and reproduction commands](experiments/EXP-027-bronze-fixture.md).
+The loader and independent reads of retained DuckLake snapshots belong to 3.5.

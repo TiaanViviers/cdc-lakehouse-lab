@@ -1,0 +1,74 @@
+{
+  "contract_version": 1,
+  "stream_id": "synthetic-relational-v1",
+  "scenario_revision": {"fixture_version": "v1", "seed": 42, "bronze_revision": 1},
+  "source_schema": "fixture",
+  "relation_order": ["customers", "orders", "order_items", "payments"],
+  "relations": {
+    "customers": {
+      "key": ["customer_id"],
+      "schema_versions": {"1": {
+        "customer_id": "int", "code": "text", "name": "text",
+        "created_at": "utc_us", "updated_at": "utc_us"
+      }}
+    },
+    "orders": {
+      "key": ["order_id"],
+      "schema_versions": {"1": {
+        "order_id": "int", "customer_id": "int", "order_ref": "text", "status": "text",
+        "created_at": "utc_us", "updated_at": "utc_us"
+      }}
+    },
+    "order_items": {
+      "key": ["item_id"],
+      "schema_versions": {"1": {
+        "item_id": "int", "order_id": "int", "line_no": "int", "sku": "text",
+        "quantity": "int", "unit_cents": "int", "created_at": "utc_us", "updated_at": "utc_us"
+      }}
+    },
+    "payments": {
+      "key": ["payment_id"],
+      "schema_versions": {"1": {
+        "payment_id": "int", "order_id": "int", "payment_ref": "text", "amount_cents": "int",
+        "created_at": "utc_us", "updated_at": "utc_us"
+      }}
+    }
+  },
+  "baseline_profiles": {
+    "standard": {
+      "relation_counts": {"customers": 2, "orders": 2, "order_items": 2, "payments": 1},
+      "expected_count": 7
+    },
+    "zero-payments": {
+      "relation_counts": {"customers": 2, "orders": 2, "order_items": 2, "payments": 0},
+      "expected_count": 6
+    }
+  },
+  "scenarios": {
+    "legacy": {
+      "generation_id": "v1-seed42-legacy",
+      "baseline_profile": "standard",
+      "baseline_sha256": "0791d80fa1f805f43027a3b5ef15e4e90fbb9abf145ddaff1a0fe580e258f8bf"
+    },
+    "s04-rollback": {
+      "generation_id": "v1-seed42-s04-rollback",
+      "baseline_profile": "standard",
+      "baseline_sha256": "28430f70493f7755c3c3f280fd51f34e7ec05dee51444c0fa2dfcf26dcb38a1d"
+    },
+    "s05-b-abort": {
+      "generation_id": "v1-seed42-s05-b-abort",
+      "baseline_profile": "standard",
+      "baseline_sha256": "337c5d0d8ff9c23ee87d41e1eb98af536d03129908d1dc2a537427422ebbf15d"
+    },
+    "repeated-key": {
+      "generation_id": "v1-seed42-repeated-key",
+      "baseline_profile": "standard",
+      "baseline_sha256": "3086df05cfe166d4c4a74bc4d28a131d961e33fa24299e8f701216da8b2bf8c6"
+    },
+    "zero-payments": {
+      "generation_id": "v1-seed42-zero-payments",
+      "baseline_profile": "zero-payments",
+      "baseline_sha256": "02e199d6b4d8f8dc20b4e2087c0f220412d26d8d24b90ddbab9f5a7f78173fa5"
+    }
+  }
+}

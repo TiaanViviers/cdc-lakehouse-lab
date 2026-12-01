@@ -89,7 +89,11 @@ Ticket 1.6 verified exact S04, A-only and S05 visibility from an independent sou
 
 **M2 unmet.** R02 general concurrent COPY remains **BLOCKED**. EXP-023 corrected the witnessed equality case in a candidate and demonstrated a separate slot-initialization miss. R03 retains exact held values and tested recovery results. EXP-022 reproduced the sparse stall, including exact same-slot recovery under its delayed-flush control. R04/R05 safe advancing feedback and steady-state retention remain unresolved. No integrated corrective revalidation ran. R08 and the DuckPipe-specific part of R09 remain historical **OPEN** questions. [Final disposition](phase-2-closeout.md#final-disposition)
 
-R13 continuous-source completeness remains **OPEN**. EXP-019's explicit partial versions preclude treating the latest lake snapshot as a known complete source boundary. The synthetic contract supplies its own verifiable completion evidence and has yet to be tested. [Cutoff findings](bronze-snapshot-cutoffs.md) · [Synthetic contract](bronze-ingestion-contract.md)
+R13 continuous-source completeness remains **OPEN**. EXP-019's explicit partial versions preclude treating the latest lake snapshot as a known complete source boundary. [Cutoff findings](bronze-snapshot-cutoffs.md) · [Synthetic contract](bronze-ingestion-contract.md)
+
+## Phase 3 offline fixture evidence
+
+The synthetic prefix check for R13 and R32 is **EXPERIMENT-VERIFIED** for bounded offline views. It held the exact S03 rows while S04 was incomplete and S05-A was already present, then admitted both commits after the last S04 ordinal arrived. Fresh processes reproduced exact ordered events, keyed rows and reports on old and new local views. R13 and R32 remain **OPEN** at their retained-lake acceptance conditions. [Offline fixture and replay evidence](experiments/EXP-027-bronze-fixture.md)
 
 ## Active and deferred research
 

@@ -1,0 +1,52 @@
+{
+  "S05-A": {
+    "legacy_checkpoint": "S05",
+    "replacements": {
+      "payments": [
+        {"payment_id": 301, "order_id": 20, "payment_ref": "P301", "amount_cents": 500, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"},
+        {"payment_id": 302, "order_id": 30, "payment_ref": "P302", "amount_cents": 400, "created_at": "2026-01-01T00:04:00Z", "updated_at": "2026-01-01T00:04:00Z"}
+      ]
+    }
+  },
+  "S04-rollback-after-A": {
+    "legacy_checkpoint": "S03",
+    "replacements": {
+      "order_items": [
+        {"item_id": 101, "order_id": 10, "line_no": 1, "sku": "A", "quantity": 4, "unit_cents": 300, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:05:00Z"},
+        {"item_id": 201, "order_id": 20, "line_no": 1, "sku": "B", "quantity": 1, "unit_cents": 500, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}
+      ],
+      "report": [
+        {"customer_id": 1, "order_count": 1, "item_total_cents": 1200},
+        {"customer_id": 2, "order_count": 1, "item_total_cents": 500}
+      ]
+    }
+  },
+  "S04-rollback-after-B": {
+    "legacy_checkpoint": "S04-rollback-after-A",
+    "replacements": {
+      "payments": [
+        {"payment_id": 301, "order_id": 20, "payment_ref": "P301", "amount_cents": 500, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"},
+        {"payment_id": 303, "order_id": 10, "payment_ref": "P303", "amount_cents": 200, "created_at": "2026-01-01T00:05:00Z", "updated_at": "2026-01-01T00:05:00Z"}
+      ]
+    }
+  },
+  "repeated-key": {
+    "legacy_checkpoint": "S06",
+    "intermediate_row": {"item_id": 101, "order_id": 10, "line_no": 1, "sku": "A", "quantity": 6, "unit_cents": 300, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:07:00Z"},
+    "replacements": {
+      "order_items": [
+        {"item_id": 101, "order_id": 10, "line_no": 1, "sku": "A", "quantity": 5, "unit_cents": 300, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:07:00Z"},
+        {"item_id": 201, "order_id": 20, "line_no": 1, "sku": "B", "quantity": 1, "unit_cents": 500, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"},
+        {"item_id": 301, "order_id": 30, "line_no": 1, "sku": "C", "quantity": 2, "unit_cents": 200, "created_at": "2026-01-01T00:04:00Z", "updated_at": "2026-01-01T00:04:00Z"}
+      ],
+      "report": [
+        {"customer_id": 1, "order_count": 2, "item_total_cents": 1900},
+        {"customer_id": 2, "order_count": 1, "item_total_cents": 500}
+      ]
+    }
+  },
+  "zero-payments": {
+    "legacy_checkpoint": "S00",
+    "replacements": {"payments": []}
+  }
+}
