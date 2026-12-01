@@ -10,7 +10,7 @@
 echo 'Maintenance bounds: 32 snapshots and 32 keys, 32 KiB per Parquet, 256 KiB for each backup half, 12s barriers, 15s per dump/restore, 60s per fault recovery and one writer replay. No HTTP retries and one DuckLake metadata attempt in probe clients.'
 maintenance_scenario=$CATALOG_SCENARIO_DIR
 export CATALOG_SCENARIO_DIR="$CATALOG_REPO_DIR/tests/integration/bronze-loader"
-BRONZE_TRIAL=replay source "$CATALOG_SCENARIO_DIR/run.sh"
+BRONZE_TRIAL=${MAINTENANCE_BRONZE_TRIAL:-replay} source "$CATALOG_SCENARIO_DIR/run.sh"
 export CATALOG_SCENARIO_DIR="$maintenance_scenario"
 
 mclient() { catalog_python "$1" scenario.py "${@:2}"; }
