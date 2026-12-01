@@ -98,7 +98,8 @@ def run(config):
   fails the slot guard. Put explicit barriers in the shared `/coord` tmpfs
   (1 MiB, 64 inodes, `$CATALOG_COORD_DIR` from the guest shell) and use bounded
   waits. Use that directory only for coordination signals. Use separate processes for PostgreSQL login switching because
-  the scanner uses process-local libpq credentials.
+  the scanner uses process-local libpq credentials. See the [transaction
+  scenario and staging procedure](experiments/EXP-030-ducklake-transactions.md#procedure).
 - **3.7** can use `catalog_replace` after quiescing both client slots. The
   function replaces the catalog and object-store containers against the same
   volumes, reruns bridge checks and validates the existing attachment.
