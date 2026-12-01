@@ -134,6 +134,30 @@ catalog identity also changed the tuple even with the same snapshot number and
 same payload. The legacy JSONL measured 14,400 bytes and SHA-256
 `61beb3b9f772b7d42087408f272b451cf9b44c1b906ece30aa876df6a2257742`.
 
+## PR review follow-up — schema constraints
+
+The review of `f935f41` identified missing business constraints in the verifier.
+Reproducing the review case against that revision, a rehashed S01 group inserted
+item 102 with quantity 0. The verifier returned sequence 1 and 600 cents for
+customer 1, compared with the expected 1,100. A rehashed S01 group that referenced
+order 999 also passed at sequence 6 when S03 subsequently deleted that same item.
+
+The manifest now captures the [fixture rules](../synthetic-workload.md#fixed-requirements)
+and [source SQL constraints](../../sql/source/001_fixture_v1.sql). The verifier checks
+bounds and enumerated values in each image, preserves immutable columns and checks
+unique and foreign keys at every complete boundary in the prefix. The review
+regressions recompute marker digests independently after changing rows. The
+quantity-zero case fails with `order_items.quantity: expected at least 1`. The
+orphan case fails at transaction 1 even when the full view includes the S03 delete.
+The same control rejects a duplicate `(order_id, line_no)` that the delete would
+otherwise conceal. A baseline with matching manifest and marker digests also
+rejects duplicate customer codes.
+
+The procedure above was rerun against the revised verifier. Repository checks and
+all 65 unit tests passed, including 15 Bronze tests. All five canonical scenario
+hashes matched the original register. The focused suite and child processes again
+made zero network syscalls.
+
 ## Evidence artifacts
 
 The [scenario digest register](../../tests/fixtures/bronze_v1/sha256.json) retains

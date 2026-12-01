@@ -107,6 +107,12 @@ def validate_row(record, image, manifest):
     for name, kind in columns.items():
         if not matches_type(image[name], kind):
             raise ContractError(f"{table}.{name}: expected {kind}")
+    for name, minimum in relation["minimums"].items():
+        if image[name] < minimum:
+            raise ContractError(f"{table}.{name}: expected at least {minimum}")
+    for name, allowed in relation.get("allowed_values", {}).items():
+        if image[name] not in allowed:
+            raise ContractError(f"{table}.{name}: expected one of {', '.join(allowed)}")
     key = record["key"]
     key_columns = relation["key"]
     if (not isinstance(key, list) or len(key) != len(key_columns) or
@@ -154,6 +160,10 @@ def validate_record(record, manifest, generation):
         for image in (before, after):
             if image is not None:
                 validate_row(record, image, manifest)
+        if operation == "update":
+            for column in manifest["immutable_columns"]:
+                if before[column] != after[column]:
+                    raise ContractError(f"{record['source_table']}.{column}: immutable column changed")
     else:
         if kind == "baseline_complete":
             position = ()
@@ -220,12 +230,33 @@ def validate_baseline(group, manifest, scenario):
     return group.complete("baseline")
 
 
+def validate_checkpoint(state, manifest, sequence):
+    """Check cross-row constraints once the full baseline or transaction is applied."""
+    boundary = "baseline" if sequence == 0 else f"transaction {sequence}"
+    for table, relation in manifest["relations"].items():
+        rows = state[table].values()
+        for columns in relation["unique"]:
+            seen = set()
+            for row in rows:
+                value = tuple(row[column] for column in columns)
+                if value in seen:
+                    raise ContractError(f"{boundary}: {table}: duplicate unique key "
+                                        f"({', '.join(columns)})={value!r}")
+                seen.add(value)
+        for column, target in relation.get("foreign_keys", {}).items():
+            for row in rows:
+                if (row[column],) not in state[target]:
+                    raise ContractError(f"{boundary}: {table}.{column}={row[column]} "
+                                        f"references an absent row in {target}")
+
+
 def reconstruct(records, manifest):
-    """Fold the certified event order, checking each predecessor image."""
+    """Fold the certified event order and validate every complete boundary."""
     state = {table: {} for table in manifest["relation_order"]}
     for record in records:
         kind = record["record_kind"]
-        if kind not in ("baseline", "change"):
+        if kind in ("baseline_complete", "transaction_complete"):
+            validate_checkpoint(state, manifest, record["transaction_seq"])
             continue
         table = record["source_table"]
         key = tuple(record["key"])
@@ -244,17 +275,11 @@ def reconstruct(records, manifest):
     orders = {}
     for row in state["orders"].values():
         customer_id = row["customer_id"]
-        if customer_id not in reports:
-            raise ContractError("order references an absent customer")
         orders[row["order_id"]] = customer_id
         reports[customer_id]["order_count"] += 1
     for row in state["order_items"].values():
         order_id = row["order_id"]
-        if order_id not in orders:
-            raise ContractError("item references an absent order")
         reports[orders[order_id]]["item_total_cents"] += row["quantity"] * row["unit_cents"]
-    if any(row["order_id"] not in orders for row in state["payments"].values()):
-        raise ContractError("payment references an absent order")
 
     checkpoint = {table: [rows[key].copy() for key in sorted(rows)] for table, rows in state.items()}
     checkpoint["report"] = [reports[key] for key in sorted(reports)]
@@ -291,8 +316,9 @@ def verify(deliveries, *, scenario, catalog_id, snapshot_id, manifest=None):
         reason = f"transaction {pending} missing"
     else:
         reason = "end of available prefix"
+    checkpoint = reconstruct(ordered, manifest)
     cut = Cut(catalog_id, snapshot_id, manifest["stream_id"], generation, sequence, digest(ordered))
-    return Verification(cut, tuple(ordered), reconstruct(ordered, manifest),
+    return Verification(cut, tuple(ordered), checkpoint,
                         delivery_count, unique_count, reason)
 
 

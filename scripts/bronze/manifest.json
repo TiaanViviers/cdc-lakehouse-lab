@@ -3,10 +3,13 @@
   "stream_id": "synthetic-relational-v1",
   "scenario_revision": {"fixture_version": "v1", "seed": 42, "bronze_revision": 1},
   "source_schema": "fixture",
+  "immutable_columns": ["created_at"],
   "relation_order": ["customers", "orders", "order_items", "payments"],
   "relations": {
     "customers": {
       "key": ["customer_id"],
+      "minimums": {"customer_id": 1},
+      "unique": [["code"]],
       "schema_versions": {"1": {
         "customer_id": "int", "code": "text", "name": "text",
         "created_at": "utc_us", "updated_at": "utc_us"
@@ -14,6 +17,10 @@
     },
     "orders": {
       "key": ["order_id"],
+      "minimums": {"order_id": 1},
+      "allowed_values": {"status": ["open", "paid"]},
+      "unique": [["order_ref"]],
+      "foreign_keys": {"customer_id": "customers"},
       "schema_versions": {"1": {
         "order_id": "int", "customer_id": "int", "order_ref": "text", "status": "text",
         "created_at": "utc_us", "updated_at": "utc_us"
@@ -21,6 +28,9 @@
     },
     "order_items": {
       "key": ["item_id"],
+      "minimums": {"item_id": 1, "line_no": 1, "quantity": 1, "unit_cents": 0},
+      "unique": [["order_id", "line_no"]],
+      "foreign_keys": {"order_id": "orders"},
       "schema_versions": {"1": {
         "item_id": "int", "order_id": "int", "line_no": "int", "sku": "text",
         "quantity": "int", "unit_cents": "int", "created_at": "utc_us", "updated_at": "utc_us"
@@ -28,6 +38,9 @@
     },
     "payments": {
       "key": ["payment_id"],
+      "minimums": {"payment_id": 1, "amount_cents": 0},
+      "unique": [["payment_ref"]],
+      "foreign_keys": {"order_id": "orders"},
       "schema_versions": {"1": {
         "payment_id": "int", "order_id": "int", "payment_ref": "text", "amount_cents": "int",
         "created_at": "utc_us", "updated_at": "utc_us"

@@ -38,9 +38,10 @@ Phase 4 consumes the normalized tables and cut tuple without transport knowledge
 Issue 3.3 implements the fixture producer and independent reader in
 [`scripts/bronze`](../scripts/bronze). The [manifest](../scripts/bronze/manifest.json)
 fixes the workload revision, generation per published scenario, ordered relation scope,
-key columns, supported row schemas, baseline coverage and baseline payload digests.
-V1 business fields are non-null in the scoped schema. Absent operation images are JSON
-`null`. The source schema is `fixture` and the legacy scenario uses seed 42.
+key columns, supported row schemas, business constraints, baseline coverage and
+baseline payload digests. V1 business fields are non-null in the scoped schema.
+Absent operation images are JSON `null`. The source schema is `fixture` and the
+legacy scenario uses seed 42.
 
 - Run `python3 -m scripts.bronze.generate legacy` for physical deliveries in append order.
   Other scenarios are `s04-rollback`, `s05-b-abort`, `repeated-key` and `zero-payments`.
@@ -64,6 +65,10 @@ V1 business fields are non-null in the scoped schema. Absent operation images ar
   holds the previous cut. A malformed record, contradictory evidence or a digest
   mismatch in a complete group raises a contract error even above a gap. A larger
   plausible transaction count holds the prefix until there is evidence for every ordinal.
+  Row images must satisfy the manifest's types, numeric bounds and allowed values.
+  Updates preserve immutable columns. The reader verifies natural-key uniqueness and
+  foreign-key references at the baseline and each complete transaction in the prefix
+  before returning a cut.
 - The input contract allows at most 128 deliveries of 4,096 bytes each, including LF
   (512 KiB of JSONL), sequences 0–32, at most 32 row records per group and delivery
   numbers 1–1,024. These are fixed lab fixture bounds. Verification runs with the

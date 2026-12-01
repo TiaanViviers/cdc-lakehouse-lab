@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,7 +12,7 @@ from dataclasses import asdict
 from io import BytesIO
 from pathlib import Path
 
-from scripts.bronze.contract import ContractError, read_deliveries
+from scripts.bronze.contract import ContractError, load_manifest, read_deliveries
 from scripts.bronze.generate import delivery_batches
 from scripts.bronze.verify import verify
 from tests.fixture_oracle import PRIMARY_KEYS, compare_checkpoint, load_expectations
@@ -293,6 +294,80 @@ class BronzeFixtureTests(unittest.TestCase):
         with self.assertRaisesRegex(ContractError, "before image disagrees"):
             self.certify([*records[:-3], *swapped, dict(marker, payload_sha256=checksum)],
                          "repeated-key")
+
+    def certify_with_matching_digests(self, groups):
+        logical = []
+        for group in groups:
+            *rows, marker = group
+            logical.extend([*rows, dict(marker, payload_sha256=sha(rows))])
+        return self.certify(dict(record, delivery_seq=number)
+                            for number, record in enumerate(logical, start=1))
+
+    def test_matching_digests_do_not_certify_invalid_row_values(self):
+        cases = [
+            ("S01", 0, "after", {"item_id": 0}, [0], "order_items.item_id: expected at least 1"),
+            ("S01", 0, "after", {"line_no": 0}, None, "order_items.line_no: expected at least 1"),
+            ("S01", 0, "after", {"quantity": 0}, None, "order_items.quantity: expected at least 1"),
+            ("S01", 0, "after", {"unit_cents": -1}, None, "order_items.unit_cents: expected at least 0"),
+            ("S02", 0, "before", {"quantity": 0}, None, "order_items.quantity: expected at least 1"),
+            ("S02", 0, "after", {"created_at": "2026-01-01T00:01:00.000000Z"}, None,
+             "order_items.created_at: immutable column changed"),
+            ("S04", 0, "after", {"status": "cancelled"}, None, "orders.status: expected one of open, paid"),
+            ("S04", 2, "after", {"amount_cents": -1}, None, "payments.amount_cents: expected at least 0"),
+        ]
+        for step, index, image_field, fields, key, reason in cases:
+            with self.subTest(step=step, image=image_field, fields=fields):
+                groups = dict(expected_groups("legacy"))
+                event = groups[step][index]
+                event[image_field] = dict(event[image_field], **fields)
+                if key is not None:
+                    event["key"] = key
+                with self.assertRaisesRegex(ContractError, re.escape(reason)):
+                    self.certify_with_matching_digests(groups.values())
+
+    def test_matching_digests_do_not_certify_invalid_relations(self):
+        cases = [
+            (0, {"order_ref": "O10"}, "orders: duplicate unique key (order_ref)=('O10',)"),
+            (0, {"customer_id": 999}, "orders.customer_id=999 references an absent row in customers"),
+            (2, {"payment_ref": "P301"}, "payments: duplicate unique key (payment_ref)=('P301',)"),
+            (2, {"order_id": 999}, "payments.order_id=999 references an absent row in orders"),
+        ]
+        for index, fields, reason in cases:
+            with self.subTest(fields=fields):
+                groups = dict(expected_groups("legacy"))
+                event = groups["S04"][index]
+                event["after"] = dict(event["after"], **fields)
+                with self.assertRaisesRegex(ContractError, re.escape(f"transaction 4: {reason}")):
+                    self.certify_with_matching_digests(groups.values())
+
+    def test_matching_manifest_and_marker_still_require_valid_baseline_relations(self):
+        _, baseline = next(expected_groups("legacy"))
+        baseline[1]["after"]["code"] = "C1"
+        checksum = sha(baseline[:-1])
+        baseline[-1]["payload_sha256"] = checksum
+        manifest = load_manifest()
+        manifest["scenarios"]["legacy"]["baseline_sha256"] = checksum
+        deliveries = [dict(record, delivery_seq=number)
+                      for number, record in enumerate(baseline, start=1)]
+        with self.assertRaisesRegex(ContractError, r"baseline: customers: duplicate unique key"):
+            verify(deliveries, scenario="legacy", catalog_id="offline-fixture", snapshot_id=1,
+                   manifest=manifest)
+
+    def test_later_delete_cannot_hide_an_invalid_committed_checkpoint(self):
+        # S03 removes the invalid S01 item with the exact predecessor image.
+        # After S03, the final business checkpoint would match the oracle again.
+        cases = [
+            ({"order_id": 999}, "order_items.order_id=999 references an absent row in orders"),
+            ({"line_no": 1}, "order_items: duplicate unique key (order_id, line_no)=(10, 1)"),
+        ]
+        for fields, reason in cases:
+            with self.subTest(fields=fields):
+                groups = dict(expected_groups("legacy"))
+                inserted = dict(groups["S01"][0]["after"], **fields)
+                groups["S01"][0]["after"] = inserted
+                groups["S03"][0]["before"] = inserted
+                with self.assertRaisesRegex(ContractError, re.escape(f"transaction 1: {reason}")):
+                    self.certify_with_matching_digests(groups.values())
 
     def test_input_bounds_and_ambiguous_json(self):
         for data, reason in (
