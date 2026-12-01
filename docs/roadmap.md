@@ -16,7 +16,7 @@ This is a **dependency order**, not evidence that any component works. The full 
 
 **Cross-cutting rule:** Basic observability and correctness checks must ship with **each** phase. Phase 7 only integrates and polishes what was already inspectable.
 
-The [Phase 3 technical review](phase-3-closeout.md) recommends accepting M3. The [Phase 4 ticket set](../backlog/phase-4.md) is proposed for maintainer approval.
+The [Phase 3 technical review](phase-3-closeout.md) records M3 acceptance in the synthetic scope. The [Phase 4 ticket set](../backlog/phase-4.md) is approved and published.
 
 ## Dependency sketch
 

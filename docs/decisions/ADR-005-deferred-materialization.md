@@ -1,6 +1,6 @@
 # ADR-005 — Consume retained synthetic Bronze cuts in explicit Windmill Flows
 
-- **Status** Proposed for explicit maintainer approval, 2026-12-01
+- **Status** Accepted by maintainer, 2026-12-01, at reviewed SHA `7dca2b5cf9b656fae79389954db54cfa83a55687`
 - **Scope** Phase 4 only, R10–R16, R30–R33
 - **Context** The standalone gate establishes independent reads and bounded multi-table transactions. A single durable lake commit can still contain an incomplete fixture transaction. [Phase 3 review](../phase-3-closeout.md) · [ADR-004](ADR-004-standalone-lakehouse-after-negative-cdc.md)
 

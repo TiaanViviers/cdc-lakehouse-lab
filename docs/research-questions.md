@@ -177,11 +177,11 @@ reader, concurrent writer and bounded maintenance and recovery evidence
 supports R30 and R31 for the tested schedules. The walkthrough provides
 the standalone fixture-to-read evidence for R16. Its broader human review
 and end-to-end acceptance remain open, as do continuous-source cutoffs
-for R13. **M3 is pending maintainer review.**
+for R13. **M3 passed within the accepted synthetic scope.**
 [Evidence index and reviewer walkthrough](experiments/EXP-032-standalone-phase-3-gate.md)
 
 ### Phase 3 handover review (3.9)
 
-R06, R07, R09, R15 and R29 have bounded standalone catalog and file-access evidence. R13 and R32 have exact synthetic prefix and replay evidence. R30 and R31 have scheduled transaction, expiration and matched-restore evidence. R16 has a reproducible fixture-to-Bronze walkthrough. Formal M3 acceptance is requested. Continuous-source completeness, host-loss recovery and the wider end-to-end walkthrough remain open. [Review and limitations](phase-3-closeout.md)
+R06, R07, R09, R15 and R29 have bounded standalone catalog and file-access evidence. R13 and R32 have exact synthetic prefix and replay evidence. R30 and R31 have scheduled transaction, expiration and matched-restore evidence. R16 has a reproducible fixture-to-Bronze walkthrough. The maintainer accepted M3 within the synthetic scope on 2026-12-01. Continuous-source completeness, host-loss recovery and the wider end-to-end walkthrough remain open. [Review and limitations](phase-3-closeout.md)
 
 R10–R12 and R14 remain open for the actual worker, Pipeline, triggers and failed publications. R13/R32 extend to atomic deferred materialization only after a worker demonstrates it. R33 has no paired efficiency/freshness measurement yet. [Proposed tests and ownership](../backlog/phase-4.md)
