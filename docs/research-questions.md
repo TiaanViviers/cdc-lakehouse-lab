@@ -188,8 +188,10 @@ R10–R12 and R14 remain open for the actual worker, Pipeline, triggers and fail
 
 ### Phase 4 runtime admission (4.1)
 
-R10 remains **OPEN** for a Windmill job against the shared lake. R15 has
-bounded Phase 3 evidence for the catalog, object storage and independent
-compute client. The Phase 4 resource model exceeds the approved guest
-ceiling before deployment. Windmill process, dependency, isolation and
-resource measurements remain **OPEN**. [EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
+R10 remains **OPEN**. The pinned Windmill worker stopped at mandatory
+PID namespace initialization in the isolated 6-vCPU, 5-GiB guest.
+Registration, Flow execution and shared-lake reads remain unverified.
+R15 has the standalone catalog and object data-path evidence and measured
+Phase 4 cgroups and consumption through server startup. Worker usage,
+job traffic and the materialization data path remain **OPEN**.
+[EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
