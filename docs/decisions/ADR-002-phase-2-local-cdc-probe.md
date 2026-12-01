@@ -6,6 +6,8 @@
 - **Scope** Phase 2 experiment order and disposable runtime boundary
 - **Related research IDs** R01–R05, R08, R09, R13, R16
 
+> Historical Phase 2 runtime decision. [ADR-004](ADR-004-standalone-lakehouse-after-negative-cdc.md) ends active DuckPipe research while preserving this pin and scope for reproduction.
+
 ## Context
 
 The [Phase 1 closeout](../phase-1-closeout.md) establishes the stock PG16 source and its exact workload. The [candidate review](../experiments/EXP-010-phase-2-candidate-review.md) identifies an immutable PG18 artifact and a documented pgoutput path. The upstream remote regression's scope leaves the important lab behavior unverified. The candidate's source-side DDL, writable catalog format and loopback authentication affect the first experiment directly.

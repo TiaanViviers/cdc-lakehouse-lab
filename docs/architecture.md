@@ -1,127 +1,62 @@
-# Reference architecture — full approved PoC target, unverified integrations
+# Reference architecture for the revised research PoC
 
-**Status:** Full logical topology accepted for research on 2026-11-24. Technologies and interfaces must still be validated. See [editable draw.io diagram](Data_System.drawio), retained at its existing path.
-
-## Logical data flows
+The [accepted research direction](decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) establishes standalone DuckLake and Windmill as the next investigations. The [editable architecture drawing](Data_System.drawio) shows proposed relationships. The lab validates each interface in isolated, incremental Docker groups.
 
 ```mermaid
-flowchart TB
-  subgraph opsource["Source environment — PostgreSQL EC2 equivalent"]
-    GEN["Deterministic event generator"]
-    PROD[("Operational PostgreSQL 16\nsource of operational truth")]
-    GEN --> PROD
+flowchart LR
+  F["Phase 1 source fixture runner"] --> O
+  G["Offline Bronze event generator · P3"] --> W["Embedded DuckDB loader · P3"]
+  O[(Operational PostgreSQL)] -.-> D["Debezium Server · future"]
+  D -.-> N["NATS JetStream · future"]
+  N -.-> A["Python / DuckDB adapter · future"]
+  A -.-> B
+  W --> B
+  W <--> C[(Standalone PostgreSQL DuckLake catalog)]
+  subgraph S3 ["S3-compatible DuckLake-managed Parquet"]
+    B[Append-only Bronze]
+    S[Silver replicas and cleaned data]
+    P[Gold reporting and analytics]
   end
-  subgraph cdchost["CDC + catalog EC2 equivalent"]
-    PIPE["PostgreSQL with pg_duckpipe + pg_ducklake\nremote WAL consumer"]
-    CAT[("DuckLake PostgreSQL catalog\nmetadata / snapshots")]
-    PIPE --- CAT
-  end
-  subgraph lake["S3-compatible DuckLake data bucket"]
-    BR[("Bronze")]
-    SI[("Silver")]
-    GR[("Gold Reporting")]
-    GM[("Gold ML / Analytics")]
-  end
-  subgraph windmill["Windmill EC2 equivalent"]
-    WMS["Windmill server / API / scheduler"]
-    WMDB[("Windmill state PostgreSQL")]
-    A["Analytical workers + DuckDB"]
-    O["Operational workers + Flows"]
-    WMS --- WMDB
-    WMS --> A
-    WMS --> O
-  end
-  subgraph reporting["Independent SQL query-serving runtime"]
-    QS["PostgreSQL SQL endpoint + pg_ducklake\nself-managed candidate"]
-    CLIENT["Reporting client / BI tool"]
-    CLIENT -->|"SQL"| QS
-  end
-  subgraph async["Async request-processing EC2 equivalent"]
-    IN["Synthetic request API"]
-    RDB[("Durable request PostgreSQL\nstate / file refs")]
-    WB["Controlled write-back service\nvalidation + idempotent commit"]
-    IN --> RDB
-    RDB --> WB
-  end
-  subgraph batches["Separate S3-compatible operational bucket"]
-    ART[("Prepared batch artifacts\nCSV / Parquet")]
-  end
-  REQ["Synthetic client"] --> IN
-  PROD -->|"logical WAL / CDC"| PIPE
-  PIPE -->|"DuckLake writes"| BR
-  A -->|"read Bronze"| BR
-  A -->|"materialize"| SI
-  A -->|"materialize"| GR
-  A -->|"materialize"| GM
-  A <-->|"metadata + snapshots"| CAT
-  QS <-->|"catalog metadata"| CAT
-  QS -->|"Parquet read"| GR
-  O <-->|"claim / update"| RDB
-  O -.->|"optional consistent Gold input"| GM
-  O -->|"write prepared output"| ART
-  RDB -.->|"stores artifact URI + checksum"| ART
-  WB -->|"read batch"| ART
-  WB -->|"validated committed write"| PROD
+  R["Independent DuckDB reader · P3"] --> C
+  R --> B
+  B --> X["Windmill DuckDB workers · P4"]
+  X <--> C
+  X --> S
+  X --> P
+  M["Windmill server / scheduler"] --> X
+  M <--> MS[(Windmill state PostgreSQL)]
+  Q["Independent SQL service · P5"] --> C
+  Q --> P
+  BI[Reporting clients] --> Q
+  RE[Request API · P6] --> DB[(Operational request PostgreSQL)]
+  M --> J[Windmill operational worker]
+  J <--> DB
+  P -.-> J
+  J --> S3B[Separate S3 batch bucket]
+  WB[Controlled write-back · P6] --> DB
+  S3B --> WB
+  WB --> O
 ```
 
-*Conceptual arrows indicate relationships, not confirmed API mechanics. In particular, the Windmill workers and query service require both **catalog access** and **object-store access**. Internal Bronze → Silver → Gold is a transformation dependency, not compute running inside S3. Windmill may also schedule the write-back service; that interaction is omitted to avoid clutter.*
+## Responsibilities and interfaces
 
-## Deployment / responsibility matrix
+| Role | Responsibility |
+| --- | --- |
+| Offline Bronze event generator and Python/DuckDB loader | The generator produces baseline, ordered changes and completion markers without a source connection. The loader connects to the catalog and object store to append normalized events and identify retained fixture cuts. [Bronze contract](bronze-ingestion-contract.md) |
+| Standalone stock PostgreSQL metadata catalog | Stores table metadata, snapshots and file references. DuckLake clients connect here for metadata. |
+| S3-compatible lake storage | Stores DuckLake-managed Parquet objects. DuckDB clients and worker processes perform computation and access both catalog and objects. |
+| Independent DuckDB processes | Verify exact current and historical object-backed reads and shared-lake behavior with scoped roles. [Storage strategy](phase-3-storage-strategy.md) |
+| Windmill and dedicated state PostgreSQL | Server and scheduler use a separate job-state store. Analytical workers execute DuckDB transforms. Operational workers later prepare synthetic batches. |
+| Independent SQL service | Serves reporting clients by reading catalog metadata and actual Gold files. Its own service settings or database are separate from the catalog. [Serving contract](query-serving.md) |
+| Operational request PostgreSQL and batch S3 | Request state/progress and immutable object references live in the request DB. Prepared batches live under a separate S3 authorization boundary. [Async contract](async-processing.md) |
+| Operational PostgreSQL | Owns committed business rows and transactional write-back receipts. The existing Phase 1 fixture runner executes transactions against this isolated database and provides a reusable source for later operational and CDC research. |
 
-| Logical environment | Likely AWS host candidate | Process and responsibility | Persistent state |
-| --- | --- | --- | --- |
-| Source operational | Existing EC2 or RDS | PostgreSQL with application transactions and logical WAL | Source tables and WAL |
-| CDC / catalog | Dedicated EC2 or compatible self-managed PG | pg_duckpipe and pg_ducklake extensions; CDC worker process | CDC state and catalog metadata PostgreSQL |
-| Lake data | S3 bucket | Object storage API, **no SQL compute** | DuckLake-managed Parquet objects |
-| Windmill | EC2/ECS; can split workers later | UI/API, scheduler, job queue + DuckDB/Python workers | Separate Windmill PostgreSQL |
-| SQL serving | Dedicated EC2 *logical service*, optional separate host | PostgreSQL-compatible SQL endpoint with pg_ducklake candidate | Service configuration/cache, not a second copy of all Gold |
-| Async request processing | Dedicated EC2 *logical service* | Request API, durable request database, controlled write-back; Windmill ops workers may run on Windmill host | Separate request PostgreSQL |
-| Operational batch storage | Separate S3 bucket/prefix + IAM boundary | Prepared outputs outside DuckLake catalog | Files and checksums, not DuckLake tables |
+Logical roles can share one physical host with explicit trust and failure boundaries. Phase 3 needs only standalone lake services and clients. Separate health, identity, authorization, data correctness and failure evidence remain required. [Runtime design](local-runtime-design.md)
 
-**Important distinction:** these are separate trust/failure/compute roles. A full PoC can isolate them in Docker Compose on one computer; "five EC2 boxes" is not a requirement for five real VMs. Query service isolation is an acceptance goal even if initially co-located for bootstrap testing.
+## Deferred materialization and future integration
 
-## DuckPipe and catalog
+Phase 4 uses explicit Windmill Flows and scheduled jobs as the baseline. Validate the self-hosted server, worker groups, secrets, limits and supported DuckDB build. Read a retained Bronze snapshot and apply only a certified contiguous fixture prefix. Investigate atomic publication of related Silver replicas, cleaned datasets and their processing checkpoint. Gate each incremental write on the previous checkpoint so retries and overlapping jobs cannot move it backward or skip a prefix. Verify deterministic retries, full refresh and historical reconstruction, then derive Gold reporting and analytical datasets via SQL with independent data quality and publication checks. Research native Pipelines separately for version/edition support, shared-lake compatibility, external-write triggers, test failures and publication guarantees.
 
-The Phase 2 experiments verified held remote CDC from stock PostgreSQL 16.16 into the pinned PG18.4 consumer. That consumer colocates DuckPipe, pg_ducklake and DuckLake 0.4 catalog metadata. It uses inline rows and verified local Parquet on a named volume. M2 remains unmet because of sparse WAL retention and concurrent initial COPY failures. The proposed Phase 3 baseline keeps the catalog colocated and verifies object-backed data from the actual writer and an independent format-matched reader. A separate PostgreSQL catalog or RDS deployment needs its own evidence. [Phase 2 closeout](phase-2-closeout.md) · [Proposed storage strategy](phase-3-storage-strategy.md)
+The WHOOP-inspired hypothesis is that append-first ingestion can reduce continuous replica maintenance. Compare immediate materialization per eligible ingest batch against scheduled consolidation of the same append-only events. Use the same inputs and correctness oracle. Measure compute, peak memory, file counts, catalog operations, storage and freshness from ingestion to published output. The potential efficiency gain is a hypothesis. Later operational write-back uses source-side idempotency receipts and explicit commit reconciliation. Real analytical reflection from source commits remains a separate CDC gate.
 
-A DuckLake catalog maps tables/snapshots to Parquet files. DuckDB computation happens in external processes (e.g. Windmill workers), not inside the S3 bucket.
-
-## Pipeline contract
-
-DuckPipe continuously follows changes. Windmill runs scheduled and/or event-triggered SQL transformations, initially using explicit Flows, then comparing asset-based Windmill Pipelines. External DuckPipe writes may not trigger Windmill assets automatically. The demonstrated lab cutoff uses a held source checkpoint, independent exact parity and one retained Bronze version. EXP-019 found partial source effects within individual DuckLake versions. The pinned writer has no verified continuous-source transaction-completion boundary. Windmill needs a separately verified input contract before publishing transaction-consistent outputs under continuous writes. [Snapshot cutoff research](bronze-snapshot-cutoffs.md)
-
-Bronze is a replicated **current-state** copy unless change-history semantics are separately established. Silver is cleaned/integrated data; multiple Gold schemas serve reporting, analytics and ML.
-
-## SQL reporting contract
-
-Reporting clients send SQL to the query-serving process, **not directly to the metadata catalog**. That process consults catalog PostgreSQL for metadata/snapshot state and reads the corresponding Gold files from S3 through its query engine. Candidate: self-managed PostgreSQL with pg_ducklake (including remote-catalog FDW where compatible). Run direct DuckDB reads as a correctness baseline. SQL protocol, permissions, performance, concurrency, lifecycle and separate-host interoperability are research questions, **not verified design guarantees**. See [query-serving contract](query-serving.md).
-
-## Operational processing contract
-
-The request PostgreSQL stores accepted jobs, idempotency keys, status/progress and immutable output object URIs/checksums. An API persists requests first; Windmill operational workers generate candidate results, optionally reading a specified Gold snapshot. Store large batches in **separate operational S3 storage**; a controlled write-back validates, applies and acknowledges each batch to operational PostgreSQL.
-
-The source transaction must record a durable unique request/batch receipt atomically with its business writes so crash-after-commit retries are safe. Request store state may lag; reconcile from operational receipts. If source is unavailable, jobs may reach PENDING_COMMIT, but are **not operationally valid** until source commits. Do not use DuckPipe in reverse. After successful commit, ordinary source CDC reflects results into the lake. See [async-processing contract](async-processing.md).
-
-## Implemented source boundary
-
-The isolated PostgreSQL source simulator passed the Phase 1 technical gate with its own source volume, exact v1 fixture checkpoints and direct SQL inspection. [ADR-001](decisions/ADR-001-phase-1-source-baseline.md) establishes the bounded logical-WAL configuration and a zero-publication/zero-slot starting point. The Phase 1 receipt is source-local. The next experiment adds the remote consumer, a scoped publication and slot, and verifies independent target rows. [Phase 0 closeout](phase-0-closeout.md) · [Phase 1 closeout](phase-1-closeout.md)
-
-## Integration risks to test
-
-1. Remote WAL replication, slot retention, snapshot / delete correctness.
-2. Catalog ownership and DuckPipe / external DuckDB / Windmill multi-writer interoperability.
-3. Object-store consistency, versions, snapshot retention, permissions and S3 cost characteristics.
-4. Cross-table readiness and failure-safe downstream publication.
-5. PostgreSQL protocol compatibility, FDW remote catalog behaviour, query isolation and concurrent clients.
-6. Durable request admission, result persistence, outbox/poll recovery, exactly-once **effects** with retries.
-7. Avoiding operational dependency on lake freshness or catalog availability for simple requests.
-8. No replication loop on write-back; no accidental treatment of provisional data as issued vouchers.
-
-## Documentation / sources
-
-- [DuckPipe repository](https://github.com/relytcloud/pg_duckpipe)
-- [pg_ducklake repository](https://github.com/relytcloud/pg_ducklake)
-- [pg_ducklake foreign data wrapper](https://github.com/relytcloud/pg_ducklake/blob/main/pg_ducklake/docs/foreign_data_wrapper.md)
-- [DuckLake specification/docs](https://ducklake.select/docs/stable/)
-- [Windmill Pipelines](https://www.windmill.dev/docs/core_concepts/pipelines)
-- [RDS allowed extensions](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.FeatureSupport.Extensions.html)
+Phase 2's remote DuckPipe stack, local DuckLake 0.4 and read/run harnesses remain available for historical reproduction. The investigation concluded with M2 unmet. [Closeout](phase-2-closeout.md) · [Cutoff findings](bronze-snapshot-cutoffs.md)

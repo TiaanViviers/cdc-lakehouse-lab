@@ -1,125 +1,93 @@
-# Draft Phase 3 backlog — Shared DuckLake catalog and object storage
+# Draft Phase 3 backlog — Standalone shared DuckLake
 
-**Approval pending.** Candidate IDs 3.1–3.6 and corrective IDs 2.11–2.13 were unused in the registry and GitHub issue inventory on 2026-11-27. Reserve and publish after maintainer approval and another collision check. [Phase 2 disposition](../docs/phase-2-closeout.md) · [Technical strategy](../docs/phase-3-storage-strategy.md) · [Issue conventions](../docs/issue-conventions.md)
+**Objective.** Establish a reproducible, independently accessible DuckLake using a standalone PostgreSQL metadata catalog, S3-compatible object storage and embedded DuckDB clients, populated with deterministic synthetic events. [ADR-004](../docs/decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) authorizes the direction with M2 unmet. The planning PR and this detailed draft require explicit approval before GitHub publication or Phase 3 startup.
 
-**Outcome.** Same writer catalog, real S3-backed Parquet and an independent format-matched DuckDB process that can reproduce exact current and retained fixture data after recoverable faults. Use held, verified source checkpoints. Catalog separation, live migration, shared write access, Windmill, serving and continuous-source cutoff implementation are outside this draft.
+## Dependencies, ownership and scheduling
 
-## Dependencies and start gates
+**I** dependencies supply an implementation or interface. **R** dependencies supply accepted runtime evidence for the verdict. **G** gates require maintainer approval or review. R dependencies alone can permit offline drafting or testing against the frozen interface. All tickets require G approval of the Phase 3 plan and approved publication. 3.9 also requires approval of the eventual Phase 4 plan before publishing its tickets.
 
-**I** requires implementation or an agreed interface before dependent code. **R** requires runtime evidence before dependent acceptance, with offline work allowed against an agreed interface. **G** requires a maintainer or research decision. Every ticket requires explicit backlog/scope approval before implementation. Regular Phase 3 work starts after the authorized handover. The maintainer may separately authorize disposable early probes from 3.1–3.3 in the exact scopes below, with applicable evidence revalidated on the approved writer pin and integrated with updated main.
+| Ticket | I | R | Proposed status at publication | Owns |
+| --- | --- | --- | --- | --- |
+| 3.1 | — | — | Ready | Artifact manifest, staging and pin verification |
+| 3.2 | — | — | Ready | S3 endpoint, bootstrap, bucket and principal interface |
+| 3.3 | — | — | Ready | Event fixture, schema manifest and independent contract checks |
+| 3.4 | 3.1, 3.2 | 3.1, 3.2 | Backlog | Compose topology, catalog roles, attachment and dataset identity |
+| 3.5 | 3.3, 3.4 | 3.2, 3.4 | Backlog | Loader, batch lineage and exact file-backed Bronze read |
+| 3.6 | 3.4 | 3.4, 3.5 | Backlog | Independent session and writer/reader transaction harness |
+| 3.7 | 3.4 | 3.5, 3.6 | Backlog | Maintenance and recovery harness on disposable copies |
+| 3.8 | 3.5, 3.6, 3.7 | 3.1–3.7 | Backlog | Standalone M3 repeatability and final evidence index |
+| 3.9 | — | 3.8 verdict | Backlog | Research closeout and Phase 4 review/publication |
 
-```mermaid
-flowchart LR
-  G["M2 disposition and approved handover"]
-  S["3.1 SeaweedFS"]
-  L["3.2 Independent local reader"]
-  W["3.3 Writer to S3"]
-  R["3.4 File-backed history and recovery"]
-  M["3.5 M3 acceptance"]
-  H["3.6 Approved Phase 4 handover"]
-  G --> S
-  G --> L
-  G --> W
-  S -->|"I endpoint, R signed probe"| W
-  W -->|"I path, R writer proof"| R
-  L -->|"I reader, R catalog proof"| R
-  R -->|"R integrated runtime"| M
-  M -->|"G reviewed M3"| H
+3.1, 3.2 and 3.3 can start independently in separate worktrees after publication. 3.2 can stage its probe offline while 3.1 uses the guest. Once 3.4 publishes its interface, the 3.5 loader and 3.6 transaction harness can develop in parallel, then run in dependency order. 3.7 can draft fault scripts against 3.4's interface while the integrated evidence is pending. Interface owners review shared changes before merge. The I/R columns and registry encode precedence. A compact path through the plan is:
+
+```text
+3.1 + 3.2 → 3.4 ─┬─ + 3.3 → 3.5 ──┬───────────────→ 3.8 → 3.9
+                 └────────→ 3.6 ←──┘ (R only)        ↑
+                      3.4 + 3.5 + 3.6 → 3.7 ────────┘
 ```
 
-| Wave | Productive parallel work | Runtime and decisions |
-| --- | --- | --- |
-| 0 | Two independent [Phase 2 corrective workstreams](phase-2-corrections.md). Review shared interfaces and the pin manifest. | Default gate is full M2 before transition. Separately authorized early compatibility windows defer to M2 work and carry no M3 verdict. |
-| 1 | **Initial Ready after publication: 3.1 and 3.2.** Two owners prepare storage and the reader independently. The 3.3 owner can sketch the probe against the reviewed interface. | Serial short storage and catalog-reader windows on fresh overlays. Prioritize available high-risk probes. |
-| 2 | 3.3 proves one-table writer integration. 3.4 can prepare version/fault and parity tests offline against the interfaces. | 3.3 needs signed storage evidence. Review worker materialization before booking full trials. 3.4 runtime needs both reader and writer compatibility results. |
-| 3 | 3.4 runs the full fixture storage and recovery tests. Prepare the 3.5 verification record using the same harness. | Integrate with updated main. Run 3.5 twice on fresh projects, repeating after checked teardown. Reserve one exclusive guest window and reviewer. |
-| 4 | 3.6 consolidates findings and seeks approval for the next phase. | Reviewed M3 and human approval precede Phase 4 publication and Phase 3 completion. |
+Use dedicated worktrees off updated main and the existing **single exclusive `/tmp/cdc-lab-vm-runtime.lock`** for the whole lifetime of any guest. Preserve the 2-vCPU, 2-GiB disconnected guest envelope. Stage versioned artifacts outside the guest. Use sequential guest runs, unique disposable projects, internal bridges, default-unpublished ports, verified IPv4/IPv6 denial and fail-closed cleanup. Before running, record per-service CPU, RAM, connections, threads, request/command timeouts, retries, disk and log limits inside that envelope. Schedule concurrent clients within one guest and cap their total footprint. Stop on a breached bound, retain evidence, and get approval before increasing limits or adding leases. Reuse isolation checks and the deterministic generic oracle. Scoped, temporary local credentials and redacted evidence apply to all tickets. Windmill, real CDC, AWS deployment and legacy catalog migration are excluded for this phase. [Runtime design](../docs/local-runtime-design.md) · [Existing lease conventions](phase-2.md#parallel-development-and-runtime-conventions)
 
-Expected critical path is Phase 2 correction/re-gate → 3.1 signed endpoint → 3.3 actual writer → 3.4 retained object-backed acceptance → 3.5 → 3.6. 3.2 becomes critical if the official 0.4 reader cannot attach. On an S3-specific failure use the local reader and storage probe to identify the failing layer. On a format failure, review building from the matching vendored extension or testing a compatible writer on a disposable clone. Preserve the exact layer, error and pins. An unproved actual writer/catalog path leaves M3 unmet. A new technology or gate needs a decision.
+## 3.1 Verify standalone DuckLake artifact compatibility
 
-## Shared interfaces, ownership and runtime scheduling
+**Labels:** `research`, `priority:high`. **Research:** R06, R09, R15, R29. **Scope:** Freeze compatible DuckDB, DuckLake, PostgreSQL and platform artifacts. Shared runtime integration belongs to 3.4.
 
-- **Artifact contract.** Share one reviewed manifest of index/platform/config/archive or binary/extension checksums, settings and Git revision. Stage online and load offline. The reader delivers bounded normalized projections at an explicit catalog ID and snapshot. Reuse [parity/oracle](../scripts/cdc/parity/__init__.py) and [versioned reads](../tests/integration/cdc-visibility/reads.py). The storage owner provides scoped endpoint, bucket, prefix and secret file inputs. The writer owner provides catalog/table identities, stored paths, version IDs and worker state. The integration owner owns cross-component orchestration. Have the interface owner review changes to shared files.
-- **Evidence contract.** Record distinct run ID, UTC/monotonic times and runtime identities. Include writer/publisher/catalog IDs, publication and slot, versions, file paths/sizes/digests and requests, exact normalized source/reader values and both reports, access failures, resources and teardown. Keep independent ignored `artifacts/<experiment>/<run_id>/` per run and agent. Commit bounded redacted excerpts and checksums.
-- **Isolation.** Dedicated Git worktree and branch per agent from updated main. Integrate current main before final validation. Each runtime gets a distinct no-NIC guest overlay, Compose project, exact bridge identities and dual-stack rules, named volumes, credentials, catalog, bucket/prefix, publication and slot. Reuse the source enrollment and empty-bridge preflight. The proposed second, separately guarded lake bridge has the writer as a dual-homed endpoint. Verify it cannot forward/proxy traffic between bridges. Use network/HBA controls and verify source, reader and storage peers reach only intended services and ports, with no gateway access and no direct SeaweedFS component bypass. Publish no host ports. Preserve rules until checked teardown succeeds.
-- **VM decision.** Keep the exclusive `flock -x /tmp/cdc-lab-vm-runtime.lock` for the guest lifetime. On 2026-11-27 the Ryzen 7 7730U host had 16 logical CPUs, about 15 GiB RAM, about 7.7 GiB available, 25–27 MiB free of 2 GiB swap and 59 GiB free on the worktree filesystem. Phase 2 used a 2-vCPU/2-GiB guest. The final EXP-020 pair recorded cgroup peaks of about 241 MiB publisher, 197 MiB consumer and 27 MiB runner versus hard caps of 768/512/256 MiB. Keep those caps and the existing source bounds when applicable. Stage and develop outside the guest and use short serial runtime windows. Account for guest OS/Docker overhead, stagger runner and reader, and bound object storage, multipart, log and scratch growth. Measure the combined stack under explicit caps and stop thresholds. If 2 GiB cannot cover the safe working set, propose a measured single-guest increase. Stop on lost isolation or exceeded limits.
-- **Parallel runtime contingency.** A second short storage-only guest could reduce proven queue contention. Current swap and memory evidence supports staying with one slot. Before scheduling two, seek approval and compare serial versus concurrent wall time, host available memory, swap I/O/pressure, disk/overlay growth and guest peaks with foreground use. Predeclare headroom and abort thresholds. Independently verify no-NIC and firewall guarantees for each guest. Use no shared mutable media or publisher/catalog/storage identity. Keep the primary lease until an approved scheduler can enforce isolated slots, and stay serial if controls or wall-time benefit fail.
+- Verify the [candidate pins](../docs/phase-3-storage-strategy.md#candidate-pins-and-documented-support), including versioned OCI index and Linux amd64 manifests, wheel and CLI digests, signed extension loads from staged media and effective engine/extension builds in an isolated smoke probe. Confirm the documented attach options and an initialized disposable format 1.0 catalog on stock PG16.16 before accepting the pin. No hosted PostgreSQL analytical extensions or legacy catalog.
+- Acceptance evidence includes a repeatable staging manifest with exact identifiers, bounded smoke commands, engine/extension output, actual catalog format and an exact known payload read. Deliberately stage a wrong build in a distinct control and verify rejection. Record mismatches as blocking findings.
 
-## 3.1 Qualify the local SeaweedFS S3 endpoint
+## 3.2 Verify authenticated SeaweedFS object operations
 
-**Type:** feature. **Research:** R06, R07, R15. **Depends:** G approved phase or separately authorized storage-only probe. **Begin:** after the applicable approval and agreed endpoint/identity contract. The source and writer are unnecessary for this trial.
+**Label:** `research`. **Research:** R07, R15. **Scope:** Service boundary and actual S3 API. DuckLake-managed writes belong to 3.5.
 
-**Objective and scope.** Provide bounded digest-pinned SeaweedFS 4.55. Validate a disposable probe bucket and protected denial bucket. Operational batch service and hosted storage are outside scope.
+- Stage SeaweedFS 4.55 with the reviewed digests. Bootstrap a persistent disposable service, lake bucket, sibling denial-control namespace and scoped read, write and bootstrap identities. Check authenticated path-style upload, byte-range read, listing, multipart completion and abort, checksums and persistence after recreation. Probe bad credentials, anonymous access, forbidden write and cross-bucket denial.
+- Acceptance requires exact bytes and ranges, a matching multipart object hash, no completed object after abort, persisted data with the same volume and explicit observed denial codes. Publish the endpoint/policy contract, API evidence, effective resource limits and teardown results. Use bounded multipart parts and scratch data.
 
-**Acceptance and evidence.**
+## 3.3 Verify deterministic Bronze fixture records and cuts
 
-- Verify offline artifact, effective caps, persistent named volume paths, authenticated readiness and isolation. Prove path-style SigV4, exact HEAD/LIST/ranged GET, small deterministic multipart completion and controlled abort.
-- Prove wrong/anonymous credentials, reader PUT/Delete and cross-bucket denial and no peer access to bypass endpoints. Match object checksums across same-volume recreation. Retain request, resource, configuration and cleanup evidence.
+**Label:** `feature`. **Research:** R13, R32. **Scope:** Offline generator, manifest and independent checks. Exclude live source, transport emulation and durable Silver.
 
-**Ownership and contract.** Own proposed `compose.lake-storage.yaml`, `tests/integration/lake-storage/` and report. Export endpoint DNS/protocol/port, region/path-style settings and credential input/scope contract. The bootstrap principal provisions buckets.
+- Use the checked-in scenario data and independent oracle. Implement the reviewed [v1 event contract](../docs/bronze-ingestion-contract.md) and its baseline, repeated-key, delete, multi-table, rollback, delivery, incomplete-cut and replay cases, including invalid digests/identities and completion-before-data. Check exact ordered events and payloads as well as reconstructed rows and both aggregate reports.
+- Acceptance requires byte-repeatable canonical fixture output, an independently verified complete-prefix and exact legacy checkpoint comparison, and explicit negative assertions for conflicting and incomplete deliveries. Retain commands, scenario digests, expected supplemental rows and a bounded input-size contract. No guest needed.
 
-## 3.2 Prove independent attachment to the actual 0.4 catalog
+## 3.4 Bootstrap a standalone PostgreSQL DuckLake catalog
 
-**Type:** research, priority:high. **Research:** R06, R08, R09, R13. **Depends:** R 2.5/2.6 held writer and catalog evidence, G approved phase or separately authorized held-local probe. **Begin:** after approval with actual catalog pin. SeaweedFS is unnecessary for this trial.
+**Labels:** `feature`, `priority:high`. **Research:** R06, R09, R15, R29. **Scope:** Reusable standalone Compose/service and client attachment boundary. Full fixture ingestion belongs to 3.5.
 
-**Objective and scope.** Prove least-privilege attachment from a separate DuckDB process on a fresh held local writer lake. Use the inline path to isolate catalog compatibility without the writer filesystem.
+- Provision a new stock PostgreSQL database and metadata schema, persistent volumes, health and guard checks. Bootstrap through DuckDB on the internal networks with 3.2's object root and 3.1's pins. Make schema/secret injection reproducible and bootstrap idempotent. Set explicit storage root and roles. Inspect catalog identity, format, metadata ownership and persisted snapshots across container replacement.
+- Acceptance requires a clean isolated start using staged media, successful authenticated exact smoke reads and reproducible attachment by separate clients. Wrong credentials and a mismatched catalog identity/root fail closed. Demonstrate no DuckPipe/pg_duckpipe or historical volume dependence, no runtime artifact fetches and documented least-privilege roles. Publish the interface and redacted catalog/role/volume evidence.
 
-**Acceptance and evidence.**
+## 3.5 Load exact append-only Bronze events into DuckLake
 
-- Stage the exact CLI and extension builds. Attach to the actual DuckPipe-created PostgreSQL catalog with read-only access, no creation and migration disabled. Compare catalog identity/format before and after. Prove SCRAM success and auth, metadata writes/DDL and CDC control denial.
-- Use a single explicit version for all tables. Compare exact normalized values and reports against a held source. After later CDC, reread older and newer exact versions in fresh processes. Keep the SQL, observed versions and errors or required grants.
+**Labels:** `feature`, `priority:high`. **Research:** R06, R07, R09, R13, R15, R32. **Scope:** One Python loader using embedded DuckDB; no Silver or real CDC.
 
-**Ownership and contract.** Own proposed `scripts/lake/reader/`, catalog grant SQL, attachment harness and report. Supply explicit-version and identity parameters, normalized row schema, deadlines and error contract to 3.4.
+- Append v1 records in bounded reviewed batches through DuckLake. Record batch digests, identities, deliveries and snapshots. Exercise duplicate and incomplete delivery and replay. Compare exact stored ordered events and complete fixture checkpoints. Verify retained snapshots and the file path using metadata references, signed S3 listing/ranges, matching object digests and an independent cold reader of known file-backed values.
+- Acceptance requires exact source fixture event equality and deterministic logical replay, historical/current independent read evidence, and S3 access denial with catalog access still valid. Preserve append-only history throughout. An inline-only read and manually written Parquet cannot satisfy acceptance.
 
-## 3.3 Prove DuckPipe writes to the S3 table path
+## 3.6 Verify independent DuckLake transaction visibility
 
-**Type:** research, priority:high. **Research:** R03, R06, R07, R08. **Depends:** I 3.1 endpoint/auth contract, R 3.1 signed storage result, G approved phase or explicitly authorized one-table early probe. **Begin:** design after approval and interface review, run after 3.1 on the recorded pin.
+**Label:** `research`. **Research:** R09, R15, R30. **Scope:** Independent readers and writers on controlled tables. Bronze stays append-only.
 
-**Objective and scope.** Prove the actual PG writer can use the tested S3 path and credentials on a disposable one-table remote CDC project. Hold S00 for onboarding and bound subsequent DML. The live writer and alternative Bronze population are outside scope.
+- Run concurrent readers with a deliberately held old snapshot and fresh readers across an atomic two-table commit and rollback. Apply controlled updates and deletes with exact before/after assertions. Run disjoint writers and an overlapping conflicting write with a defined resume/retry policy. Start writers in separate processes and coordinate them with explicit barriers.
+- Acceptance requires exact expected old/current rows, no partial committed lake transaction or rolled-back values and no lost updates. Record each conflict and retry or verified serialization, commit IDs and session timeline. Separately deny catalog access with valid S3 identity and mutation with the intended reader roles. Document the resource ceiling and differences between lake atomicity and source completeness.
 
-**Acceptance and evidence.**
+## 3.7 Verify bounded DuckLake maintenance and recovery
 
-- Demonstrate offline module availability, snapshot and flush worker credentials, catalog path/relative flags and exact held one-table initial COPY. Require writer-originated Parquet and actual bytes/request evidence with a fresh-worker auth failure control. Rule out unintended local file backing of the scoped rows.
-- Apply source insert, update and delete over file-backed data and check exact values and physical references. Preserve physical data/delete representation, inlining/flush controls where needed, pins, path and request evidence, error stage and bounded clean teardown. Block 3.4 runtime if the required path fails.
+**Label:** `research`. **Research:** R06, R07, R30, R31. **Scope:** Data lifecycle and recoverability within disposable catalog/prefix boundaries.
 
-**Ownership and contract.** Own proposed `scripts/lake/writer/`, writer storage overlay and narrow harness. Reuse CDC lifecycle, WAL observer and catalog helpers. Supply path/inlining controls, identity and object reference fields and restart procedure to 3.4.
+- Compare an inline control, flush, bounded small-file workload and compaction under the verified version. Retain one historical cut and expire a different designated version on the isolated copy. Verify file reachability, guarded orphan handling and matched catalog/object backup and restore, including a mismatched-state control. Interrupt catalog, object storage and an active writer at identified phases and check recovery or fail-closed outcomes.
+- Acceptance requires exact retained/current payloads after each supported operation, explicit rejection of expired/mismatched data, preserved reachable files, bounded elapsed recovery, retries and bytes, and clean teardown. Record commands, fault cuts, snapshot IDs, file/catalog counts and growth, before/after hashes, CPU and memory. No destructive operation on the shared fixture or historical catalog.
 
-## 3.4 Verify exact file-backed history and recovery from independent DuckDB
+## 3.8 Verify the standalone Phase 3 gate
 
-**Type:** research. **Research:** R03–R07, R09, R13, R15, R16. **Depends:** I 3.2 and 3.3, R 3.1–3.3, G normal Phase 3 authorization. **Begin:** offline work once interfaces stabilize, runtime after the actual writer and independent reader paths are proved.
+**Labels:** `research`, `priority:high`. **Research:** R06, R07, R09, R13, R15, R16, R29–R32. **Scope:** Review and repeat the documented integrated standalone baseline and bounded fault controls.
 
-**Objective and scope.** Combine four-table remote CDC, PostgreSQL metadata and SeaweedFS across held S00–S05 and an aborted control. Verify file-backed current and historical reads and bounded component faults. Keep the reader independent and read-only.
+- Run the reviewed procedure in two fresh, independently bootstrapped disposable environments using the same exact pins. Record clean preflight, artifact provenance, role denials, event identities, payloads and order against the oracle, and named baseline and later retained versions (aliases mapped to catalog identity and numeric IDs). Require real file references and exact reads from independent processes with no local file fallback.
+- Require successful 3.6 concurrency/atomicity and 3.7 maintenance/recovery evidence on the integrated pin, including a bounded fault/recovery witness and independent re-read in each fresh run. Record disk/CPU/memory, logs/catalog views/S3 objects, failure thresholds, disconnection and positively verified cleanup. Include a reviewer walkthrough from fixture generation through exact versioned reads.
+- **M3 passes** only when all required checks pass and the maintainer reviews both runs and the linked sub-experiment evidence. Record individual failed criteria and an unmet verdict when evidence is missing or negative. M3 uses synthetic inputs and is independent of M2 and continuous-source CDC.
 
-**Acceptance and evidence.**
+## 3.9 Review Phase 3 findings and hand over to Phase 4
 
-- At accepted checkpoints, require actual writer-originated file backing for all four tables and named older/newer versions. Apply update and delete after initial object materialization. Link visible data/delete references and object identity to exact logical values, no duplicates, deleted-key absence and both customer reports. Capture supported rewrites or position deletes and a real scoped delete file where supported.
-- Reread an older exact version after newer commits and after same-volume storage/catalog recreation in fresh readers. Independently deny catalog and object access and require the correct failure and exact recovery. Use an inline positive control and a file-backed denial. Verify matched volume, version, reference and data identity on recovery.
-- Interrupt writer object access within declared publisher WAL/time limits. Show the failed stage, slot/worker and catalog/object state. Restore and require exact catch-up at the same and a subsequent held checkpoint or record a blocked recovery. Bound orphan/multipart inspection. Preserve versions, commands, requests, diffs, cgroups, scope, times and cleanup.
+**Label:** `docs`. **Research:** R06, R07, R09–R16, R29–R33. **Scope:** Final Phase 3 issue. No Phase 4 runtime implementation.
 
-**Ownership and contract.** Own proposed `tests/integration/lake-history/` and report. Compose established harnesses with the unmodified oracle. Hand 3.5 the version/object/rows evidence and recovery procedure.
-
-## 3.5 Verify the Phase 3 shared-lake acceptance gate
-
-**Type:** research, priority:high. **Research:** R06–R09, R13, R15, R16. **Depends:** R 3.1–3.4, G reviewed writer, reader, storage pins and prior M2 disposition. **Begin:** prepare evidence once contracts are agreed. Run against updated main after the constituent runtime tests pass.
-
-**Objective and scope.** Verify the existing M3 contract on two fresh projects under the same approved build, repeating after checked teardown. M3 is for independent reads of a shared object-backed lake under a held fixture. R08 and continuous-source R13 can remain open.
-
-**Acceptance and evidence.**
-
-- Both projects prove real remote writer CDC into the actual PostgreSQL DuckLake catalog, scoped referenced S3 Parquet and independent reads, exact current and retained keyed rows and both reports, updates and deletes, access controls and bounded fault recovery. Verify no live catalog format/path change, no leaked runtime or publisher objects and measured limits.
-- Publish a reproducible gate procedure and walkthrough from source DML to object references to independent query, checksummed evidence and updated research statuses. Review the full M3 verdict with the maintainer. Missing, failed or inconclusive mandatory proof leaves M3 unmet and blocks regular handover.
-
-**Ownership and contract.** Own proposed `tests/integration/lake-gate/`, runbook and experiment. Reuse the 3.4 procedure and preserve a repeatable reviewed evidence bundle for 3.6.
-
-## 3.6 Review Phase 3 findings and hand over to Phase 4
-
-**Type:** docs. **Research:** R06–R11, R13, R15, R16. **Depends:** R 3.1–3.5 and disposition of all other Phase 3 work, G reviewed M3 outcome and explicit maintainer approval for transition and next backlog. **Begin:** consolidate after M3 evidence is available. Seek the maintainer's decision if any gate is unmet.
-
-**Objective and scope.** Complete this ticket last. Review writer/reader pins, metadata and object permissions, cutoff/retention behavior and measured faults. Plan only the next phase after reviewing results. Phase 4 implementation is outside the handover.
-
-**Acceptance and evidence.**
-
-- Link actual commands and evidence, update research and ADRs, and record the reviewed M3 outcome, snapshot contract, confirmed pins and open R08/R13 and worker-writer risks.
-- Obtain explicit approval for the Phase 4 backlog and milestone, verify unused IDs, check all other Phase 3 statuses and record publication, dependency links and Ready/Backlog on the current project. Complete Phase 3 and this ticket last after approval.
-
-**Ownership and contract.** Own closeout, roadmap, research, architecture and ADRs, then later approved registry and board updates. Carry exact reader, held cutoff, retention and lineage evidence into next-phase planning.
+- Review 3.8 and all dispositions, M3 verdict, verified constraints and failures. Update research questions, ADRs, compatibility and operational documentation. Determine whether the verified contract supports Windmill research or needs a separately approved restriction.
+- Use the findings to draft and obtain explicit approval of a Phase 4-only backlog focused on Windmill and deferred materialization. After approval create the Phase 4 milestone, publish approved tickets to Project 3 with stable IDs and Ready/Backlog, verify issue and registry records, close the Phase 3 milestone and complete 3.9 last. Preserve evidence and a separate technical gate verdict. [Project workflow](../docs/project-management.md#mandatory-final-transition-issue)

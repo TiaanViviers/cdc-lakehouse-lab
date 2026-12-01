@@ -6,7 +6,7 @@ Each experiment must report setup, version, hypothesis, procedure, expected resu
 
 ## Phase 0 evidence and status
 
-Ticket 0.1 documented remote-source registration (R01), the catalog and object-store interfaces (R06–R07, R09), worker and Pipeline features (R10–R11), and remote catalog FDW support (R17). R22 has pinned candidate request-store prerequisites. All eight lab questions remain **OPEN** at their stated acceptance conditions. The first remote CDC check is stock PG16 to the digest-pinned DuckPipe PG18 image. A catalog-format mismatch is expected between that image's source dependency and the newest worker and serving candidates. Verify the actual catalog before attaching downstream clients. See the [compatibility matrix](compatibility-matrix.md) and [source and registry evidence](experiments/EXP-001-component-compatibility.md).
+Ticket 0.1 documented remote-source registration (R01), the catalog and object-store interfaces (R06–R07, R09), worker and Pipeline features (R10–R11), and remote catalog FDW support (R17). R22 has pinned candidate request-store prerequisites. All eight lab questions remain **OPEN** at their stated acceptance conditions. The original remote CDC plan used stock PG16 and a digest-pinned DuckPipe PG18 image. Its bundled catalog-format constraint applied to the historical path. See the [compatibility matrix](compatibility-matrix.md) and [source and registry evidence](experiments/EXP-001-component-compatibility.md).
 
 Ticket 0.2 specifies proposed local boundaries and validation for R07 and R15 in the [local runtime design](local-runtime-design.md). Both remain **OPEN**: neither S3 client behavior nor the metadata, Parquet and compute paths have been observed in the lab.
 
@@ -22,7 +22,7 @@ Ticket 0.2 specifies proposed local boundaries and validation for R07 and R15 in
 | R06 | How does object storage interact with catalog? | List Parquet files, inspect metadata/snapshots after writes | Independent client sees consistent table |
 | R07 | Does configured S3-compatible backend work with each component? | Verify credentials, paths, multipart/read/write behavior | Files persist; external reads succeed |
 | R08 | Can catalog and DuckPipe host be separated? | Compare colocated vs remote supported configuration | Supported integration observed or limitation documented |
-| R09 | Can an independent DuckDB reader attach to DuckPipe-created tables? | Attach exact shared catalog, query values | Correct independent read |
+| R09 | Can an independent DuckDB reader attach and read the same shared lake? | Attach exact shared catalog, query values | Correct independent read |
 | R10 | Can Windmill read the exact same DuckLake? | Worker job using shared catalog | Correct read without copying to another lake |
 | R11 | Can Windmill Pipelines materialise safely into shared catalog? | Controlled Bronze → Silver → Gold, rerun, snapshots | Outputs correct; writer conflicts/limitations recorded |
 | R12 | How are dependencies detected and triggered? | Change upstream asset externally and via Windmill | Document which downstream steps actually trigger |
@@ -42,6 +42,11 @@ Ticket 0.2 specifies proposed local boundaries and validation for R07 and R15 in
 | R26 | How do operational jobs recover from worker, request DB, or S3 failures? | Inject failures at acceptance, generation, artifact and commit | Status reconciliation and replay policy documented |
 | R27 | Does separate request processing isolate preparation from source workload? | Source unavailable/slow scenarios, bounded source writes | Prep continues where inputs allow; commits wait |
 | R28 | Does write-back flow back through one-way CDC without a feedback loop? | Commit test batch, inspect Bronze and source counts | Correct final state, no reverse replication / recursion |
+| R29 | Can stock PostgreSQL serve a standalone DuckLake metadata catalog? | Fresh disposable catalog and independent pinned clients | Exact format, roles and persistent shared attachment verified |
+| R30 | How do independent DuckLake sessions commit, conflict and isolate readers? | Coordinated multi-table commits, rollback, retained reads and writer conflicts | Exact atomic versions and measured conflict outcomes |
+| R31 | What maintenance and recovery preserve reachable DuckLake data? | Compaction, expiration, orphan handling and matched restore under faults | Exact retained/current data, bounded recovery and growth |
+| R32 | Can deterministic Bronze events establish a replayable synthetic prefix? | Explicit baseline and transaction markers, duplicate/incomplete schedule and independent oracle | Exact events, certified prefix and exact replay in retained snapshots |
+| R33 | Does deferred materialization improve resource use at acceptable freshness? | Immediate vs scheduled Windmill materialization of identical events | Exact output in both modes and measured compute, memory, files, catalog work, storage and freshness |
 
 ## Phase 1 source evidence
 
@@ -82,28 +87,12 @@ Ticket 1.6 verified exact S04, A-only and S05 visibility from an independent sou
 
 ## 2.10 closeout assessment
 
-**M2 remains unmet.** R02 is verified for held initial copies, with concurrent COPY blocked at the tested boundary. R03 remains scoped to held convergence and the tested schedules. R04 explains the acknowledgement stall and leaves mitigation open. R05 supports tested same-slot recovery inside retained WAL and fresh resnapshot after loss. These scopes stand pending corrective results. [Closeout and dispositions](phase-2-closeout.md) · [Corrective proposal](../backlog/phase-2-corrections.md)
+**M2 unmet.** R02 general concurrent COPY remains **BLOCKED**. EXP-023 corrected the witnessed equality case in a candidate and demonstrated a separate slot-initialization miss. R03 retains exact held values and tested recovery results. EXP-022 reproduced the sparse stall, including exact same-slot recovery under its delayed-flush control. R04/R05 safe advancing feedback and steady-state retention remain unresolved. No integrated corrective revalidation ran. R08 and the DuckPipe-specific part of R09 remain historical **OPEN** questions. [Final disposition](phase-2-closeout.md#final-disposition)
 
-- **R06, R07, R09 and R15 remain OPEN.** Local 0.4 metadata, inline rows and referenced data/delete Parquet were observed. SeaweedFS 4.55 and the independent DuckDB 1.5.1 reader set have candidate pins. The exact writer path, credentials and independent object-backed reads still require runtime proof. [Storage strategy](phase-3-storage-strategy.md) · [Artifact review](experiments/EXP-021-phase-2-closeout-review.md)
-- **R08 remains OPEN.** The pinned coordinator has a remote catalog option. Registration and native relations are tied to the consumer's PostgreSQL catalog in the tested extension setup. Colocation is the proposed Phase 3 baseline. [Catalog separation](phase-3-storage-strategy.md#catalog-separation-retention-and-later-clients)
-- **R13 remains OPEN.** The pinned SQL API exposes no verified source transaction-completion watermark or live snapshot barrier. Per-table feedback, catalog visibility and physical materialization have separate boundaries. Explicit partial versions disprove source-atomic visibility on this build. Independent reading of an exact held version is planned for Phase 3. Continuous-source certification needs its own research before downstream reliance. [Cutoff analysis](bronze-snapshot-cutoffs.md)
+R13 continuous-source completeness remains **OPEN**. EXP-019's explicit partial versions preclude treating the latest lake snapshot as a known complete source boundary. The synthetic contract supplies its own verifiable completion evidence and has yet to be tested. [Cutoff findings](bronze-snapshot-cutoffs.md) · [Synthetic contract](bronze-ingestion-contract.md)
 
-[EXP-022](experiments/EXP-022-sparse-feedback.md) reproduced the R04 idle-mapping feedback stall through four checkpoint epochs on the stock pin, including renewed growth after a quiet interval. R03 retains exact current-state parity for that workload and R05 gains a witnessed same-slot restart with the source-deleted item still present in durable Bronze at crash time, under the separate delayed-flush control. A safe advancing committed frontier and bounded steady-state retention remain open. The proposed completion proof is an input to 2.13, and M2 remains unmet.
+## Active and deferred research
 
-## Research priorities
-
-Ticket 0.4 specifies planned checks for R04, R05, R13, R16, R21 and R25 in the [verification protocol](verification-plan.md#research-traceability). All six were **OPEN** at the Phase 0 checkpoint. Use the protocol to record separate observations of WAL acknowledgement, snapshot parity, job execution and source commitment.
-
-Phase 2 starts with the remote compatibility probe (R01) and continues with snapshot, DML, feedback, recovery and visibility (R02–R05, R13, R16). Phase 3 tests catalog, S3 and independent lake access (R06–R09). Windmill integration follows independent lake access. Reporting follows Gold readiness, and the operational path follows worker and source foundations. Use reviewed evidence and an ADR if findings require a stack change.
-
-## Explicit hypotheses
-
-- **H1:** DuckPipe can consume a logically replicated PG16 source remotely and maintain current-state DuckLake tables.
-- **H2:** Its resulting catalog/storage can be read by independent DuckDB clients.
-- **H3:** A Windmill DuckDB worker can use the **same** lake for downstream materialisation without conflicting with DuckPipe.
-- **H4:** A robust coordinator can define a source-data cutoff and publish internally consistent downstream assets.
-- **H5:** Multi-stage execution and CDC recovery remain inspectable by a newcomer without relying solely on raw container logs.
-- **H6:** A logically separate `pg_ducklake` reporting server can read the remote DuckLake catalog and S3 Gold through ordinary PostgreSQL clients with manageable latency/isolation.
-- **H7:** A durable request PostgreSQL and separate S3 artifact bucket can support delayed, idempotent source write-back without maintaining a bidirectionally replicated operational database.
-
-These are hypotheses, not results.
+- **Phase 3:** R06/R07/R09/R15 and new R29–R32 are **OPEN** at standalone lab acceptance. Upstream stock PostgreSQL attachment and S3 API requirements are **DOC-VERIFIED**. Candidate artifacts were inspected, and runtime interoperability, physical reads, concurrency and recovery await experiments. R09 now also tracks the independent standalone path distinctly from historical attachment. [Phase 3 strategy](phase-3-storage-strategy.md)
+- **Phase 4:** R10–R14 and R33 are **OPEN** for the revised stack. An explicit Flow and worker may prove exact transaction-aware publication even if native Pipelines have compatibility or maturity limits. Potential savings from delayed consolidation must be measured. [Roadmap](roadmap.md)
+- **Later:** R16–R27 stay in scope for observability, serving and asynchronous processing. R28 is deferred to future CDC. Source-side receipt and operational replay remain testable without CDC. [Accepted decision](decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md)

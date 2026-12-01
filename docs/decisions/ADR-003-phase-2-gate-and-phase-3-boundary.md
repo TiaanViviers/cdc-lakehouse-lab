@@ -1,6 +1,6 @@
 # ADR-003 — Keep M2 open and qualify the shared-lake research
 
-- **Status:** Proposed, maintainer decision pending
+- **Status:** Superseded by [ADR-004](ADR-004-standalone-lakehouse-after-negative-cdc.md), 2026-12-01
 - **Date:** 2026-11-27
 - **Scope:** Phase 2 gate disposition, Phase 3 starting boundary and downstream consistency
 - **Related research IDs:** R01–R09, R13, R15, R16
@@ -9,7 +9,9 @@
 
 Remote CDC showed exact held current-state convergence, same-slot recovery inside retained WAL and clean resnapshot after slot loss. EXP-020 reproduced sustained sparse-table WAL growth and a concurrent COPY checkpoint miss. EXP-019 showed partial effects of one committed source transaction inside two explicit catalog versions. The deployed writer uses a colocated PostgreSQL DuckLake 0.4 catalog and routinely inlines small writes. [Closeout](../phase-2-closeout.md) · [EXP-020](../experiments/EXP-020-phase-2-cdc-gate.md) · [EXP-019](../experiments/EXP-019-cdc-visibility.md)
 
-## Proposed decision
+> Historical proposal. ADR-004 supersedes the open-phase/corrective transition, colocated catalog and held DuckPipe prerequisite for Phase 3 and initial Windmill research. The unmet M2 verdict and original criteria remain in force. The resource controls and distinction between a retained lake version and a source prefix still apply.
+
+## Proposed decision (historical)
 
 1. Keep M2 unmet and Phase 2 open. Authorize focused WAL and COPY work, then require clean, compatible evidence through the existing full M2 review.
 2. Approve the Phase 3 draft for later publication. Keep PG metadata with the writer initially. Test SeaweedFS and a version-matched, least-privilege independent DuckDB client against actual writer data, with a held source checkpoint and explicit version. Start with a fresh, disposable writer catalog using an S3 target table path. Preserve the original local catalog.

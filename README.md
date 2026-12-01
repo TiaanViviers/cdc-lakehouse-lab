@@ -1,17 +1,17 @@
 # CDC Lakehouse Lab
 
-A reproducible data-engineering research environment exploring PostgreSQL WAL-based change data capture, DuckPipe, DuckLake, DuckDB, Windmill, SQL query serving, asynchronous operations and end-to-end observability.
+A reproducible data-engineering research environment exploring PostgreSQL change data capture, standalone DuckLake, DuckDB, Windmill, SQL query serving, asynchronous operations and end-to-end observability.
 
-> **Status (2026-11-27).** The Phase 1 source gate passed. The pinned Phase 2 remote DuckPipe path demonstrated exact local DuckLake convergence at held checkpoints and bounded same-slot recovery. M2 remains unmet. Retained WAL grew during sparse-table activity, and three controlled COPY-overlap runs missed the same committed insert by their deadlines. The Phase 2 closeout proposes corrective work and a Phase 3 backlog for maintainer review. Phase 2 remains open. [Phase 2 closeout](docs/phase-2-closeout.md) · [Phase 2 evidence](docs/experiments/EXP-020-phase-2-cdc-gate.md) · [Verification runbook](docs/cdc-gate.md)
+> **Status (2026-12-01).** Phase 1 passed. Phase 2 concluded as a negative DuckPipe investigation, with **M2 unmet** and DuckPipe discontinued as the active CDC candidate. Standalone DuckLake research can proceed independently after approval of the detailed Phase 3 backlog. [Closeout](docs/phase-2-closeout.md) · [Accepted ADR](docs/decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) · [Phase 3 draft](backlog/phase-3.md)
 
 ## What we are building
 
 A staged Docker-based data platform laboratory with **two distinct paths**:
 
-1. **Analytical ingestion and serving:** A synthetic PostgreSQL operational database produces committed changes. A remote DuckPipe consumer maintains DuckLake Bronze. DuckDB on Windmill workers transforms Bronze → Silver → multiple Gold datasets. A separate PostgreSQL-compatible SQL serving process reads Gold using **both** the DuckLake catalog and S3-backed Parquet. Trusted independent DuckDB clients provide a correctness baseline.
-2. **Asynchronous operational processing:** An independent request API and durable PostgreSQL request store accept synthetic jobs; Windmill operational workers prepare results (optionally using analytical Gold data) and store large batches as **ordinary S3 objects in a separate bucket**. A controlled write-back service validates and idempotently commits approved batches to the source PostgreSQL, which remains operationally authoritative. Source CDC then reflects committed changes back to Bronze.
+1. **Analytical ingestion and serving:** A deterministic generator produces synthetic events. An embedded DuckDB client appends them to DuckLake Bronze using a standalone PostgreSQL metadata catalog and S3-compatible Parquet. Windmill workers will research deferred Silver materialization and domain-specific Gold pipelines. Independent DuckDB clients verify the shared lake. A separate SQL serving candidate reads Gold through both catalog metadata and object data.
+2. **Asynchronous operational processing:** A request API and separate durable request PostgreSQL accept synthetic jobs. Windmill operational workers prepare batches in a separate S3 bucket. Controlled write-back validates and commits each batch idempotently to operational PostgreSQL.
 
-See [editable draw.io architecture](docs/Data_System.drawio) and the [annotated architecture spec](docs/architecture.md). The drawing is a **logical AWS/EC2 candidate topology**; the first implementation uses isolated Docker services on one host.
+Future CDC research may investigate PostgreSQL → Debezium Server → NATS JetStream → Python/embedded DuckDB ingestion. Phases 3–4 use synthetic Bronze. [Editable architecture](docs/Data_System.drawio) · [Architecture spec](docs/architecture.md) · [Bronze contract](docs/bronze-ingestion-contract.md)
 
 ## Work in stages
 
@@ -19,9 +19,9 @@ See [editable draw.io architecture](docs/Data_System.drawio) and the [annotated 
 | --- | --- |
 | 0 | Specifications, compatible-version research, repository foundations |
 | 1 | Synthetic source PostgreSQL and deterministic event generator |
-| 2 | Remote DuckPipe WAL ingestion and correctness checks |
-| 3 | S3-compatible DuckLake data, metadata catalog and independent DuckDB reads |
-| 4 | Windmill runtime, Flows/Pipelines, Bronze → Silver → Gold |
+| 2 | Concluded historical DuckPipe investigation, M2 unmet |
+| 3 | Standalone DuckLake, synthetic Bronze, S3 Parquet and independent reads |
+| 4 | Windmill workers, explicit Flows, deferred Silver and Gold publication |
 | 5 | Dedicated logical SQL query service for Gold and reporting-client tests |
 | 6 | Asynchronous request DB, S3 batch artifacts and idempotent operational write-back |
 | 7 | Unified human-facing observability and guided demonstrations |
@@ -63,7 +63,7 @@ Ticket IDs use **`phase.sequence`**, for example **`1.12 Implement Python genera
 ## Research principles
 
 - Source of operational truth stays in PostgreSQL; DuckLake is the canonical **analytical** copy, not a second authoritative voucher ledger.
-- DuckPipe is one-way CDC; **write-back is a separate controlled business operation**, not reverse CDC.
+- **Write-back is a controlled business operation** using source-side transactional receipts.
 - Metadata PostgreSQL, query-serving PostgreSQL, Windmill state PostgreSQL, and operational request PostgreSQL are **distinct roles**. Their physical placement can be consolidated during the lab.
 - S3-compatible storage is not a compute engine; the DuckLake data bucket and the operational batch bucket have separate data contracts.
 - Managerial approval authorises investigating the design, **not** a claim that integration, RDS support, reliability or performance is verified.

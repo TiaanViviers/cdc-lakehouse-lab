@@ -41,7 +41,8 @@ Ubuntu/Linux Docker Engine + Docker Compose v2, Python 3, Git. Start with a lapt
 ## Proposed environment profiles
 
 - `source`: PostgreSQL 16, generator, source SQL inspection.
-- `cdc`: DuckPipe-compatible PostgreSQL image and extension configuration.
+- Historical `cdc`: archived DuckPipe runtime for Phase 2 reproduction.
+- Proposed `storage`: separate stock catalog, S3 store, embedded loader and independent DuckDB reader.
 - `storage`: S3-compatible service with a browser object console.
 - `windmill`: Windmill server, scheduler/queue/state PostgreSQL, single worker.
 - `reporting`: logically independent PostgreSQL-compatible SQL serving process, catalog/S3 connectivity, synthetic SQL clients.
@@ -54,7 +55,7 @@ These are **planned service groups**, not implemented commands. Compose file/ima
 ## Human-first debugging
 
 1. Query source tables and `pg_replication_slots` on the source.
-2. Inspect DuckPipe's version-specific status API or SQL views on CDC host.
+2. Inspect the fixture delivery, retained snapshot and file references. For historical Phase 2 runs, inspect the pinned DuckPipe status API or SQL views.
 3. Inspect catalog metadata, snapshots and Parquet objects through independent interfaces.
 4. Query Bronze from independent DuckDB.
 5. Open Windmill's run view: inspect input, worker logs, pipeline materialisation and failures.
@@ -66,7 +67,7 @@ Do not confuse a running container, acknowledged WAL position, presence of an S3
 
 ## Observability design
 
-Start with pgAdmin (source + CDC/catalog + request DB), storage object console (both buckets), SQL-service client logs, Windmill UI and `docker compose logs` / `docker stats`. Later prototype a lightweight Streamlit dashboard aggregating source state, DuckPipe status, record-level parity, source-to-Gold timestamps and job run IDs. Do not imply that a dashboard proves multi-table snapshot consistency.
+Start with pgAdmin (source + standalone catalog + request DB), storage object console (both buckets), SQL-service client logs, Windmill UI and `docker compose logs` / `docker stats`. Later prototype a lightweight Streamlit dashboard aggregating source state, fixture cuts, record-level parity, ingestion-to-Gold timestamps and job run IDs. Do not imply that a dashboard proves multi-table snapshot consistency.
 
 ## Reproducibility
 
@@ -80,16 +81,16 @@ Start with pgAdmin (source + CDC/catalog + request DB), storage object console (
 
 ## Version compatibility checkpoint
 
-Before coding, independently verify: PG source WAL settings; DuckPipe PG host supported version and remote source support; pg_ducklake required extension dependencies; S3-compatible service compatibility; DuckDB DuckLake extension catalog URI syntax; Windmill release/edition and Pipeline feature availability. Record versions in an ADR or experiment, and do not copy untested snippets from old chat discussions.
+Before coding, independently verify: the standalone PostgreSQL catalog roles and exact client extension builds; S3-compatible service compatibility; DuckDB DuckLake extension catalog URI syntax; Windmill release/edition and Pipeline feature availability. Record versions in an ADR or experiment, and do not copy untested snippets from old chat discussions.
 
 ## Test hierarchy
 
 Put service-free tests under `tests/unit/`. Put service-dependent tests under `tests/integration/` and add an explicit `make test-integration` target when the relevant disposable local profile and its prerequisites are available. Document exact commands and fixture expectations in the tickets that add those suites.
 
 - Unit: fixture expectations and exact comparison. Future generator tests cover inputs, outputs and deterministic event sequence.
-- Integration: source to CDC, catalog to object store, independent DuckDB read, Windmill to lake, remote SQL endpoint to catalog/S3, request API to request DB to S3 to write-back.
+- Integration: synthetic fixture through the loader, catalog to object store, independent DuckDB read, Windmill to lake, remote SQL endpoint to catalog/S3, request API to request DB to S3 to write-back.
 - Invariant: row-level data equality, updates/deletions, expected aggregated results.
-- Failure: stopped CDC, replay, delayed flush, killed transformation worker, reporting service/catalog/S3 outage, source outage during write-back, crash after commit before acknowledgement.
+- Failure: loader process loss, replay, delayed flush, killed transformation worker, reporting service/catalog/S3 outage, source outage during write-back, crash after commit before acknowledgement.
 - Benchmarks: lag, sizes, memory, CPU, runtime (measurement, not premature acceptance thresholds).
 
 See the [Phase 1 source gate](source-gate.md) for the Docker-dependent `make test-integration` procedure and its evidence.
@@ -117,12 +118,12 @@ Start each approved ticket on a dedicated branch from current `main`. Run the re
 
 Docker services simulate independent EC2 runtime/trust boundaries. A separate reporting SQL service and asynchronous processing system are **required logical PoC components**, but they do **not** require actual separate AWS EC2 instances on the local host. Windmill analytical and operational workers may be different groups on the same Windmill runtime. Document any intentional physical colocation.
 
-A single local S3-compatible storage server can host **two distinct buckets** (DuckLake Parquet vs operational batch artifacts). Keep permissions/paths distinct. Database roles are separate: source, DuckPipe/catalog, Windmill state, query-serving, and operational requests. Do not mix operational pending-job writes into catalog metadata.
+A single local S3-compatible storage server can host **two distinct buckets** (DuckLake Parquet vs operational batch artifacts). Keep permissions/paths distinct. Database roles are separate: source, standalone catalog, Windmill state, query-serving, and operational requests. Do not mix operational pending-job writes into catalog metadata.
 
 ## Synthetic end-to-end scenarios
 
-- Source order mutation → DuckPipe → Bronze → Silver/Gold → PostgreSQL reporting SQL endpoint.
-- A client submits a synthetic token-generation request while the source is offline; worker persists prepared output and request status; source returns; write-back commits once; source CDC reflects the commit to Bronze.
+- Synthetic order events → embedded DuckDB → append-only Bronze → deferred Silver/Gold → independent SQL reporting endpoint.
+- A client submits a synthetic token-generation request while the source is offline; worker persists prepared output and request status; source returns; write-back commits once; exact source receipts reconcile with request status.
 - Crash after source commits but before request DB acknowledgement; retry verifies source-side batch receipt and does not duplicate output.
 - Query-serving service restarted without modifying the lake or catalog; clients reconnect and obtain correct Gold values.
 
