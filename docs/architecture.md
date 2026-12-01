@@ -4,7 +4,8 @@ The [accepted research direction](decisions/ADR-004-standalone-lakehouse-after-n
 
 ```mermaid
 flowchart LR
-  G["Deterministic synthetic event generator"] --> W["Embedded DuckDB loader · P3"]
+  F["Phase 1 source fixture runner"] --> O
+  G["Offline Bronze event generator · P3"] --> W["Embedded DuckDB loader · P3"]
   O[(Operational PostgreSQL)] -.-> D["Debezium Server · future"]
   D -.-> N["NATS JetStream · future"]
   N -.-> A["Python / DuckDB adapter · future"]
@@ -41,14 +42,14 @@ flowchart LR
 
 | Role | Responsibility |
 | --- | --- |
-| Deterministic generator and Python/DuckDB loader | Generate baseline, ordered changes and explicit completion markers. Append normalized events via DuckLake SQL and identify retained fixture cuts. [Bronze contract](bronze-ingestion-contract.md) |
+| Offline Bronze event generator and Python/DuckDB loader | The generator produces baseline, ordered changes and completion markers without a source connection. The loader connects to the catalog and object store to append normalized events and identify retained fixture cuts. [Bronze contract](bronze-ingestion-contract.md) |
 | Standalone stock PostgreSQL metadata catalog | Stores table metadata, snapshots and file references. DuckLake clients connect here for metadata. |
 | S3-compatible lake storage | Stores DuckLake-managed Parquet objects. DuckDB clients and worker processes perform computation and access both catalog and objects. |
 | Independent DuckDB processes | Verify exact current and historical object-backed reads and shared-lake behavior with scoped roles. [Storage strategy](phase-3-storage-strategy.md) |
 | Windmill and dedicated state PostgreSQL | Server and scheduler use a separate job-state store. Analytical workers execute DuckDB transforms. Operational workers later prepare synthetic batches. |
 | Independent SQL service | Serves reporting clients by reading catalog metadata and actual Gold files. Its own service settings or database are separate from the catalog. [Serving contract](query-serving.md) |
 | Operational request PostgreSQL and batch S3 | Request state/progress and immutable object references live in the request DB. Prepared batches live under a separate S3 authorization boundary. [Async contract](async-processing.md) |
-| Operational PostgreSQL | Owns committed business rows and transactional write-back receipts. The existing Phase 1 isolated simulator provides a reusable source for later operational and CDC research. |
+| Operational PostgreSQL | Owns committed business rows and transactional write-back receipts. The existing Phase 1 fixture runner executes transactions against this isolated database and provides a reusable source for later operational and CDC research. |
 
 Logical roles can share one physical host with explicit trust and failure boundaries. Phase 3 needs only standalone lake services and clients. Separate health, identity, authorization, data correctness and failure evidence remain required. [Runtime design](local-runtime-design.md)
 

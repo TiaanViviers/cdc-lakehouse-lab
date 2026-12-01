@@ -6,7 +6,8 @@
 
 ```mermaid
 flowchart LR
-  F[Offline fixture generator] --> W[Embedded DuckDB loader]
+  P[Phase 1 source fixture runner] --> O[(Synthetic operational PostgreSQL)]
+  F[Offline Bronze event generator] --> W[Embedded DuckDB loader]
   W --> C[(Standalone PostgreSQL DuckLake catalog)]
   W --> S[(S3 lake bucket)]
   R[Independent DuckDB process] --> C
@@ -17,7 +18,7 @@ flowchart LR
   Q --> S
 ```
 
-Phase 3 starts only the stock catalog, object storage, bootstrap and bounded DuckDB clients. Phase 4 adds the Windmill state database, server and workers. Later serving and operational profiles have distinct networks, databases and credentials. The catalog provides metadata and the object store provides Parquet. Clients perform compute. The operational source environment remains separate. [Historical Phase 2 topology](cdc-consumer.md) · [Standalone storage design](phase-3-storage-strategy.md)
+The Phase 3 Bronze event generator runs offline without joining a service network. Its fixture output is input to the loader. Phase 3 starts only the stock catalog, object storage, bootstrap and bounded DuckDB clients. Phase 4 adds the Windmill state database, server and workers. Later serving and operational profiles have distinct networks, databases and credentials. The catalog provides metadata and the object store provides Parquet. Clients perform compute. The operational source environment remains separate. [Historical Phase 2 topology](cdc-consumer.md) · [Standalone storage design](phase-3-storage-strategy.md)
 
 ## Proposed services
 
@@ -26,7 +27,8 @@ All host ports below are **optional**, bound to `127.0.0.1` only when needed, an
 | Service | Role and startup dependencies | Persistent storage | Optional host port → container port | Health/readiness signal |
 | --- | --- | --- | --- | --- |
 | `source-db` | Stock PG16 for source simulator and later write-back; dormant in Phase 3 | `source-pg` (tables and WAL) | 15432 → 5432 | `pg_isready` plus authenticated database query; check logical settings and slot separately |
-| `generator` | Offline synthetic Bronze manifest in Phase 3; existing source fixture runner is source-local | None; fixture definitions in repository | None | One-shot completion and expected source values; not a daemon |
+| Phase 1 source fixture runner | Executes fixture transactions against synthetic source PostgreSQL after schema bootstrap | None; fixture definitions in repository | None | Exact source rows and receipts |
+| Offline Bronze event generator | Produces the Phase 3 event fixture and manifest without a database connection | Fixture output in bounded scratch | None | Deterministic payloads and manifest hashes |
 | `lake-catalog` | Standalone PostgreSQL metadata catalog | `lake-catalog-pg` | None | Authenticated PostgreSQL query and compatible DuckLake attachment |
 | `bronze-loader` | Embedded DuckDB, waits for catalog and bucket bootstrap | Bounded scratch only | None | Exact batch identity and a retained snapshot verified independently |
 | `object-store` | SeaweedFS 4.55 candidate; serves both buckets; starts before bucket bootstrap | `object-data` (server metadata and objects) | 18333 → S3 API port, only for inspection | Version-specific service readiness plus authenticated S3 operation; exact container ports/configuration to verify |
@@ -51,7 +53,7 @@ Use separate internal networks to limit reachability; Docker network membership 
 
 | Network | Members and allowed application intent |
 | --- | --- |
-| `source-input` | `source-db`, `generator`: fixture-only writes |
+| `source-input` | `source-db` and the Phase 1 source fixture runner: fixture-only writes |
 | `source-commit` | `source-db`, `write-back`: narrowly scoped business writes and atomic unique receipt |
 | `catalog` | `lake-catalog`, `bronze-loader`, `duckdb-client`, `windmill-worker`, `query-service`: individually authenticated catalog roles; read-only where supported; analytical writer only after multi-writer validation |
 | `lake-objects` | `object-store`, `bucket-init`, `bronze-loader`, `duckdb-client`, `windmill-worker`, `query-service`: S3 lake credentials, no batch access |
@@ -84,7 +86,7 @@ These are **proposed full-lab memory ceilings**. Phase 3 trials use the existing
 
 | Group / service | Memory ceiling | CPU ceiling (cores) |
 | --- | ---: | ---: |
-| Source DB + generator | 768 MiB + 256 MiB | 1 + 0.5 |
+| Source DB + Phase 1 fixture runner | 768 MiB + 256 MiB | 1 + 0.5 |
 | Catalog and loader combined planning allocation | 1536 MiB | 2 |
 | Object store + bootstrap | 768 MiB + 128 MiB | 1 + 0.25 |
 | Independent DuckDB client (on demand) | 768 MiB | 1 |
@@ -94,11 +96,11 @@ These are **proposed full-lab memory ceilings**. Phase 3 trials use the existing
 | Optional inspection | 256 MiB | 0.5 |
 | **Total if all enabled** | **9472 MiB (9.25 GiB)** | **12.25** |
 
-CPU ceilings can oversubscribe a laptop; serialize workloads and measure contention. The total includes transient generator, bucket-init, clients and inspection concurrently for a conservative ceiling. An engine or worker may need more than its proposed cap; treat OOM as evidence and adjust the profile or hardware rather than assuming the full demonstration fits. Include the DuckDB per-process memory cap below the worker container limit so the worker and subprocess overhead have headroom.
+CPU ceilings can oversubscribe a laptop; serialize workloads and measure contention. The total includes transient Phase 1 fixture runner, bucket-init, clients and inspection concurrently for a conservative ceiling. An engine or worker may need more than its proposed cap; treat OOM as evidence and adjust the profile or hardware rather than assuming the full demonstration fits. Include the DuckDB per-process memory cap below the worker container limit so the worker and subprocess overhead have headroom.
 
-1. **Phase 1 `source`:** source DB, schema bootstrap, then bounded generator. Verify exact deterministic rows, mutations, bounded WAL settings, and zero publications and slots. Verify host egress controls before starting the workload. See [ADR-001](decisions/ADR-001-phase-1-source-baseline.md).
+1. **Phase 1 `source`:** source DB, schema bootstrap, then the bounded Phase 1 source fixture runner. Verify exact deterministic rows, mutations, bounded WAL settings, and zero publications and slots. Verify host egress controls before starting the workload. See [ADR-001](decisions/ADR-001-phase-1-source-baseline.md).
 2. **Historical Phase 2:** use the pinned [CDC reproduction runbook](cdc-gate.md) for archived experiments. M2 remains unmet.
-3. **Phase 3 `storage`:** bootstrap stock catalog and S3 independently, then run the synthetic loader and independent clients. Verify authenticated actual referenced Parquet, retained versions and denials under M3.
+3. **Phase 3 `storage`:** generate the Bronze fixture offline. Bootstrap the stock catalog and S3 independently, then run the embedded DuckDB loader and independent clients with access to both services. Verify authenticated actual referenced Parquet, retained versions and denials under M3.
 4. **Phase 4 `windmill`:** add separate state DB, server and one worker only after compatibility gate. Run an explicit Flow and check Bronze/Silver/Gold contents and snapshot, not only job status. Pipeline support remains research.
 5. **Phase 5 `reporting`:** add independent serving process and synthetic client. Compare exact Gold results against independent DuckDB; separately interrupt catalog and object access.
 6. **Phase 6 `requests` / `batches`:** add request DB/API and write-back; reuse the same object server and the separate batch bucket. Demonstrate pending operation with source down, then atomic receipt and idempotent retry after commit. No reverse CDC.

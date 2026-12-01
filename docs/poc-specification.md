@@ -39,7 +39,7 @@ Phase 0 requires reviewed documentation, version provenance and repository check
 - **M1:** Deterministic source scenarios reproduce exact intended states; inspect SQL and bounded WAL settings on the isolated source. Phase 2 establishes publications, slots and consumer behavior.
 - **M2:** DuckPipe remote initial copy and committed inserts, updates and deletes converge exactly in the simplest supported local DuckLake sink. Verify rollback exclusion and same-slot recovery within declared WAL, disk and time bounds. Record actual catalog format and observed multi-table visibility limits. See the [verification protocol](verification-plan.md#phase-gate-checklist). **Disposition: unmet.**
 - **M3:** Verify the [standalone gate](../backlog/phase-3.md#38-verify-the-standalone-phase-3-gate) across two fresh environments with exact synthetic events, authenticated object-backed reads, named snapshots, independent clients, bounded recovery and clean teardown. Independent of M2.
-- **M4:** Use an explicit Windmill Flow to test transaction-aware incremental and full-refresh Silver, atomic checkpoint publication, deterministic retries, and verified Gold. Evaluate native Pipelines and efficiency/freshness separately.
+- **M4:** Use an explicit Windmill Flow to test transaction-aware incremental and full-refresh Silver, atomic checkpoint publication, deterministic retries, and verified Gold. Native Pipelines are separate research and their outcome does not determine M4. Measure materialization efficiency and freshness separately.
 - **M5:** Dedicated logical query service gives correct Gold results to ordinary PostgreSQL client, with basic auth/isolation and measured concurrency.
 - **M6:** Synthetic request accepted, prepared, persisted, committed *exactly once in effect* despite retries/source outage; exact source rows and receipts reconcile to request status.
 - **M7:** Guided dashboard/runbooks expose all boundaries, failures, and fixture-to-Gold and request-to-commit state.
@@ -50,15 +50,15 @@ Phase 0 requires reviewed documentation, version provenance and repository check
 - One Docker Compose lab on Ubuntu/16GB-class laptop with isolated services/volumes; phase-specific profiles and bounded record volumes.
 - Source PG, standalone DuckLake catalog PG, Windmill PG, query-serving PG and request PG are **distinct logical roles**; may share a physical Docker host. No obligation to provision five real EC2 machines.
 - Two distinct S3-compatible buckets/namespace+policy: DuckLake-managed files and operational batch artifacts. They may share a local object-store service.
-- A dedicated reporting service is part of the **full target**, but early debugging may query the CDC PG host as an interim check. Phase 5 still validates an independently hosted query endpoint.
+- For standalone analytical debugging, use an independent DuckDB client with access to the PostgreSQL metadata catalog and S3 object storage. The CDC host belongs to the [historical Phase 2 reproduction environment](cdc-consumer.md). Phase 5 validates a dedicated reporting SQL endpoint.
 - Operational processing is part of full target **after** analytical path/reporting; source remains final authority. Source writes from write-back are explicitly separate from the one-way CDC extraction.
 - Not building real AWS, commercial data, massive scale, voucher redemption, a general distributed ledger, business failover, or an HA/DR platform.
 - Do not substitute a different technology silently when a proposed component or interface proves incompatible. Log the experiment and produce an ADR.
 
 ## Data contracts and risks
 
-- Bronze primarily current-state; full CDC event history/time-travel retention require explicit tests.
-- Multi-table readiness and consistent snapshots must be tested rather than inferred from `STREAMING` or empty queues.
+- Bronze stores append-only baseline records, change events and transaction completion metadata. Silver contains materialized current-state replicas and cleaned datasets. Historical reconstruction and replay depend on retained events, certified transaction prefixes and retention of the relevant snapshots. DuckLake snapshot history records lake commits. Source event history records changes represented by the ingestion contract. [Bronze contract](bronze-ingestion-contract.md)
+- Validate multi-table readiness from the certified event prefix at a retained DuckLake snapshot.
 - Reporting clients do not run arbitrary SQL on catalog metadata PostgreSQL; query service has its own engine and separate S3 access.
 - SQL-serving interoperability with RDS cannot be assumed; an external catalog on RDS is a distinct question from installing a custom extension on RDS.
 - Pending output file is not a valid operational object; source-side unique batch receipts and transactional writes make replay safe.

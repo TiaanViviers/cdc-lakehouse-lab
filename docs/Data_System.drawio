@@ -16,7 +16,7 @@
         <mxCell id="requests" value="Phase 6 · Asynchronous operational processing" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=15;fontColor=#18304a;rounded=1;arcSize=8;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontStyle=1;fillColor=#fff2e3;strokeColor=#ac855a;" vertex="1" parent="1">
           <mxGeometry x="1040" y="650" width="485" height="335" as="geometry" />
         </mxCell>
-        <mxCell id="fixture" value="Deterministic synthetic event generator" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=15;fontColor=#18304a;rounded=1;arcSize=13;fillColor=#e9f1fb;strokeColor=#688bb6;" vertex="1" parent="1">
+        <mxCell id="fixture" value="Phase 3 · Offline Bronze event generator" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=15;fontColor=#18304a;rounded=1;arcSize=13;fillColor=#e9f1fb;strokeColor=#688bb6;" vertex="1" parent="1">
           <mxGeometry x="40" y="105" width="235" height="66" as="geometry" />
         </mxCell>
         <mxCell id="loader" value="Phase 3 · Python / embedded DuckDB ingestion" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=15;fontColor=#18304a;rounded=1;arcSize=13;fillColor=#e9f1fb;strokeColor=#688bb6;" vertex="1" parent="1">
@@ -78,6 +78,12 @@
         </mxCell>
         <mxCell id="wb" value="Controlled write-back" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=15;fontColor=#18304a;rounded=1;arcSize=13;fillColor=#fff2e3;strokeColor=#ac855a;" vertex="1" parent="1">
           <mxGeometry x="1200" y="900" width="215" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="source-runner" value="Phase 1 · Source fixture runner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f6f8;strokeColor=#8e99a9;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="350" y="674" width="235" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="source-fixture-write" value="fixture transactions" source="source-runner" target="op" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="" source="fixture" target="loader" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeWidth=1.5;strokeColor=#52667d;fontColor=#34465b;labelBackgroundColor=#ffffff;">
           <mxGeometry relative="1" as="geometry" />
@@ -145,7 +151,7 @@
         <mxCell id="e22" value="" source="batch" target="wb" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeWidth=1.5;strokeColor=#52667d;fontColor=#34465b;labelBackgroundColor=#ffffff;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e23" value="validated source commit" source="wb" target="op" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeWidth=1.5;strokeColor=#52667d;fontColor=#34465b;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+        <mxCell id="e23" value="validated source commit" source="wb" target="op" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeWidth=1.5;strokeColor=#52667d;fontColor=#34465b;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0.85;entryY=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e24" value="optional Gold snapshot" source="gold" target="prep" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeWidth=1.5;strokeColor=#52667d;fontColor=#34465b;labelBackgroundColor=#ffffff;dashed=1;exitX=0.75;exitY=1;entryX=0;entryY=0.4;">
