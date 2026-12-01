@@ -166,3 +166,16 @@ separate acceptance conditions. [Transaction experiment](experiments/EXP-030-duc
   the integrated repeatability gate remain open.
 
 [Maintenance and recovery experiment](experiments/EXP-031-ducklake-maintenance-recovery.md)
+
+### Phase 3 standalone gate repeatability (3.8)
+
+Two fresh disconnected guests reproduced the integrated baseline. The
+file-backed Bronze, authorized independent reads and metadata/object
+boundary support R06, R07, R09, R15 and R29. Both guests matched exact
+retained synthetic event and replay cuts for R13 and R32. The held/cold
+reader, concurrent writer and bounded maintenance and recovery evidence
+supports R30 and R31 for the tested schedules. The walkthrough provides
+the standalone fixture-to-read evidence for R16. Its broader human review
+and end-to-end acceptance remain open, as do continuous-source cutoffs
+for R13. **M3 is pending maintainer review.**
+[Evidence index and reviewer walkthrough](experiments/EXP-032-standalone-phase-3-gate.md)
