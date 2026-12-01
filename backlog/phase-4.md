@@ -16,7 +16,7 @@ Dependencies below are required results for completion. At publication put 4.1 a
 | 4.6 | 4.4, 4.5 | Fault barriers, retry and stale-job evidence. Prepare schedules offline alongside Gold SQL. |
 | 4.7 | 4.3 | Isolated Pipeline probe. Can proceed alongside Silver development. |
 | 4.8 | 4.5, 4.6 | Measurement protocol. Prepare instrumentation offline while faults are tested. |
-| 4.9 | 4.6, 4.8 | Independent M4 gate. Record 4.7's disposition separately. |
+| 4.9 | 4.6, 4.8 | Independent Flow M4 gate. |
 | 4.10 | 4.7, 4.9 | Last to complete, including discoveries added during the phase. |
 
 ## Shared acceptance conditions
@@ -51,13 +51,15 @@ Cold-read every keyed replica, cleaned row and checkpoint at baseline, held S03,
 
 ## 4.5 Publish and verify both Gold domains from Silver
 
-Feature · R11, R13, R14, R16. Implement explicit Flow steps consuming one named Silver version in both domains. Declare the read-visible tables and domain-specific validation before commit. Record Bronze tuple, Silver version, domain revision and output commit identity. Cold-read catalog-referenced Parquet in each domain and compare every ordered output row to 4.2.
+Feature · R11, R13, R14, R16. Implement explicit Flow steps consuming one named Silver version in both domains. Declare the read-visible tables and domain-specific validation before commit. Record Bronze tuple, Silver version, domain revision and output commit identity. Each domain transaction checks its expected predecessor and atomically updates a contested publication record with rows and lineage. Require a non-regressing certified sequence within the same catalog, stream and generation. Reject incompatible identities, divergent digests and stale inputs. Initialize each domain record with a designated bootstrapper. On conflict or unknown commit outcome reconcile the receipt, exact rows, input and revision. An exact retry is a no-op and a superseded or conflicting input fails closed. Cold-read catalog-referenced Parquet in each domain and compare every ordered output row to 4.2.
 
 At S04 require both reporting rows (1,300 and 500 cents) and exact Analytics features. At final require 1,600 and 500 cents with two and one orders respectively. Check the zero-payment case. Inject a domain validation failure while a fresh reader polls known published versions. Require the failing domain's last good rows and lineage throughout, with no bad retained publication. Retry the same input and verify exactly one logical result. Document how a reader identifies independently published domains.
 
 ## 4.6 Verify retry and overlapping Flow attempts
 
 Research · R14, R30, R31, R32. Add deterministic barriers around Silver and Gold publication. Kill a worker before commit, interrupt after commit before job acknowledgement, restart with the original input, and submit an older attempt after a newer one. Force two attempts with the same predecessor to overlap in the lake transaction under an explicitly budgeted schedule, or record that overlap proof is blocked. A job queue serializing two submissions proves only the serialized case.
+
+For each Gold domain, hold an old Silver input at a barrier, publish a newer input, then release the old step. Cold readers must observe the newer exact rows and lineage throughout and after the old attempt. Also force old and new transactions to overlap on the same domain predecessor, capture the commit conflict, and reconcile both attempts against the winning record. If the old attempt commits first, the new attempt must advance after reconciliation. If the new attempt commits first, the old attempt must fail closed. Repeat an acknowledged-lost retry and require one logical publication with matching receipt and rows.
 
 Join job/attempt IDs to before/after snapshots and receipts. Require zero partial rows, duplicate logical publications, checkpoint regressions or skipped prefixes. Verify prior exact Gold during failure, matched full output after at most one explicit replay, and fail closed on conflicting receipt or expired input. Preserve elapsed recovery, error, final cold reads and cleanup. Record the supported replay/retention window and manual recovery when it expires.
 
@@ -77,10 +79,10 @@ At each common published cut compare both domain outputs and Silver to 4.2, incl
 
 Research · R10, R13–R16, R30–R33. From two fresh bounded deployments on the exact accepted worker/lake pins, replay baseline, incomplete and complete cuts via the scheduled explicit Flow, including incremental and full refresh, both Gold outputs and fault/retry controls. Follow one run from retained Bronze receipt through worker/attempt, Silver checkpoint and Gold versions to independent exact rows and actual file access. Preserve repeatable commands, redacted logs and cleanup proof for each run.
 
-Recommend M4 pass only with zero oracle differences in each deployment, correct retention and failure behavior under 4.3–4.6 and the paired measurements from 4.8. Enumerate failed or missing criteria for an unmet verdict. Report Pipeline disposition and efficiency/freshness outcome separately, including negative or inconclusive findings. Submit the walkthrough and measured limits for maintainer review.
+Recommend M4 pass only with zero oracle differences in each deployment, correct retention and failure behavior under 4.3–4.6 and the paired measurements from 4.8. Enumerate failed or missing criteria for an unmet verdict. Report the efficiency and freshness outcome, including negative or inconclusive findings. Submit the walkthrough and measured limits for maintainer review.
 
 ## 4.10 Review Phase 4 findings and hand over to Phase 5
 
-Docs · R10–R16, R33. Complete last. Review all dispositions including the independent Pipeline result, measured trade-offs, new discoveries and the M4 verdict. Reconcile architecture, compatibility, operational docs, research register and ADRs. If the evidence supports investigating independent serving, draft Phase 5 only, including access to both catalog and Gold Parquet. Record blockers or restrictions for decision.
+Docs · R10–R16, R33. Complete last. Review all dispositions, and record the independent 4.7 Pipeline result separately from the Flow M4 verdict, including negative or inconclusive findings. Review measured trade-offs and new discoveries. Reconcile architecture, compatibility, operational docs, research register and ADRs. If the evidence supports investigating independent serving, draft Phase 5 only, including access to both catalog and Gold Parquet. Record blockers or restrictions for decision.
 
 Obtain explicit approval of the next backlog and stable IDs. Only then create the milestone, publish the approved bodies and dependencies, verify registry mappings, milestone assignment and Project 3 Ready/Backlog, and close Phase 4 with its handover last. Follow the [project workflow](../docs/project-management.md#mandatory-final-transition-issue).
