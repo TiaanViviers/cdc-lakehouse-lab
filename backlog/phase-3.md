@@ -1,12 +1,12 @@
-# Draft Phase 3 backlog — Standalone shared DuckLake
+# Published Phase 3 backlog — Standalone shared DuckLake
 
-**Objective.** Establish a reproducible, independently accessible DuckLake using a standalone PostgreSQL metadata catalog, S3-compatible object storage and embedded DuckDB clients, populated with deterministic synthetic events. [ADR-004](../docs/decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) authorizes the direction with M2 unmet. The planning PR and this detailed draft require explicit approval before GitHub publication or Phase 3 startup.
+**Objective.** Establish a reproducible, independently accessible DuckLake using a standalone PostgreSQL metadata catalog, S3-compatible object storage and embedded DuckDB clients, populated with deterministic synthetic events. [ADR-004](../docs/decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) authorizes the direction with M2 unmet. The maintainer approved [PR #65](https://github.com/TiaanViviers/cdc-lakehouse-lab/pull/65) at `38c911945565b01c6ef27f4cafade78487163c37`, merged as `bfbe4bb77b863fd8fa48de8a6f392668ce084eb5`. The nine approved issues are published under [Phase 3 milestone #4](https://github.com/TiaanViviers/cdc-lakehouse-lab/milestone/4) and assigned to [Project 3](https://github.com/users/TiaanViviers/projects/3). Final Phase 2 closure follows review and merge of the publication record.
 
 ## Dependencies, ownership and scheduling
 
-**I** dependencies supply an implementation or interface. **R** dependencies supply accepted runtime evidence for the verdict. **G** gates require maintainer approval or review. R dependencies alone can permit offline drafting or testing against the frozen interface. All tickets require G approval of the Phase 3 plan and approved publication. 3.9 also requires approval of the eventual Phase 4 plan before publishing its tickets.
+**I** dependencies supply an implementation or interface. **R** dependencies supply accepted runtime evidence for the verdict. **G** gates require maintainer approval or review. R dependencies alone can permit offline drafting or testing against the frozen interface. The maintainer approved the Phase 3 plan and authorized publication. 3.9 also requires approval of the eventual Phase 4 plan before publishing its tickets.
 
-| Ticket | I | R | Proposed status at publication | Owns |
+| Ticket | I | R | Initial board status | Owns |
 | --- | --- | --- | --- | --- |
 | 3.1 | — | — | Ready | Artifact manifest, staging and pin verification |
 | 3.2 | — | — | Ready | S3 endpoint, bootstrap, bucket and principal interface |
@@ -27,6 +27,24 @@
 ```
 
 Use dedicated worktrees off updated main and the existing **single exclusive `/tmp/cdc-lab-vm-runtime.lock`** for the whole lifetime of any guest. Preserve the 2-vCPU, 2-GiB disconnected guest envelope. Stage versioned artifacts outside the guest. Use sequential guest runs, unique disposable projects, internal bridges, default-unpublished ports, verified IPv4/IPv6 denial and fail-closed cleanup. Before running, record per-service CPU, RAM, connections, threads, request/command timeouts, retries, disk and log limits inside that envelope. Schedule concurrent clients within one guest and cap their total footprint. Stop on a breached bound, retain evidence, and get approval before increasing limits or adding leases. Reuse isolation checks and the deterministic generic oracle. Scoped, temporary local credentials and redacted evidence apply to all tickets. Windmill, real CDC, AWS deployment and legacy catalog migration are excluded for this phase. [Runtime design](../docs/local-runtime-design.md) · [Existing lease conventions](phase-2.md#parallel-development-and-runtime-conventions)
+
+## Verified publication
+
+| Ticket | GitHub issue | Implementation | Runtime evidence | Initial board status |
+| --- | --- | --- | --- | --- |
+| 3.1 | [#66](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/66) | — | — | Ready |
+| 3.2 | [#67](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/67) | — | — | Ready |
+| 3.3 | [#68](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/68) | — | — | Ready |
+| 3.4 | [#69](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/69) | [3.1](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/66), [3.2](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/67) | [3.1](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/66), [3.2](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/67) | Backlog |
+| 3.5 | [#70](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/70) | [3.3](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/68), [3.4](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/69) | [3.2](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/67), [3.4](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/69) | Backlog |
+| 3.6 | [#71](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/71) | [3.4](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/69) | [3.4](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/69), [3.5](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/70) | Backlog |
+| 3.7 | [#72](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/72) | [3.4](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/69) | [3.5](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/70), [3.6](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/71) | Backlog |
+| 3.8 | [#73](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/73) | [3.5](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/70), [3.6](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/71), [3.7](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/72) | [3.1](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/66), [3.2](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/67), [3.3](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/68), [3.4](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/69), [3.5](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/70), [3.6](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/71), [3.7](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/72) | Backlog |
+| 3.9 | [#74](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/74) | — | [3.8](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/73) | Backlog |
+
+GitHub blocked-by links represent implementation prerequisites. Each issue body links its runtime evidence dependencies separately. This allows the offline work described above to proceed after its interface is available. In particular, 3.5 records 3.2 as a runtime prerequisite, as stated in the approved dependency table.
+
+Read-back verified the exact issue titles, label sets, milestone, issue-body links, blocked-by edges and Project 3 status. Closed Phase 2 issues #38–46 and #59–61 are Done. #46 concluded the gate investigation with M2 unmet, #59 completed negative research, #60 closed with an unresolved COPY defect, and #61 was cancelled without revalidation. #47 remains open in Backlog and milestone #3 remains open until the publication record merges. [Transition procedure](../docs/project-management.md#approved-phase-3-publication-and-phase-2-transition)
 
 ## 3.1 Verify standalone DuckLake artifact compatibility
 

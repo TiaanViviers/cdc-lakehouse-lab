@@ -4,7 +4,7 @@ A deliberately lightweight workflow for **one maintainer plus coding agents**.
 
 ## Configured GitHub resources
 
-The [CDC Lakehouse Lab Project](https://github.com/users/TiaanViviers/projects/3) is linked to this repository. Its Board view groups by Status, with **Backlog**, **Ready**, **In Progress**, and **Done**. As of 2026-12-01, milestones 1 and 2 are closed, [Phase 2 milestone 3](https://github.com/TiaanViviers/cdc-lakehouse-lab/milestone/3) remains open, and Phase 3 has no milestone. #47 is open in Backlog. The seven workflow labels below are the allowed set.
+The [CDC Lakehouse Lab Project](https://github.com/users/TiaanViviers/projects/3) is linked to this repository. Its Board view groups by Status, with **Backlog**, **Ready**, **In Progress**, and **Done**. As of 2026-12-01, milestones 1 and 2 are closed, [Phase 2 milestone 3](https://github.com/TiaanViviers/cdc-lakehouse-lab/milestone/3) remains open during handover. [Phase 3 milestone #4](https://github.com/TiaanViviers/cdc-lakehouse-lab/milestone/4) has the nine approved issues. #47 remains open in Backlog until the [publication record](../backlog/phase-3.md#verified-publication) is merged and verified. The seven workflow labels below are the allowed set.
 
 To add an approved issue, open it on GitHub and select the Project in its **Projects** sidebar, then set Status to Ready or Backlog. Alternatively, run `gh project item-add 3 --owner TiaanViviers --url <issue-url>` and set its Status on the board. Project access through `gh` requires the `project` authentication scope. No manual board setup remains.
 

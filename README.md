@@ -2,7 +2,7 @@
 
 A reproducible data-engineering research environment exploring PostgreSQL change data capture, standalone DuckLake, DuckDB, Windmill, SQL query serving, asynchronous operations and end-to-end observability.
 
-> **Status (2026-12-01).** Phase 1 passed. Phase 2 concluded as a negative DuckPipe investigation, with **M2 unmet** and DuckPipe discontinued as the active CDC candidate. Standalone DuckLake research can proceed independently after approval of the detailed Phase 3 backlog. [Closeout](docs/phase-2-closeout.md) · [Accepted ADR](docs/decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) · [Phase 3 draft](backlog/phase-3.md)
+> **Status (2026-12-01).** Phase 1 passed. Phase 2 concluded as a negative DuckPipe investigation, with **M2 unmet** and DuckPipe discontinued as the active CDC candidate. The approved standalone DuckLake backlog is published. The final Phase 2 handover follows review and merge of the publication record. [Closeout](docs/phase-2-closeout.md) · [Accepted ADR](docs/decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) · [Published Phase 3 backlog](backlog/phase-3.md)
 
 ## What we are building
 

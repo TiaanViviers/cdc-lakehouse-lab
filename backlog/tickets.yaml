@@ -240,72 +240,72 @@ tickets:
   - id: "3.1"
     phase: 3
     title: "Verify standalone DuckLake artifact compatibility"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 66
     labels: ["research", "priority:high"]
     dependencies: []
     research_questions: ["R06", "R09", "R15", "R29"]
   - id: "3.2"
     phase: 3
     title: "Verify authenticated SeaweedFS object operations"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 67
     labels: ["research"]
     dependencies: []
     research_questions: ["R07", "R15"]
   - id: "3.3"
     phase: 3
     title: "Verify deterministic Bronze fixture records and cuts"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 68
     labels: ["feature"]
     dependencies: []
     research_questions: ["R13", "R32"]
   - id: "3.4"
     phase: 3
     title: "Bootstrap a standalone PostgreSQL DuckLake catalog"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 69
     labels: ["feature", "priority:high"]
     dependencies: ["3.1", "3.2"]
     research_questions: ["R06", "R09", "R15", "R29"]
   - id: "3.5"
     phase: 3
     title: "Load exact append-only Bronze events into DuckLake"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 70
     labels: ["feature", "priority:high"]
-    dependencies: ["3.3", "3.4"]
+    dependencies: ["3.2", "3.3", "3.4"]
     research_questions: ["R06", "R07", "R09", "R13", "R15", "R32"]
   - id: "3.6"
     phase: 3
     title: "Verify independent DuckLake transaction visibility"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 71
     labels: ["research"]
     dependencies: ["3.4", "3.5"]
     research_questions: ["R09", "R15", "R30"]
   - id: "3.7"
     phase: 3
     title: "Verify bounded DuckLake maintenance and recovery"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 72
     labels: ["research"]
     dependencies: ["3.4", "3.5", "3.6"]
     research_questions: ["R06", "R07", "R30", "R31"]
   - id: "3.8"
     phase: 3
     title: "Verify the standalone Phase 3 gate"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 73
     labels: ["research", "priority:high"]
     dependencies: ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7"]
     research_questions: ["R06", "R07", "R09", "R13", "R15", "R16", "R29", "R30", "R31", "R32"]
   - id: "3.9"
     phase: 3
     title: "Review Phase 3 findings and hand over to Phase 4"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 74
     labels: ["docs"]
     dependencies: ["3.8"]
     research_questions: ["R06", "R07", "R09", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R29", "R30", "R31", "R32", "R33"]
