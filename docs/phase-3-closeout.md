@@ -1,6 +1,6 @@
 # Phase 3 handover review
 
-**Recommended verdict on 2026-12-01: accept M3 for standalone synthetic Bronze.** Both fresh runs passed every technical criterion on the approved pins. Formal M3 acceptance and approval of the Phase 4 scope are two decisions requested from the maintainer on #74. The review on PR #83 explicitly deferred M3 acceptance to handover. M2 remains unmet. [Gate and evidence index](experiments/EXP-032-standalone-phase-3-gate.md) · [Gate PR review](https://github.com/TiaanViviers/cdc-lakehouse-lab/pull/83#pullrequestreview-6132998632) · [Handover issue](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/74)
+**Maintainer verdict on 2026-12-01: M3 passed for standalone synthetic Bronze.** Both fresh runs passed every technical criterion on the approved pins. The maintainer separately approved ADR-005 and the complete Phase 4 backlog at reviewed SHA `7dca2b5cf9b656fae79389954db54cfa83a55687`. The review on PR #83 explicitly deferred M3 acceptance to handover. M2 remains unmet. [Gate and evidence index](experiments/EXP-032-standalone-phase-3-gate.md) · [Gate PR review](https://github.com/TiaanViviers/cdc-lakehouse-lab/pull/83#pullrequestreview-6132998632) · [Handover issue](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/74)
 
 | Closed ticket | Observed behavior | Consequence for the worker investigation |
 | --- | --- | --- |

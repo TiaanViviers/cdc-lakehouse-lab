@@ -2,7 +2,7 @@
 
 A reproducible data-engineering research environment exploring PostgreSQL change data capture, standalone DuckLake, DuckDB, Windmill, SQL query serving, asynchronous operations and end-to-end observability.
 
-> **Status (2026-12-01).** Phase 1 passed. Phase 2 concluded with M2 unmet. Two fresh standalone DuckLake runs met the technical M3 checks on synthetic Bronze. Handover #74 requests maintainer acceptance of M3 and approval of the proposed Windmill research backlog. [Phase 3 findings](docs/phase-3-closeout.md) · [Phase 4 planning draft](backlog/phase-4.md)
+> **Status (2026-12-01).** Phase 1 passed. Phase 2 concluded with M2 unmet. Two fresh standalone DuckLake runs met the technical M3 checks on synthetic Bronze. The maintainer accepted M3 in its synthetic scope and approved the Phase 4 Windmill research backlog. Publication review is in progress under #74. [Phase 3 findings](docs/phase-3-closeout.md) · [Phase 4 planning draft](backlog/phase-4.md)
 
 ## What we are building
 

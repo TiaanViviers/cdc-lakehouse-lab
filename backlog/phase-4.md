@@ -1,6 +1,6 @@
 # Phase 4 — Windmill orchestration and deferred materialization
 
-**Draft for approval under 3.9 (#74).** Proposed milestone title: **Phase 4 — Windmill transformations**. The registry reserves the titles below. Approval covers investigation of [ADR-005](../docs/decisions/ADR-005-deferred-materialization.md) and these acceptance tests. It does not certify the worker, native Pipelines or a cost saving.
+**Approved and published under 3.9 (#74).** Milestone **Phase 4 — Windmill transformations**. Maintainer approval at reviewed SHA `7dca2b5cf9b656fae79389954db54cfa83a55687` covers investigation of [ADR-005](../docs/decisions/ADR-005-deferred-materialization.md) and these acceptance tests. It does not certify the worker, native Pipelines or a cost saving.
 
 ## Dependencies and parallel work
 
@@ -86,3 +86,26 @@ Recommend M4 pass only with zero oracle differences in each deployment, correct 
 Docs · R10–R16, R33. Complete last. Review all dispositions, and record the independent 4.7 Pipeline result separately from the Flow M4 verdict, including negative or inconclusive findings. Review measured trade-offs and new discoveries. Reconcile architecture, compatibility, operational docs, research register and ADRs. If the evidence supports investigating independent serving, draft Phase 5 only, including access to both catalog and Gold Parquet. Record blockers or restrictions for decision.
 
 Obtain explicit approval of the next backlog and stable IDs. Only then create the milestone, publish the approved bodies and dependencies, verify registry mappings, milestone assignment and Project 3 Ready/Backlog, and close Phase 4 with its handover last. Follow the [project workflow](../docs/project-management.md#mandatory-final-transition-issue).
+
+## Publication record
+
+On 2026-12-01 the maintainer accepted M3 within the verified standalone synthetic Bronze scope, with M2 unmet, and separately approved ADR-005 and the complete Phase 4 plan at reviewed SHA `7dca2b5cf9b656fae79389954db54cfa83a55687`. PR #84 merged as `a830d4248a148914613594bd22902900087ead05`. These decisions authorize research and do not establish Windmill compatibility.
+
+[Phase 4 milestone #5](https://github.com/TiaanViviers/cdc-lakehouse-lab/milestone/5) contains the following open tickets. Read-back on 2026-12-01 verified each exact title, registry labels, milestone, native blocked-by edges and Project 3 status.
+
+| Ticket | GitHub issue | Project status | Blocked by |
+| --- | --- | --- | --- |
+| 4.1 | [#85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85) | Ready | — |
+| 4.2 | [#86](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/86) | Ready | — |
+| 4.3 | [#87](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/87) | Backlog | 4.1, 4.2 |
+| 4.4 | [#88](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/88) | Backlog | 4.3 |
+| 4.5 | [#89](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/89) | Backlog | 4.4 |
+| 4.6 | [#90](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/90) | Backlog | 4.4, 4.5 |
+| 4.7 | [#91](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/91) | Backlog | 4.3 |
+| 4.8 | [#92](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/92) | Backlog | 4.5, 4.6 |
+| 4.9 | [#93](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/93) | Backlog | 4.6, 4.8 |
+| 4.10 | [#94](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/94) | Backlog | 4.7, 4.9 |
+
+Read-back used `gh issue list --state all --limit 500 --json number,title,url,labels,milestone`, `gh api repos/TiaanViviers/cdc-lakehouse-lab/issues/NUMBER/dependencies/blocked_by` for every ticket, and `gh project item-list 3 --owner TiaanViviers --limit 300 --format json`. The reviewed ticket bodies and common resource conditions were copied to the issues. The registry records the verified issue numbers.
+
+Phase 2 milestone #3 remains open with zero open and 13 closed issues, while its handover #47 is closed and on the board as Done. This is an outstanding administrative discrepancy. Phase 3 milestone #4 and #74 remain open until this publication record is reviewed, merged and verified. After merge, recheck the issue records and board, close milestone #4, then complete #74 last and verify the final state.

@@ -312,80 +312,80 @@ tickets:
   - id: "4.1"
     phase: 4
     title: "Establish bounded offline Windmill runtime"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 85
     labels: ["research"]
     dependencies: []
     research_questions: ["R10", "R15"]
   - id: "4.2"
     phase: 4
     title: "Specify materialization inputs and independent output oracles"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 86
     labels: ["feature"]
     dependencies: []
     research_questions: ["R13", "R32", "R33"]
   - id: "4.3"
     phase: 4
     title: "Verify a scheduled worker reads a certified Bronze cut"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 87
     labels: ["research"]
     dependencies: ["4.1", "4.2"]
     research_questions: ["R10", "R12", "R13", "R15"]
   - id: "4.4"
     phase: 4
     title: "Publish Silver replicas and checkpoint atomically"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 88
     labels: ["feature"]
     dependencies: ["4.3"]
     research_questions: ["R13", "R14", "R30", "R32"]
   - id: "4.5"
     phase: 4
     title: "Publish and verify both Gold domains from Silver"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 89
     labels: ["feature"]
     dependencies: ["4.4"]
     research_questions: ["R11", "R13", "R14", "R16"]
   - id: "4.6"
     phase: 4
     title: "Verify retry and overlapping Flow attempts"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 90
     labels: ["research"]
     dependencies: ["4.4", "4.5"]
     research_questions: ["R14", "R30", "R31", "R32"]
   - id: "4.7"
     phase: 4
     title: "Characterize native Pipeline publication and triggers"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 91
     labels: ["research"]
     dependencies: ["4.3"]
     research_questions: ["R10", "R11", "R12", "R14"]
   - id: "4.8"
     phase: 4
     title: "Measure immediate and deferred materialization on identical input"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 92
     labels: ["research"]
     dependencies: ["4.5", "4.6"]
     research_questions: ["R16", "R33"]
   - id: "4.9"
     phase: 4
     title: "Verify the integrated Flow materialization gate"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 93
     labels: ["research"]
     dependencies: ["4.6", "4.8"]
     research_questions: ["R10", "R13", "R14", "R15", "R16", "R30", "R31", "R32", "R33"]
   - id: "4.10"
     phase: 4
     title: "Review Phase 4 findings and hand over to Phase 5"
-    status: draft
-    github_issue: null
+    status: published
+    github_issue: 94
     labels: ["docs"]
     dependencies: ["4.7", "4.9"]
     research_questions: ["R10", "R11", "R12", "R13", "R14", "R15", "R16", "R33"]
