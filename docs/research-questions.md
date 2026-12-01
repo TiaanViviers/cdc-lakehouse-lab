@@ -113,3 +113,20 @@ R29 verified fresh format 1.0 metadata and separate authenticated writer and rea
 - **R06, R07, R09 and R15 — EXPERIMENT-VERIFIED for the shared sentinel.** Independent CLI and Python clients returned the exact rows from DuckLake-managed SeaweedFS Parquet. The experiment separately inspected PostgreSQL metadata and verified signed S3 bytes, range and persisted file digest. The integrated Bronze, concurrent session and operational evidence remains **OPEN** for 3.5–3.8.
 
 [Catalog experiment](experiments/EXP-028-standalone-catalog.md) · [Runtime interface](standalone-catalog.md)
+
+### Phase 3 Bronze ingestion checkpoint (3.5)
+
+- **R06, R07, R09 and R15 — EXPERIMENT-VERIFIED for the Bronze fixture.** The cold
+  reader matched the append-only event history through catalog-resolved Parquet.
+  Signed listing, full reads and reconstructed byte ranges matched metadata
+  paths, sizes and SHA-256. An invalid object identity denied both retained and
+  current value reads while authenticated PostgreSQL catalog reads succeeded.
+- **R13 and R32 — EXPERIMENT-VERIFIED for retained synthetic Bronze.** Snapshot 7
+  still certified S03 despite a visible complete S05-A ahead of missing S04
+  ordinals. The last S04 delivery admitted both commits at snapshot 9. The
+  duplicate batch and a lost-ack retry preserved the final logical prefix.
+  A fresh catalog reproduced all ten legacy batch receipts and the exact cuts
+  and checkpoints under its own identity. R13 remains open for continuous-source
+  completeness. Phase 4 owns materialized Silver checkpoint publication.
+
+[Bronze experiment](experiments/EXP-029-bronze-loader.md)
