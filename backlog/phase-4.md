@@ -35,7 +35,7 @@ Provide reproducible bootstrap, health, registration and teardown commands. Run 
 
 Feature · R13, R32, R33. Publish bounded machine-readable expectations and checks, independently authored from the transformation SQL. Define full source-shaped keyed replicas, grain and exact rows for cleaned Silver, Gold Reporting per customer and one Gold Analytics feature set (proposed: number of payments and sum of paid cents per customer including zero). Specify stable key types, ordering for comparison, null/zero semantics, source-derived timestamps and lineage.
 
-Use the existing legacy, rollback, B-abort, repeated-key and zero-payment fixtures. Regenerate twice and compare bytes. Record exact outputs at baseline, held gap and later complete cuts, including deletes and both customer report rows. Assert independent checks reject a missing key, a duplicate, a wrong value and a payment join that multiplies revenue. Include invalid tuples, conflicting deliveries and unknown schemas. Publish output schemas and expected digests for 4.3–4.9. This task can run entirely offline.
+Use the existing legacy, rollback, B-abort, repeated-key and zero-payment fixtures. Regenerate twice and compare bytes. Record exact outputs at baseline, held gap and later complete cuts, including deletes and both customer report rows. Assert independent checks reject a missing key, a duplicate, a wrong value and a payment join that multiplies revenue. Include invalid tuples, conflicting deliveries and unknown schemas. Publish output schemas and expected digests for 4.3–4.9. This task can run entirely offline. Downstream tickets use the [v1 materialization contract](../docs/materialization-contract.md) and its digest register.
 
 ## 4.3 Verify a scheduled worker reads a certified Bronze cut
 

@@ -185,3 +185,14 @@ for R13. **M3 passed within the accepted synthetic scope.**
 R06, R07, R09, R15 and R29 have bounded standalone catalog and file-access evidence. R13 and R32 have exact synthetic prefix and replay evidence. R30 and R31 have scheduled transaction, expiration and matched-restore evidence. R16 has a reproducible fixture-to-Bronze walkthrough. The maintainer accepted M3 within the synthetic scope on 2026-12-01. Continuous-source completeness, host-loss recovery and the wider end-to-end walkthrough remain open. [Review and limitations](phase-3-closeout.md)
 
 R10–R12 and R14 remain open for the actual worker, Pipeline, triggers and failed publications. R13/R32 extend to atomic deferred materialization only after a worker demonstrates it. R33 has no paired efficiency/freshness measurement yet. [Proposed tests and ownership](../backlog/phase-4.md)
+
+### Phase 4 offline output contract (4.2)
+
+R13 and R32 gain independent exact expectations for seven Silver and Gold
+relations at each certified fixture prefix. The held S03 view, the complete S04
+view, the later and replayed cuts, and all four supplemental generations matched
+offline. The checker rejected malformed or contradictory input and incorrect
+output, including a payment join that doubled item revenue. Deferred lake
+publication and replay remain **OPEN**. R33 gains a fixed output parity
+criterion and remains **OPEN** for the paired efficiency and freshness
+measurements. [Contract](materialization-contract.md) · [Offline experiment](experiments/EXP-035-materialization-oracles.md)
