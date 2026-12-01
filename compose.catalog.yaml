@@ -1,0 +1,106 @@
+services:
+  lake-catalog:
+    profiles: [catalog]
+    image: docker.io/library/postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    platform: linux/amd64
+    pull_policy: never
+    environment:
+      POSTGRES_DB: lake_catalog
+      POSTGRES_PASSWORD_FILE: /run/secrets/catalog-admin
+      POSTGRES_INITDB_ARGS: --auth-local=peer --auth-host=scram-sha-256 --wal-segsize=8
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/lake/pg_hba.conf
+      - -c
+      - max_connections=8
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - work_mem=1MB
+      - -c
+      - max_wal_senders=0
+      - -c
+      - max_replication_slots=0
+      - -c
+      - max_worker_processes=2
+      - -c
+      - max_parallel_workers=0
+      - -c
+      - max_wal_size=32MB
+      - -c
+      - min_wal_size=16MB
+    healthcheck:
+      test: [CMD, pg_isready, -h, '127.0.0.1', -d, lake_catalog, -U, lake_reader, -t, '1']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+    cpus: 0.5
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 64
+    ulimits:
+      nofile: 256
+    stop_grace_period: 15s
+    logging:
+      driver: local
+      options:
+        max-size: 1m
+        max-file: '2'
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+      - /var/run/postgresql:size=8m
+    volumes:
+      - catalog-data:/var/lib/postgresql/data
+      - ./config/lake/pg_hba.conf:/etc/lake/pg_hba.conf:ro
+    secrets: [catalog-admin]
+    networks: [lake-catalog]
+
+  lake-client:
+    profiles: [catalog-client]
+    image: docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+    platform: linux/amd64
+    pull_policy: never
+    entrypoint: [timeout, -k, 3s, 40s, python3, -B, -u, /lab/scripts/lake/client.py]
+    user: '65534:65534'
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /stage/wheel:/lab/scripts/lake:/lab/tests/integration/seaweedfs
+    cpus: 0.37
+    mem_limit: 384m
+    memswap_limit: 384m
+    pids_limit: 64
+    ulimits:
+      nofile: 128
+      core: 0
+    logging:
+      driver: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    volumes:
+      - ${CATALOG_STAGE_DIR:?set CATALOG_STAGE_DIR}:/stage:ro
+      - ${CATALOG_REPO_DIR:?set CATALOG_REPO_DIR}:/lab:ro
+      - ${CATALOG_SCENARIO_DIR:?set CATALOG_SCENARIO_DIR}:/scenario:ro
+      - ${CATALOG_COORD_DIR:?set CATALOG_COORD_DIR}:/coord
+    networks: [lake-catalog, lake-objects]
+
+networks:
+  lake-catalog:
+    external: true
+    name: ${LAKE_CATALOG_ID:?set LAKE_CATALOG_ID to the full Engine network ID}
+  lake-objects:
+    external: true
+    name: ${LAKE_OBJECTS_ID:?set LAKE_OBJECTS_ID to the full Engine network ID}
+
+volumes:
+  catalog-data:
+
+secrets:
+  catalog-admin:
+    file: ${CATALOG_ADMIN_FILE:?set CATALOG_ADMIN_FILE to a private local secret path}

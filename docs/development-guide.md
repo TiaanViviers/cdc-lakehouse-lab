@@ -95,6 +95,10 @@ Put service-free tests under `tests/unit/`. Put service-dependent tests under `t
 
 See the [Phase 1 source gate](source-gate.md) for the Docker-dependent `make test-integration` procedure and its evidence.
 
+Run `make test-catalog MEDIA=/mnt/lake-media` inside the leased disconnected guest
+for the Phase 3 standalone catalog smoke. See the [staging and runtime
+procedure](standalone-catalog.md#stage-and-reproduce).
+
 ### Offline unit tests
 
 Use CPython 3.12.3 (the exact CI pin) and GNU Make from the repository root. The suite uses standard-library `unittest` and runs without package installs, network access or services. Set `PYTHON` to select a local interpreter when `python3` resolves to a different version.

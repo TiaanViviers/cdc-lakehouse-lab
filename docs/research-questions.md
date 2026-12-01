@@ -97,11 +97,19 @@ The synthetic prefix check for R13 and R32 is **EXPERIMENT-VERIFIED** for bounde
 
 ## Active and deferred research
 
-- **Phase 3:** R06/R07/R09/R15 and new R29–R32 are **OPEN** at standalone lab acceptance. Upstream stock PostgreSQL attachment and S3 API requirements are **DOC-VERIFIED**. Candidate artifacts were inspected, and runtime interoperability, physical reads, concurrency and recovery await experiments. R09 now also tracks the independent standalone path distinctly from historical attachment. [Phase 3 strategy](phase-3-storage-strategy.md)
-- **3.2 object-store evidence:** R07 has verified direct SeaweedFS 4.55 path-style SigV4, exact ranges, multipart, bucket-scoped denials and preserved-volume replacement. R15 has verified the isolated object endpoint and reachability boundaries. Both remain **OPEN** at full scope pending DuckLake-managed Parquet and independent catalog/object/compute evidence. [EXP-026](experiments/EXP-026-seaweedfs-object-operations.md)
+- **Phase 3:** The integrated acceptance gate remains **OPEN**. R29 is verified for the standalone catalog and R06/R07/R09/R15/R30–R32 retain separate integrated acceptance conditions. Upstream stock PostgreSQL attachment and S3 API requirements are **DOC-VERIFIED**. The scoped checkpoints below track runtime evidence. Bronze fixture parity, concurrency and recovery remain separate acceptance conditions. R09 now also tracks the independent standalone path distinctly from historical attachment. [Phase 3 strategy](phase-3-storage-strategy.md)
+- **3.2 object-store evidence:** R07 has verified direct SeaweedFS 4.55 path-style SigV4, exact ranges, multipart, bucket-scoped denials and preserved-volume replacement. R15 has verified the isolated object endpoint and reachability boundaries. Both remain **OPEN** at full scope. The later standalone catalog checkpoint records the first DuckLake-managed S3 file. [EXP-026](experiments/EXP-026-seaweedfs-object-operations.md)
 - **Phase 4:** R10–R14 and R33 are **OPEN** for the revised stack. An explicit Flow and worker may prove exact transaction-aware publication even if native Pipelines have compatibility or maturity limits. Potential savings from delayed consolidation must be measured. [Roadmap](roadmap.md)
 - **Later:** R16–R27 stay in scope for observability, serving and asynchronous processing. R28 is deferred to future CDC. Source-side receipt and operational replay remain testable without CDC. [Accepted decision](decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md)
 
 ### Phase 3 artifact checkpoint (3.1)
 
-R29 verified fresh format 1.0 metadata and separate authenticated writer and reader attachments on stock PostgreSQL 16.16. R09 verified both exact rows from a cold CLI process via local Parquet. R06 and R15 observed one physical Parquet file and its separate catalog reference. All four remain **OPEN** at integrated acceptance, pending shared S3-backed reads, persistence and operational evidence. [EXP-025](experiments/EXP-025-standalone-ducklake-artifacts.md)
+R29 verified fresh format 1.0 metadata and separate authenticated writer and reader attachments on stock PostgreSQL 16.16. R09 verified both exact rows from a cold CLI process via local Parquet. R06 and R15 observed one physical Parquet file and its separate catalog reference. This checkpoint established the local artifact baseline for the subsequent standalone deployment. [EXP-025](experiments/EXP-025-standalone-ducklake-artifacts.md)
+
+
+### Phase 3 standalone catalog checkpoint (3.4)
+
+- **R29 — EXPERIMENT-VERIFIED for the standalone catalog.** Stock PostgreSQL 16.16 persisted format 1.0 metadata, scoped roles, catalog identity and snapshots through container replacement. The guarded attachment rejected wrong credentials, an unexpected catalog UUID and a mismatched data root.
+- **R06, R07, R09 and R15 — EXPERIMENT-VERIFIED for the shared sentinel.** Independent CLI and Python clients returned the exact rows from DuckLake-managed SeaweedFS Parquet. The experiment separately inspected PostgreSQL metadata and verified signed S3 bytes, range and persisted file digest. The integrated Bronze, concurrent session and operational evidence remains **OPEN** for 3.5–3.8.
+
+[Catalog experiment](experiments/EXP-028-standalone-catalog.md) · [Runtime interface](standalone-catalog.md)

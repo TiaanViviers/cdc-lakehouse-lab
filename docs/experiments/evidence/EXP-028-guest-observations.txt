@@ -1,0 +1,194 @@
+EXP-028 curated disconnected guest transcript, 2026-12-01 UTC
+Credentials omitted. The synthetic catalog UUID and PostgreSQL system ID are shortened.
+The numbered stdout lines below the role flags are the observed snapshot IDs (0 and 1).
+Standalone 1 results also occur when the bootstrap guard runs SELECT 1.
+
+Attempt 7, gateway was healthy before the master and volume server were ready
+retired bucket bootstrap: HTTP 403 InvalidAccessKeyId
+signed object identity read: HTTP 200
+IOException: IO Error: Failed to read connection error for HTTP PUT to the lab Parquet key
+object-store-1  | I1201 09:18:49.534733 volume_grpc_client_to_master.go:219 heartbeat to 127.0.0.1:9333 error: rpc error: code = Unknown desc = raft.Server: Not current leader
+object-store-1  | I1201 09:18:49.721847 masterclient.go:408 .s3 masterClient failed to receive from 127.0.0.1:9333: rpc error: code = Unknown desc = raft.Server: Not current leader
+object-store-1  | I1201 09:18:49.736170 masterclient.go:408 .master masterClient failed to receive from 127.0.0.1:9333: rpc error: code = Unknown desc = raft.Server: Not current leader
+object-store-1  | I1201 09:18:49.822824 master_server.go:320 [127.0.0.1:9333.19333] 127.0.0.1:9333.19333 becomes leader.
+object-store-1  | I1201 09:18:49.890767 master_grpc_server_volume.go:286 lookup volume warming up: topology is still loading (1 of 1 not found)
+object-store-1  | I1201 09:18:49.936485 master_grpc_server_volume.go:286 lookup volume warming up: topology is still loading (1 of 1 not found)
+object-store-1  | I1201 09:18:50.537729 master_grpc_server.go:316 added volume server 0: 127.0.0.1:8080 (id=127.0.0.1:8080, ip=127.0.0.1:8080) [23300a81-c392-4668-ac00-90108570c569]
+
+Attempt 8, complete acceptance run with the topology readiness gate
+Project dl34-c0e92f UTC 2026-12-01T09:20:41Z
+Docker Engine 29.1.3
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+6.8.0-147-generic
+Bounds: guest 2 CPU/2048 MiB; catalog .5 CPU/384 MiB/64 PIDs/256 FDs; object store .75 CPU/512 MiB/96 PIDs/256 FDs; two clients at .37 CPU/384 MiB/64 PIDs/128 FDs each, no swap.
+Bounds: eight PG connections (five unreserved), four per login, two scanner connections per process; one DuckDB thread/128 MB/no spill, one S3 upload thread.
+Bounds: SeaweedFS master/volume readiness 25 polls, 1s per loopback HTTP operation, 15s post-election warmup on preserved-volume starts.
+Bounds: PG connect/statement/lock 3/5/3s; DuckDB HTTP 5s/no retries; S3 setup HTTP 12s/no retries; client 40s, Docker 50s, isolation 75s/bridge; disk stops 192 MiB PGDATA, 96 MiB /data, 1 GiB free; PG logs 2x1 MiB, S3 logs 2x2 MiB, no client logs.
+Docker filesystem free KiB=4604140
+client.tar: OK
+isolation.tar: OK
+repo.tar: OK
+seaweedfs.tar: OK
+source.tar: OK
+duckdb_cli-linux-amd64.zip: OK
+duckdb-1.5.6-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl: OK
+ducklake.duckdb_extension.gz: OK
+postgres_scanner.duckdb_extension.gz: OK
+httpfs.duckdb_extension.gz: OK
+wrong-ducklake.duckdb_extension.gz: OK
+Loaded image: postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+Loaded image: chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+Loaded image: python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+Loaded image: public.ecr.aws/supabase/postgres-meta:v0.96.6
+Docker filesystem free KiB=1960976
+All container ports unpublished
+peer DNS+TCP: PASS cdc-isolation-v1 (0.09s)
+host: PASS ETIMEDOUT (1.59s)
+host IPv6: PASS ETIMEDOUT (1.59s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.07s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.07s)
+delegated DNS positive: PASS 172.20.0.2 (0.08s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.09s)
+VPN IPv4: PASS ENETUNREACH (0.07s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+All container ports unpublished
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.58s)
+host IPv6: PASS ETIMEDOUT (1.58s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.07s)
+delegated DNS positive: PASS 172.20.0.2 (0.07s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.09s)
+VPN IPv4: PASS ENETUNREACH (0.07s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+lake-catalog container=2fb0d29c11bc8e432bb0a711037f0bebd3094375db14f7eb3296c653ede3ffea volume=dl34-c0e92f_catalog-data platform=sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store container=65ee594c0ca5f1da076d22ed4066ef676718749b1f2c7ae318591dd7358e0842 volume=dl34-c0e92f_object-data platform=sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+SeaweedFS master ready and volume server registered (poll 1)
+Docker filesystem free KiB=1695588
+Named volume allocated KiB: catalog=46760 objects=188
+memory.peak 125370368
+cpu.stat usage_usec 997463
+pids.peak 13
+memory.peak 172773376
+cpu.stat usage_usec 361519
+pids.peak 13
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+create lab-ducklake: HTTP 200
+create lab-s3-denial: HTTP 200
+seed sibling control: HTTP 200
+bind object namespace: HTTP 200
+lake-catalog container=2fb0d29c11bc8e432bb0a711037f0bebd3094375db14f7eb3296c653ede3ffea volume=dl34-c0e92f_catalog-data platform=sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store container=d29b8b6c403078e90f197a4aab324abd8ac8c8dccda3499fc02ec4d81ea7f5b3 volume=dl34-c0e92f_object-data platform=sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+SeaweedFS master ready and volume server registered (poll 7)
+SeaweedFS preserved-volume leader warmup elapsed (15s)
+retired bucket bootstrap: HTTP 403 InvalidAccessKeyId
+signed object identity read: HTTP 200
+1
+Independent CLI exact rows
+17,catalog-smoke,2600
+23,sentinel,-105
+read referenced Parquet: HTTP 200
+range on referenced Parquet: HTTP 206
+list lake: HTTP 200
+Cold Python rows=[(17, 'catalog-smoke', 2600), (23, 'sentinel', -105)] snapshots=[(0,), (1,)] bytes=494 sha256=babb6d052da138bcd2b73858089cb59f1f88d9d4f8cf2fee46265cf05168e33f
+reader overwrite: HTTP 403 AccessDenied
+reader delete: HTTP 403 AccessDenied
+sibling bucket: HTTP 403 AccessDenied
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+Reader PostgreSQL metadata DML, schema DDL and control writes denied
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '43106304', 'pids.peak': '42'}
+160016|lake_catalog|<system-id>|16384
+plpgsql
+b95269d9…|s3://lab-ducklake/|t
+data_path|s3://lab-ducklake/
+version|1.0
+lake_control|postgres
+lake_meta|lake_writer
+lake_reader|f|f|f|f|4
+lake_writer|f|f|f|f|4
+0
+1
+ducklake-01a230e9-574a-7e42-ac2d-9a06c4c778b6.parquet|494
+1
+Repeated bootstrap preserved identity, role and snapshot metadata
+Control password rejected with password authentication failed
+Control s3 rejected with 403
+Control id rejected with Catalog identity or readiness mismatch
+Control root rejected with Catalog data root mismatch
+test object identity: HTTP 200
+Control none rejected with Object store catalog identity mismatch
+test object identity: HTTP 200
+Control none rejected with DuckLake format or data root mismatch
+Docker filesystem free KiB=1694188
+Named volume allocated KiB: catalog=47848 objects=288
+memory.peak 127496192
+cpu.stat usage_usec 3393021
+pids.peak 13
+memory.peak 157511680
+cpu.stat usage_usec 1177922
+pids.peak 14
+All container ports unpublished
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.60s)
+host IPv6: PASS ETIMEDOUT (1.58s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.07s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.08s)
+delegated DNS positive: PASS 172.20.0.2 (0.07s)
+delegated DNS: PASS ESERVFAIL (0.09s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+VPN IPv4: PASS ENETUNREACH (0.08s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+All container ports unpublished
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.58s)
+host IPv6: PASS ETIMEDOUT (1.59s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.07s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.07s)
+delegated DNS positive: PASS 172.20.0.2 (0.08s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.09s)
+VPN IPv4: PASS ENETUNREACH (0.08s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+lake-catalog container=b9179b8dc1239d5be4cedba689952cc0920e7ecd8ee166c52d52a8c0b443ca05 volume=dl34-c0e92f_catalog-data platform=sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store container=30bc7350569936aa8d50526e256dfd31b8d4d4ae55f7ff627d61bc5f8bd6c1a0 volume=dl34-c0e92f_object-data platform=sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+SeaweedFS master ready and volume server registered (poll 14)
+SeaweedFS preserved-volume leader warmup elapsed (15s)
+1
+Independent CLI exact rows
+17,catalog-smoke,2600
+23,sentinel,-105
+read referenced Parquet: HTTP 200
+range on referenced Parquet: HTTP 206
+list lake: HTTP 200
+Cold Python rows=[(17, 'catalog-smoke', 2600), (23, 'sentinel', -105)] snapshots=[(0,), (1,)] bytes=494 sha256=babb6d052da138bcd2b73858089cb59f1f88d9d4f8cf2fee46265cf05168e33f
+reader overwrite: HTTP 403 AccessDenied
+reader delete: HTTP 403 AccessDenied
+sibling bucket: HTTP 403 AccessDenied
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+Reader PostgreSQL metadata DML, schema DDL and control writes denied
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '42958848', 'pids.peak': '42'}
+New service containers preserved stock server identity, roles, format, root, snapshots and file metadata
+Docker filesystem free KiB=1694148
+Named volume allocated KiB: catalog=47720 objects=288
+memory.peak 21544960
+cpu.stat usage_usec 1270428
+pids.peak 13
+memory.peak 139141120
+cpu.stat usage_usec 1135695
+pids.peak 14
+Teardown verified: no containers or named volumes; bridges, firewall rules and private state removed
+PROBE_RESULT=0
+[  185.490433] reboot: Power down
