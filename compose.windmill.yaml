@@ -1,0 +1,138 @@
+# Candidate configuration for EXP-034. See the resource admission gate before startup.
+x-windmill: &windmill
+  profiles: [windmill]
+  image: ghcr.io/windmill-labs/windmill:1.883.0@sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89
+  platform: linux/amd64
+  pull_policy: never
+  networks: [windmill-state]
+  restart: "no"
+  user: "1000:1000"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 25s
+  logging:
+    driver: json-file
+    options:
+      max-size: 2m
+      max-file: "2"
+
+services:
+  windmill-db:
+    profiles: [windmill]
+    image: docker.io/library/postgres:18.7-trixie@sha256:eece53c7c4410fb9c6556a19b8e0f2d61708a5893e2aa0a1e3c716661374ab18
+    platform: linux/amd64
+    pull_policy: never
+    networks: [windmill-state]
+    restart: "no"
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_DB: windmill
+      POSTGRES_PASSWORD_FILE: /run/secrets/state-admin
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    command:
+      - postgres
+      - -c
+      - max_connections=24
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - work_mem=1MB
+      - -c
+      - max_parallel_workers=0
+      - -c
+      - max_wal_senders=0
+      - -c
+      - max_replication_slots=0
+      - -c
+      - max_wal_size=128MB
+    secrets: [state-admin]
+    volumes:
+      - windmill-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$(cat /run/secrets/state-admin)"
+          psql -Xw -h 127.0.0.1 -U postgres -d windmill -Atqc 'SELECT 1' | grep -qx 1
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    cpus: 0.5
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 64
+    ulimits:
+      nofile: {soft: 256, hard: 256}
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "2"
+
+  windmill-server:
+    <<: *windmill
+    environment:
+      MODE: server
+      BASE_URL: http://windmill-server:8000
+      SERVER_BIND_ADDR: "::"
+      DATABASE_URL_FILE: /run/secrets/server-db-url
+      DATABASE_CONNECTIONS: "8"
+      SYNC_CACHED_RT: "false"
+    secrets: [server-db-url]
+    depends_on:
+      windmill-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 1 'http://127.0.0.1:8000/api/health/status?force=true' |
+          jq -e '.database_healthy and (.status == "healthy" or .status == "degraded")' >/dev/null
+      interval: 2s
+      timeout: 2s
+      retries: 60
+    cpus: 1
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 128
+    ulimits:
+      nofile: {soft: 512, hard: 512}
+
+  windmill-worker:
+    <<: *windmill
+    environment:
+      MODE: worker
+      NUM_WORKERS: "1"
+      WORKER_GROUP: lab
+      FORCE_WORKER_TAGS: lab-runtime,dependency
+      DATABASE_URL_FILE: /run/secrets/worker-db-url
+      DATABASE_CONNECTIONS: "6"
+      PYTHON_PATH: /tmp/windmill/cache/py_runtime/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12
+      ENABLE_UNSHARE_PID: "true"
+      UNSHARE_ISOLATION_FLAGS: --user --map-root-user --pid --fork
+    secrets: [worker-db-url]
+    depends_on:
+      windmill-server:
+        condition: service_healthy
+    cpus: 2
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    pids_limit: 128
+    ulimits:
+      nofile: {soft: 512, hard: 512}
+
+networks:
+  windmill-state:
+    external: true
+    name: ${WINDMILL_STATE_ID:?set the full ID of the verified internal bridge}
+
+volumes:
+  windmill-data:
+
+secrets:
+  state-admin:
+    file: ${WINDMILL_STATE_ADMIN_FILE:?set the private bootstrap password file}
+  server-db-url:
+    file: ${WINDMILL_SERVER_DB_URL_FILE:?set the private server database URL file}
+  worker-db-url:
+    file: ${WINDMILL_WORKER_DB_URL_FILE:?set the private worker database URL file}

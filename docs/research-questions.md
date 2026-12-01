@@ -185,3 +185,11 @@ for R13. **M3 passed within the accepted synthetic scope.**
 R06, R07, R09, R15 and R29 have bounded standalone catalog and file-access evidence. R13 and R32 have exact synthetic prefix and replay evidence. R30 and R31 have scheduled transaction, expiration and matched-restore evidence. R16 has a reproducible fixture-to-Bronze walkthrough. The maintainer accepted M3 within the synthetic scope on 2026-12-01. Continuous-source completeness, host-loss recovery and the wider end-to-end walkthrough remain open. [Review and limitations](phase-3-closeout.md)
 
 R10–R12 and R14 remain open for the actual worker, Pipeline, triggers and failed publications. R13/R32 extend to atomic deferred materialization only after a worker demonstrates it. R33 has no paired efficiency/freshness measurement yet. [Proposed tests and ownership](../backlog/phase-4.md)
+
+### Phase 4 runtime admission (4.1)
+
+R10 remains **OPEN** for a Windmill job against the shared lake. R15 has
+bounded Phase 3 evidence for the catalog, object storage and independent
+compute client. The Phase 4 resource model exceeds the approved guest
+ceiling before deployment. Windmill process, dependency, isolation and
+resource measurements remain **OPEN**. [EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
