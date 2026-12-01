@@ -130,3 +130,19 @@ R29 verified fresh format 1.0 metadata and separate authenticated writer and rea
   completeness. Phase 4 owns materialized Silver checkpoint publication.
 
 [Bronze experiment](experiments/EXP-029-bronze-loader.md)
+
+### Phase 3 transaction visibility checkpoint (3.6)
+
+- **R30 — EXPERIMENT-VERIFIED for the scheduled standalone transactions.** An
+  independent held reader kept its original snapshot across a two-table commit
+  and a separate rollback. Two disjoint writes published in order. An overlapping
+  update was rejected, and one replay from the winner's snapshot preserved both
+  increments and exactly one companion insert.
+- **R09 and R15 — EXPERIMENT-VERIFIED for concurrent access with scoped roles.**
+  Fresh processes saw complete committed rows and queried every retained probe
+  snapshot. Direct PostgreSQL commit metadata and signed Parquet reads established
+  the two access paths. A valid S3 identity could still be denied catalog access,
+  and the reader roles could not mutate their respective layers.
+
+Source transaction completeness, recovery and Phase 3 gate review retain their
+separate acceptance conditions. [Transaction experiment](experiments/EXP-030-ducklake-transactions.md)

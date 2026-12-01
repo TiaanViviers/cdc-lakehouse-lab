@@ -2,9 +2,10 @@
 
 - **Date** 2026-12-01 UTC
 - **Research IDs** R09, R15, R30
-- **Status** Offline checks passed. Integrated evidence pending the 3.5 merge.
+- **Status** Passed in two fresh disconnected guests, including the final harness.
 - **Issue** [3.6 / #71](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/71)
-- **Baseline and branch** `a3c51d0` from updated `origin/main`, `research/3.6-transaction-visibility`
+- **Baseline and branch** Offline development began at `a3c51d0`. Both guest runs used merged 3.5 at `de4ec08` from `origin/main`. The final harness was `26fd530` on `research/3.6-transaction-visibility`.
+- **Guest software** Linux 6.8.0-147-generic, Docker Engine 29.1.3 and Compose 2.40.3+ds1-0ubuntu1~24.04.1.
 - **Pins** Stock PostgreSQL 16.16-bookworm, SeaweedFS 4.55, CPython 3.12.12-slim-bookworm, DuckDB 1.5.6 engine `069cc9f9b5`, catalog format 1.0 and signed Linux amd64 builds `ducklake ac7595b0`, `postgres_scanner 318dabb` and `httpfs 4bc690d`. [Archive and image provenance](EXP-028-standalone-catalog.md#preconditions-and-verified-documentation)
 
 ## Hypothesis
@@ -42,7 +43,7 @@ resource limits and volume allocation.
 | PostgreSQL | 0.5 CPU, 384 MiB, 64 PIDs, 256 FDs, eight connections with five unreserved, four per login and two scanner connections per client. 32 MB shared buffers, 1 MB work memory, zero replication and parallel query workers. 192 MiB allocated PGDATA stop. Two 1 MiB rotating logs. |
 | SeaweedFS | 0.75 CPU, 512 MiB, 96 PIDs, 256 FDs, one Go processor. 96 MiB allocated volume stop and 1 GiB minimum free. Two 2 MiB rotating logs. |
 | Clients | Two slots each at 0.37 CPU, 384 MiB, 64 PIDs and 128 FDs. One query thread, one upload thread, 128 MB DuckDB memory, zero spill and no client logging. Combined service and client quota of 1.99 CPU and 1,664 MiB. All containers have zero swap. |
-| Shared signals | At most 16 empty files in the 1 MiB, 64-inode coordination tmpfs. Each wait times out in 12 s. Each client has a 40 s deadline and each Docker command a 50 s deadline. |
+| Shared signals | At most 14 empty files in the 1 MiB, 64-inode coordination tmpfs. Each wait times out in 12 s. Each client has a 40 s deadline and each Docker command a 50 s deadline. |
 | Timeouts and retries | PostgreSQL connect/statement/lock 3/5/3 s. DuckDB HTTP 5 s and signed requests 12 s, both with zero HTTP retries. Two DuckLake metadata attempts with 100 ms configured retry wait for concurrent writer sessions. One application replay after the recognized overlap error. The runner allows 75 s per bridge check, 95 s per image load, 25 storage readiness polls with 1 s per loopback request and a 15 s preserved-volume warmup. The outer project has 510 s plus 60 s for cleanup. |
 
 ## Procedure
@@ -80,9 +81,9 @@ resource limits and volume allocation.
        tests/integration/ducklake-transactions/integrated.sh </dev/null
    ```
 
-   The transaction-only scenario is `tests/integration/ducklake-transactions/run.sh`
-   for a disposable project that already has its required fixture. The numeric
-   starting snapshot comes from PostgreSQL. The `Transaction` observations
+   The transaction-only entry point is `tests/integration/ducklake-transactions/run.sh`.
+   It seeds its own probe tables and takes the numeric starting snapshot from
+   PostgreSQL. The `Transaction` observations
    carry guest monotonic nanoseconds and container identity for correlation
    across processes.
 
@@ -115,20 +116,47 @@ resource limits and volume allocation.
   the exact 143-cent balance and single companion row. PostgreSQL,
   SeaweedFS, independent containers, and role denials require guest evidence.
 
+### Integrated guest runs
+
+The first project `dl34-2f680f` passed at the original harness revision.
+The evidence review identified two unused writer markers. The final harness
+removed them and passed again in project `dl34-2cf584`, started at
+12:43:49 UTC under catalog UUID `d5511c27-e5d0-4695-a387-84e278e425f7`.
+The final repository bundle SHA-256 was
+`6d7c84bb5b85429a0711ff3b3062f4ffeb0312bcc9e8355caecea78eede443cb`.
+All archive checks passed. Both bridges passed positive and negative
+preflight controls. Host IPv4 and IPv6 access timed out, and off-bridge,
+LAN and VPN paths were unreachable with delegated DNS denied. Services had
+unpublished ports and client access to SeaweedFS gRPC timed out in both
+address families.
+
+| Check | Observed result in the final run |
+| --- | --- |
+| Baseline and commit | Bronze ended at snapshot 11. The probe seeded balances `[(1, 100), (2, 200)]` and entries `[(1, 10), (2, 20)]` at 12. A reader starting after the first table update saw the seed rows. A second transaction held that view for 3.009 s across commit and the cold read. Snapshot 13 held balances `[(1, 125), (2, 200)]` and entries `[(1, 10), (3, 30)]`. The cold and released readers saw those exact rows. |
+| Rollback | The writer read its staged update, delete and insert. The held reader stayed on 13 for 3.122 s across rollback and the cold read. The cold and released readers also saw 13 with the exact committed rows. Rollback added no snapshot. |
+| Disjoint writers | Both staged writes on 13 before A committed. B continued to read 13 with its own pending insert after A published 14. B then published 15. The retained views had balance 3 at 300 cents and entry 4 at 40 cents, each from its own commit and each present once in 15. |
+| Overlap and replay | Both writers updated balance 1 from 125 at snapshot 15. A committed 132 at 16. B's commit returned a DuckLake `TransactionException` reporting that another transaction had deleted from the conflicting data. At 16 its companion entry 5 was absent. One replay from 16 committed snapshot 17 with balances `[(1, 143), (2, 200), (3, 300)]` and entries `[(1, 10), (3, 30), (4, 40), (5, 50)]`. |
+| Permissions | A signed S3 marker GET returned HTTP 200 and exact identity bytes with the PostgreSQL password deliberately invalid. The catalog rejected that login. The intended reader could read the lake and query direct PostgreSQL metadata. DuckLake rejected an UPDATE as read-only, PostgreSQL denied metadata DELETE and CREATE TABLE, and S3 denied overwrite and delete of a referenced Parquet with HTTP 403 `AccessDenied`. The signed range GET returned HTTP 206 and exact `PAR1` from that 336-byte object. |
+| History and Bronze | The cold reader verified both tables at every probe snapshot, 12–17. DuckLake changesets and direct PostgreSQL returned the same six tagged commits. The legacy Bronze checks before and after agreed at receipt snapshot 11, with 26 deliveries, 22 unique events, certified transaction 6, and identical wire and logical prefix digests and exact replay rows. |
+| Resource and lifecycle | Final allocated volumes were 47,968 KiB for PostgreSQL and 344 KiB for S3, with 1,693,660 KiB free. Cgroup memory peaks were 128,860,160 bytes for PostgreSQL, 259,809,280 bytes for the runtime object store and 50,515,968 bytes for the largest sampled client. The final catalog and object-service CPU counters were 5,403,978 and 3,023,840 µs. The runner verified teardown, returned 0 and the guest powered down under the lock. |
+
+The disjoint outcome records commit order and exact rows. The internal metadata attempt count remains unobserved at the SQL interface.
+
 ## Evidence artifacts
 
-The harness emits one JSON line per meaningful transaction step. It records
-the exact two-table rows, snapshot IDs, barriers and bounded diagnostics.
-The guest console also carries both bridge checks, signed HTTP status and
-the runner's resource samples.
+The [guest transaction timeline](evidence/EXP-030-transaction-timeline.jsonl)
+contains 107 redacted records across 14 independent client containers. The
+post-run audit matched all 14 signals to waits in distinct containers,
+checked the reader overlap and committed IDs, and verified the exact final
+rows. It also checked the signed HTTP outcomes and the cleanup and poweroff
+markers in the console.
 
 ## Interpretation and limitations
 
 The barriers impose a reproducible commit order with overlapping writer
-transactions. The experiment can establish visibility and no lost updates
-for these scheduled writes in one DuckLake catalog. It does not measure
-throughput or prove general serializability, safety of ambiguous commit
-retries, or physical orphan cleanup. Retry is limited to an explicit
+transactions. The evidence covers visibility and no lost updates for these
+scheduled writes in one DuckLake catalog. Throughput, general serializability,
+ambiguous commits and physical orphan cleanup remain open. Retry is limited to an explicit
 conflict and requires a fresh read of the winning state. Unknown failures
 stop the run.
 
