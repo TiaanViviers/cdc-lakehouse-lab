@@ -197,13 +197,13 @@ def concurrent_writes(con, base, phase, side):
 
     expected = name if side == "a" else f"{name}-local"
     check_view(con, f"{name}-staged", version, expected)
-    signal(f"{name}-staged")
     if side == "a":
         wait_for(f"{phase}-b-staged")
         commit(con, name, version + 1)
         signal(f"{phase}-a-committed")
         return
 
+    signal(f"{name}-staged")
     wait_for(f"{phase}-a-committed")
     check_view(con, f"{name}-after-a", version, expected)
     if phase == "disjoint":
