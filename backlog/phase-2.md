@@ -1,5 +1,7 @@
 # Published Phase 2 tickets — DuckPipe CDC
 
+> Historical scope and acceptance criteria. Phase 2 research concluded with **M2 unmet**. The revised 2.10 decision authorizes a separate standalone M3. [Closeout](../docs/phase-2-closeout.md) · [Updated #47](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/47)
+
 **Review state.** The maintainer approved the plan in [PR #37](https://github.com/TiaanViviers/cdc-lakehouse-lab/pull/37). IDs 2.1–2.10 are published in the [Phase 2 milestone](https://github.com/TiaanViviers/cdc-lakehouse-lab/milestone/3) and recorded in the [registry](tickets.yaml). The table records the initial status on the [shared board](https://github.com/users/TiaanViviers/projects/3).
 
 | Ticket | GitHub issue | Initial board status |
@@ -178,6 +180,8 @@ Four independent pieces of work earn early starts because the probe is small, pu
 - [ ] Record tested source/consumer pins, catalog format, inlining/file evidence, known limitations and research statuses. Mark **M2 met** only when all mandatory positive CDC, recovery and safety outcomes hold. Keep a reproducible negative result and mark M2 unmet if a required behavior fails. Source-only correctness and status fields cannot stand in for target observation. Exclude Phase 3 storage validation.
 
 ### 2.10 Review Phase 2 findings and hand over to Phase 3
+
+**Current:** [#47 revised acceptance](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/47) requires the final negative closeout, ADR-004, a standalone Phase 3 plan and explicit approval before publication. The Phase 2 milestone remains open pending the [approved publication procedure](../docs/project-management.md#approved-phase-3-publication-and-phase-2-transition). The original acceptance below is retained as historical context.
 
 **Type:** docs · **Research:** R01–R09, R13, R16 · **Dependencies:** D 1.9, D 2.9 and closure of all other Phase 2 work · **Begin:** once the Phase 2 gate and reviews are available. **Own:** Phase 2 closeout, docs/ADR/roadmap and later approved registry and board transition.
 

@@ -1,4 +1,4 @@
-# Proposed Phase 2 corrective work
+# Historical Phase 2 corrective work
 
 **Approved and published.** The maintainer authorized 2.11–2.13 after independent review of [PR #58](https://github.com/TiaanViviers/cdc-lakehouse-lab/pull/58). M2 remains unmet and [2.10 / #47](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/47) remains open.
 
@@ -8,7 +8,9 @@
 | 2.12 | [#60](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/60) | Ready |
 | 2.13 | [#61](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/61) | Backlog |
 
-The issues and ticket registry record the dependencies. Native GitHub blocked-by links include the two corrective prerequisites of 2.13 and all three corrective prerequisites of 2.10. Phase 3 publication remains pending.
+The issues and ticket registry record the dependencies. Native GitHub blocked-by links include the two corrective prerequisites of 2.13 and all three corrective prerequisites of 2.10. Phase 3 publication remains pending under [the revised workflow](../docs/project-management.md#approved-phase-3-publication-and-phase-2-transition).
+
+**Final dispositions (2026-12-01).** 2.11 completed as negative research with no verified feedback correction. 2.12 closed as not planned with a partial correction and an unresolved COPY boundary. 2.13 closed as not planned and the integrated gate was cancelled. All three are Done on Project 3 as closed work. **M2 unmet.** The original scope and acceptance criteria below are historical. [Closeout](../docs/phase-2-closeout.md#final-disposition)
  [Closeout](../docs/phase-2-closeout.md) · [Existing full M2 review](../docs/cdc-gate.md#review-the-full-m2-decision)
 
 Dependency types used here and in Phase 3 are **I** for implementation/interfaces, **R** for runtime evidence needed for acceptance and **G** for a maintainer or research decision. An R dependency can allow offline work before its run. All tickets require dedicated worktrees/branches from updated main, the existing exclusive VM lease, distinct disposable identities, independent evidence and fail-closed isolation and teardown. Assign one owner to reconcile any accepted connector patches that touch shared dispatch/checkpoint paths.

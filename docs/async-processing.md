@@ -4,7 +4,7 @@
 
 Prove that delay-tolerant, synthetic operational requests can be **accepted and prepared outside the operational source**, persisted independently, and later committed in a controlled way while PostgreSQL remains authoritative for final business state.
 
-This is not a second writable replica or a bidirectional DuckPipe deployment.
+Operational PostgreSQL owns committed business state, including source-side receipts.
 
 ## Components and boundaries
 
@@ -16,7 +16,7 @@ This is not a second writable replica or a bidirectional DuckPipe deployment.
 | S3-compatible operational bucket | Separate from DuckLake data bucket | Immutable versioned candidate batch files (CSV or Parquet) and checksums |
 | Controlled write-back service | Async processing service/container | Authorise, validate, batch safely, retry and reconcile with source |
 | Operational source PostgreSQL | Source container | Final commit / uniqueness / business constraints and idempotency receipts |
-| DuckPipe | Existing CDC path | Observes committed operational changes and updates Bronze; never reverse-writes |
+| Future one-way CDC | Deferred separate research | May reflect committed operational changes into Bronze after its own gate |
 
 For a simple synthetic request, generator input can be self-contained. For an eligibility-dependent request, an **optional** read from a declared, stable Gold snapshot may supply candidates. Source-side rules must be rechecked at commit if freshness matters.
 
@@ -29,7 +29,7 @@ A client submits `Generate 1,000 promotional tokens` with campaign, quantity, va
 3. **READY_TO_COMMIT:** Worker writes the output as an immutable versioned object in the operational S3 bucket. DB stores object key/version, checksum, count, status and generation attempt. The object alone is **not** an operationally valid record.
 4. **COMMITTING:** Write-back service checks approval/readiness, checksum, request ownership, schema and business constraints, then applies bounded batches to source. Record a unique request/batch receipt in the *same source transaction* as each batch of business writes.
 5. **COMPLETED:** Reconcile source receipts with request DB, commit counts and errors; acknowledge only after confirming all intended batches committed.
-6. **CDC observation:** The existing one-way DuckPipe link eventually synchronises source changes into Bronze, providing an analytical audit, not the primary write-back acknowledgement.
+6. **Commit verification:** Check exact source rows and the transactional receipt. Future CDC may provide a separate analytical audit under R28.
 
 States also include `RETRY_PENDING`, `FAILED`, `REJECTED`, `CANCELLED` where legally reversible; specify allowed transitions before implementation.
 
@@ -43,7 +43,7 @@ States also include `RETRY_PENDING`, `FAILED`, `REJECTED`, `CANCELLED` where leg
 - Set limits for request size, worker memory, rate of writes into source, backoff and poison-job handling; don't overload the source merely because preparation was offloaded.
 - Restrict source write-back identity to minimum required operations; test no unintended source tables modified.
 - Source recovery from outage and S3 availability are separate concerns; S3 durability does not imply zero downtime for the request service.
-- Separately record accepted-but-uncommitted vs committed-but-not-yet-captured-in-lake results.
+- Separately record accepted-but-uncommitted and source-committed results. Analytical reflection belongs to the deferred CDC investigation.
 
 ## Completion gate
 

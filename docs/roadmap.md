@@ -7,11 +7,11 @@ This is a **dependency order**, not evidence that any component works. The full 
 | **0** | Research / repository foundation | Docs, ADRs, compatibility matrix, local runtime conventions | Architecture and version assumptions reviewed |
 | **1** | Operational source simulator | Isolated PG16, bounded WAL settings, deterministic Python generator and SQL inspection | Exact S00–S06 rows and aggregates, transaction and retry evidence, source inspection |
 | **2** | DuckPipe CDC | Remote logical source, CDC worker, local DuckLake, publication and slots | Exact snapshot and ongoing rows, bounded restart and WAL recovery, measured visibility limits |
-| **3** | DuckLake catalog / object storage | PG metadata, S3-compatible Parquet, independent DuckDB reader | Same catalog/files yield correct independent queries |
-| **4** | Windmill transformation engine | Server, queue PG, workers, DuckDB, Flows/Pipelines, Silver/Gold | Complete Bronze → Gold transformation with dependencies |
+| **3** | DuckLake catalog / object storage | Standalone PG metadata, managed S3 Parquet, synthetic Bronze and embedded DuckDB clients | Independently verified M3 across fresh environments |
+| **4** | Windmill transformation engine | Self-hosted server, state PG and DuckDB workers, explicit Flows and separate Pipelines research | Atomic Silver/checkpoints, retries, verified Gold and measured materialization trade-offs |
 | **5** | Reporting SQL serving | Independent PG-compatible SQL endpoint using pg_ducklake candidate; catalog + S3 Gold access | SQL clients query correct Gold, with measured concurrency/failures |
 | **6** | Asynchronous operational processing | Request API/PG, Windmill ops worker, separate S3 batch bucket, controlled write-back | Request persists through source outage; exactly-once effects on retry |
-| **7** | Unified observability / operator UX | Live status views, pgAdmin, S3 console, Windmill UI and optional Streamlit lab dashboard | Guided trace for CDC and async requests with logs and evidence |
+| **7** | Unified observability / operator UX | Live status views, pgAdmin, S3 console, Windmill UI and optional Streamlit lab dashboard | Guided trace for fixture-to-Gold and async requests with logs and evidence |
 | **8** | Integrated resilience and evaluation | Cross-component interruption/replay, consistency, resource measurements, ADRs | Reproducible findings / limitations / feasibility conclusions |
 
 **Cross-cutting rule:** Basic observability and correctness checks must ship with **each** phase. Phase 7 only integrates and polishes what was already inspectable.
@@ -19,9 +19,10 @@ This is a **dependency order**, not evidence that any component works. The full 
 ## Dependency sketch
 
 ```text
-0 → 1 → 2 → 3 → 4 → 5
-                 ↘    ↘
-                   6 → 7 → 8
+0 → 1 → 2 (historical investigation concluded; M2 unmet)
+0 → 3 → 4 → 5
+    1 + 4 → 6
+        4 + 5 + 6 → 7 → 8
 ```
 
 Operational Phase 6 requires the source (phase 1), durable worker orchestration (phase 4), and optionally a Gold snapshot (phase 4); it does **not** require a reporting SQL endpoint, despite following Phase 5 in the preferred learning order. Phase 5 requires the lake and Gold tables. Observability incrementally covers both branches.
@@ -30,13 +31,15 @@ Operational Phase 6 requires the source (phase 1), durable worker orchestration 
 
 - **Phase 0:** see the [closeout and approval gate](phase-0-closeout.md).
 - **Phase 1:** technical source gate met and the Phase 2 backlog published. See the [closeout](phase-1-closeout.md) and [source simulator backlog](../backlog/phase-1.md).
-- **Phase 2:** held remote CDC, exact values and bounded recovery demonstrated. M2 remains unmet on sparse WAL retention and concurrent COPY convergence. Maintainer decision pending. [Closeout](phase-2-closeout.md) · [Proposed corrections](../backlog/phase-2-corrections.md)
-- **Phase 3:** draft for approval. Verify actual writer catalog and S3-backed history with an independent reader and held source checkpoints. [Proposed backlog](../backlog/phase-3.md) · [Storage strategy](phase-3-storage-strategy.md)
-- **Phase 4:** Windmill runtime + one worker, read Bronze, Silver SQL, Gold Reporting/ML, Pipelines dependency experiments, readiness checks.
+- **Phase 2:** Investigation concluded, M2 unmet. DuckPipe discontinued as the active candidate and integrated corrective revalidation cancelled. [Closeout](phase-2-closeout.md)
+- **Phase 3:** Draft for explicit approval. Verify standalone catalog and managed S3 files with a deterministic append-only input and independent readers/writers. [Backlog](../backlog/phase-3.md) · [Storage strategy](phase-3-storage-strategy.md)
+- **Phase 4:** Investigate self-hosted Windmill server, separate state database, worker groups, scheduling, limits and secrets. Use embedded DuckDB and explicit Flows to process a certified fixture prefix and atomically publish related Silver tables and checkpoints. Verify retries, full refresh, historical replay, SQL Gold, and publication with independent data quality checks. Evaluate native Pipelines separately for maturity, edition, shared catalog, triggers and publication. Compare immediate materialization with scheduled consolidation using compute, memory, file counts, catalog operations, storage and freshness.
 - **Phase 5:** separate SQL-serving container/PG extension, remote catalog access, S3 Gold read, read-only roles, concurrent query benchmark, restart.
 - **Phase 6:** request-store schema/state transitions, client intake, Windmill job claim, artifact write/read, commit receipts, retry/outage experiments.
-- **Phase 7:** source/CDC/lake/worker/reporting/request inspection pages and trace IDs, optional consolidated dashboard.
-- **Phase 8:** controlled fault matrix, WAL/storage pressures, cross-table consistency, reconciliation, reproducibility report and architecture recommendation.
+- **Phase 7:** fixture/source/lake/worker/reporting/request inspection pages and trace IDs, optional consolidated dashboard.
+- **Phase 8:** controlled fault matrix, storage pressures, cross-table consistency, reconciliation, reproducibility report and architecture recommendation.
+
+Real CDC with Debezium Server, NATS JetStream and a lightweight DuckDB adapter is deferred pending independent approval and evidence.
 
 ## GitHub ticket scheme
 

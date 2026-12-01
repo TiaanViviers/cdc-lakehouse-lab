@@ -12,10 +12,10 @@ This repository is an **engineering research project**. A passing test is necess
 - Use synthetic deterministic data; never add real operational data, client identifiers, connection strings, keys, screenshots from private systems, or other confidential material.
 - Never connect to production networks or external company services. Local Docker service networking only unless explicitly approved.
 - Do not commit `.env`, passwords, tokens, DB volume contents, generated objects, or large test data. Provide `.env.example` with placeholders.
-- Source database logical replication must be isolated from the DuckPipe/PostgreSQL host.
+- For historical Phase 2 reproduction, isolate source logical replication from the DuckPipe/PostgreSQL host. For future CDC, retain a separate source environment and explicit isolation.
 - Keep DuckLake catalog metadata separate conceptually from Parquet object storage and compute. Do not portray S3 as a database server.
 - Keep Windmill's internal job-state PostgreSQL separate conceptually from the DuckLake catalog.
-- Never substitute technology silently (e.g. skip DuckPipe, create a different lake, write direct rows to Bronze) to manufacture a working demonstration. Document blockers and seek a decision.
+- Never substitute technology silently (e.g. replace the shared catalog, use unmanaged Parquet in place of DuckLake writes, or claim synthetic input proves real CDC) to manufacture a working demonstration. Document blockers and seek a decision.
 - Avoid unbounded memory loads, unbounded source WAL retention and unspecified resource limits. Keep local workloads small.
 - Use Docker Compose profiles or incremental service groups, health checks, named volumes, clear ports and reproducible bootstrap steps. Do not use floating `latest` tags for validated deployments.
 - Prefer ordinary SQL/DuckDB transformations; Python for simulation, orchestration glue, instrumentation and tests when useful.
@@ -39,12 +39,16 @@ This repository is an **engineering research project**. A passing test is necess
 ## Documentation discipline
 Use [experiment template](docs/experiments/TEMPLATE.md) and [ADR template](docs/decisions/TEMPLATE.md). The roadmap is provisional. A negative experimental result is valid completion when reproduced and explained.
 
+## Active research direction
+
+[ADR-004](docs/decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md) concludes Phase 2 with M2 unmet. Preserve its pins, tests and runtime. Phase 3 uses standalone DuckLake and the [synthetic Bronze contract](docs/bronze-ingestion-contract.md). Phase 4 investigates deferred transactional materialization with Windmill. Debezium Server, NATS JetStream and real CDC require separate future research approval. Before Phase 3 starts, obtain explicit approval of the detailed backlog and complete the [publication workflow](docs/project-management.md#approved-phase-3-publication-and-phase-2-transition).
+
 ## Full approved PoC and environment boundaries
 The full PoC now includes an **independent query-serving service** (phase 5) and a **synthetic asynchronous request / S3 batch / controlled write-back system** (phase 6). Neither is optional for the complete demonstration, though both come after analytical ingestion and transformation are proved. The exact tools and interfaces remain research hypotheses. Read [query-serving](docs/query-serving.md) and [async-processing](docs/async-processing.md) before related work.
 
 - Query serving must access **both** PostgreSQL DuckLake metadata and actual Gold Parquet data. Do not assume the catalog alone is a client SQL engine or silently install custom extensions on managed RDS.
-- Keep pending operational request state in a separate durable PostgreSQL role. Prepared batch objects belong in a **separate S3 bucket/namespace**, not as provisional DuckPipe-maintained Bronze.
-- Source PostgreSQL remains authoritative for committed operations. Use source-side idempotency receipts in the same transaction as business writes; a request-DB timestamp watermark is insufficient. Never implement reverse DuckPipe CDC as a write-back workaround.
+- Keep pending operational request state in a separate durable PostgreSQL role. Prepared batch objects belong in a **separate S3 bucket/namespace**, not as provisional analytical Bronze.
+- Source PostgreSQL remains authoritative for committed operations. Use source-side idempotency receipts in the same transaction as business writes; a request-DB timestamp watermark is insufficient. Never implement reverse CDC as a write-back workaround.
 - A manager's approval of a proposed system means permission to investigate it, **not evidence of compatibility, security or production performance**.
 
 ## Ticket identity (mandatory)

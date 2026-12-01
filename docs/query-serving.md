@@ -6,9 +6,11 @@ DuckLake stores logical tables as catalog metadata plus data files. Neither Post
 
 ## Proposed experiment topology
 
+The shared lake is established in Phase 3 and Gold is materialized in Phase 4. Verify the actual serving client against that exact catalog format and object data. Real CDC is outside the serving prerequisite.
+
 1. Independent reporting client (`psql`, Python PostgreSQL driver and/or lightweight synthetic BI-style query).
 2. Dedicated **logical reporting SQL service**: self-managed PostgreSQL + `pg_ducklake` on a separate Docker service/host, using the documented remote DuckLake catalog/FDW approach where feasible.
-3. CDC/catalog PostgreSQL containing DuckLake metadata, and S3-compatible lake bucket containing Parquet.
+3. Standalone DuckLake catalog PostgreSQL containing DuckLake metadata, and S3-compatible lake bucket containing Parquet.
 4. Independent DuckDB client as query correctness oracle.
 
 **Two distinct PostgreSQL roles:** metadata catalog != client query-serving instance. Both may be on one EC2 for the first bootstrap experiment but must be separable for the target proof.

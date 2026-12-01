@@ -2,7 +2,7 @@
 
 ## Mission
 
-Build a reproducible, observable and fault-testable data platform lab in which a source PostgreSQL database is read **once through a CDC ingestion path** and its data is reused for analytics, reporting and optional downstream operational preparation. Demonstrate both the strengths and the limits of the proposed architecture.
+Build a reproducible, observable and fault-testable data platform lab in which a shared lake is populated through one ingestion interface and its data is reused for analytics, reporting and optional downstream operational preparation. Demonstrate both the strengths and the limits of the proposed architecture.
 
 A project stakeholder has **approved the full logical reference architecture as the PoC direction**, including separate query serving and asynchronous request processing. This is **scope approval**, not experimental verification or permission to use proprietary data or actual environments.
 
@@ -10,17 +10,17 @@ A project stakeholder has **approved the full logical reference architecture as 
 
 ### Path A — analytical plane
 
-Synthetic PostgreSQL → remote `pg_duckpipe` (logical WAL) → DuckLake Bronze, catalogued in PostgreSQL with Parquet files in an S3-compatible bucket → Windmill-managed DuckDB transformations → Silver and domain-specific Gold → independent SQL query service for reporting and independent DuckDB clients for validation/ML.
+Deterministic synthetic events → embedded DuckDB loader → append-only DuckLake Bronze with standalone PostgreSQL catalog and S3-compatible Parquet → Windmill workers materializing Silver and domain-specific Gold → independent SQL serving and DuckDB validation. A future CDC adapter may replace the generator after separate research. [Accepted direction](decisions/ADR-004-standalone-lakehouse-after-negative-cdc.md)
 
 ### Path B — operational work plane
 
-Synthetic client request → API + durable request PostgreSQL → Windmill operational workers → optional reads from a **declared, versioned** lake snapshot → candidate batch output in a **different S3 bucket** → controlled, scheduled or event-driven, idempotent production write-back → source PostgreSQL commit → ordinary one-way CDC captures the resulting operational records.
+Synthetic client request → API + durable request PostgreSQL → Windmill operational workers → optional reads from a **declared, versioned** lake snapshot → candidate batch output in a **different S3 bucket** → controlled, scheduled or event-driven, idempotent lab write-back → authoritative source PostgreSQL commit. Analytical reflection through one-way CDC is deferred research.
 
 **Authority rules:** production-like PostgreSQL decides final operational validity; the request store owns pending work/status, not redeemable business state; the lake is the canonical analytical copy, not an independent writer of source-of-truth rows. If business rules require activation while source PostgreSQL is unavailable, that is an explicitly out-of-scope redesign of operational authority.
 
 ## Why this is transformational
 
-- Single upstream CDC path rather than repeated downstream extraction.
+- Append-only Bronze with a common ingestion interface and independently scheduled materialization.
 - Reusable Bronze/Silver/Gold datasets, including separate Gold Reporting, Gold ML and Gold Analytics.
 - Independent, scalable compute and query-serving roles.
 - Non-blocking request generation and durable delayed write-back.
@@ -28,7 +28,7 @@ Synthetic client request → API + durable request PostgreSQL → Windmill opera
 
 ## Initial PoC scope (all phases)
 
-**Included:** source simulator, DuckPipe, DuckLake + catalog + S3-compatible storage, Windmill/worker transformations, *logical independent reporting query service*, synthetic asynchronous request DB/API, separate operational S3 artifacts, controlled source write-back, monitoring and fault injection. These may run as containers on one laptop rather than five real EC2 instances.
+**Included:** source simulator, deterministic synthetic Bronze, standalone DuckLake + catalog + S3-compatible storage, Windmill/worker transformations, *logical independent reporting query service*, synthetic asynchronous request DB/API, separate operational S3 artifacts, controlled source write-back, monitoring and fault injection. These may run as containers on one laptop rather than five real EC2 instances.
 
 **Excluded:** actual company data/infrastructure, branded domain models, existing ETL migrations, public network APIs, real voucher value/redemption, full enterprise identity management, hard production SLAs, multi-region disaster recovery, real AWS billing/provisioning, unbounded scale, and claims of operational independence during an outage.
 
