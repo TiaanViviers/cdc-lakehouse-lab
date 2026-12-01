@@ -1,0 +1,334 @@
+repo.tar: OK
+Project dl34-11819c UTC 2026-12-01T10:02:49Z
+Docker Engine 29.1.3
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+6.8.0-147-generic
+Bounds: guest 2 CPU/2048 MiB; catalog .5 CPU/384 MiB/64 PIDs/256 FDs; object store .75 CPU/512 MiB/96 PIDs/256 FDs; two clients at .37 CPU/384 MiB/64 PIDs/128 FDs each, no swap.
+Bounds: eight PG connections (five unreserved), four per login, two scanner connections per process; one DuckDB thread/128 MB/no spill, one S3 upload thread.
+Bounds: SeaweedFS master/volume readiness 25 polls, 1s per loopback HTTP operation, 15s post-election warmup on preserved-volume starts.
+Bounds: PG connect/statement/lock 3/5/3s; DuckDB HTTP 5s/no retries; S3 setup HTTP 12s/no retries; client 40s, Docker 50s, isolation 75s/bridge; disk stops 192 MiB PGDATA, 96 MiB /data, 1 GiB free; PG logs 2x1 MiB, S3 logs 2x2 MiB, no client logs.
+Docker filesystem free KiB=4603948
+repo.tar: OK
+duckdb_cli-linux-amd64.zip: OK
+duckdb-1.5.6-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl: OK
+ducklake.duckdb_extension.gz: OK
+postgres_scanner.duckdb_extension.gz: OK
+httpfs.duckdb_extension.gz: OK
+wrong-ducklake.duckdb_extension.gz: OK
+Loaded image: postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+Loaded image: chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+Loaded image: python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+Docker filesystem free KiB=1960780
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.58s)
+host IPv6: PASS ETIMEDOUT (1.60s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.08s)
+delegated DNS positive: PASS 172.20.0.2 (0.07s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+VPN IPv4: PASS ENETUNREACH (0.07s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.59s)
+host IPv6: PASS ETIMEDOUT (1.59s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+LAN IPv4: PASS ENETUNREACH (0.07s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.08s)
+delegated DNS positive: PASS 172.20.0.2 (0.07s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.10s)
+VPN IPv4: PASS ENETUNREACH (0.08s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+lake-catalog container=625e3a222db6360c016eeea71052ec455757c9ff5a8f61c3534ed4aa034f039b volume=dl34-11819c_catalog-data platform=sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store container=1eeb2a48582a4baf3ad32e9f487be607bdf5a5bfd32dcd35d947b40173e2370e volume=dl34-11819c_object-data platform=sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+SeaweedFS master ready and volume server registered (poll 1)
+Docker filesystem free KiB=1695388
+Named volume allocated KiB: catalog=46760 objects=188
+memory.peak 125980672
+pids.peak 12
+memory.peak 177979392
+pids.peak 13
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+lake-catalog container=625e3a222db6360c016eeea71052ec455757c9ff5a8f61c3534ed4aa034f039b volume=dl34-11819c_catalog-data platform=sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store container=b94419efa1798cc09c6c4bf19c71ee4db466e6daff3d5c509aeee1dcae72ffc6 volume=dl34-11819c_object-data platform=sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+SeaweedFS master ready and volume server registered (poll 10)
+SeaweedFS preserved-volume leader warmup elapsed (15s)
+retired bucket bootstrap: HTTP 403 InvalidAccessKeyId
+Batch {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 8, "delivery_sha256": "6f3375c8f3f23e9043958293c3588a8690045f040ed184112effa7b148bd534f", "event_sha256": "7c7ce2c3e5c343c2b2d02b0971740b291aafd68dcc4c7af734355e137fe1d181", "first_delivery_seq": 1, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 8, "scenario": "legacy", "snapshot_id": 2, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "93eaadf352ee5e87e1242be6536ea0ba31155f11e1cd5be086f8884194778a24", "event_sha256": "abb7009bfdfb19043c2b3dc287a28d7de3eacf5580728f51733d07bc1938eac4", "first_delivery_seq": 9, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 10, "scenario": "legacy", "snapshot_id": 3, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "e5fa1d280faf689d152d5c610590c0fd27c6a7a6722a7e9e3ff1e4d43f0b808f", "event_sha256": "8966ffa5327a924273bbc7fa478830e7841cc80e8e210555a70dd927ce4f6f92", "first_delivery_seq": 11, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 12, "scenario": "legacy", "snapshot_id": 4, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "a1b65131fdb0ecb1116338b3adf43606a7dba4309e87b4f8516febef71cd89c9", "event_sha256": "4ab61c1c6a1109b965a7ec79eb0dceba3fcbd6da5507e1fb2138f8016ff525be", "first_delivery_seq": 13, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 14, "scenario": "legacy", "snapshot_id": 5, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S04-early-marker", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "29fb0ec70dd8f53ea0221dbb06150ca65707b5273985748da99a2c9860864538", "event_sha256": "341aa0ed73bb13887f1ef149be0abaa05b20027d4de5435449c7c8b34dcd7c40", "first_delivery_seq": 15, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 16, "scenario": "legacy", "snapshot_id": 6, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-A-ahead-of-gap", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "d650dad452ab78a0a99fde95b3b54deb37e0003f945f7040083f4b5e01817a44", "event_sha256": "905900134c641c1d65b521a2a7c9692cf31b85eac2f6c026ab5bd091a4f201b6", "first_delivery_seq": 17, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 18, "scenario": "legacy", "snapshot_id": 7, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '47857664', 'pids.peak': '42'}
+Docker filesystem free KiB=1694228
+Named volume allocated KiB: catalog=47720 objects=304
+memory.peak 125980672
+pids.peak 13
+memory.peak 159813632
+pids.peak 14
+Batch {"batch_id": "S04-late-payment", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 1, "delivery_sha256": "5d4c2046eb4e2571f8d98bb6022745ceccc4d7b9224f42eec2e39887be5c2e0f", "event_sha256": "81fb766b6973b723f6107ced5401875c803e31d74a27e5a1380f042ba2e95b91", "first_delivery_seq": 19, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 19, "scenario": "legacy", "snapshot_id": 8, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S04-completed", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 1, "delivery_sha256": "1f7e064593d5dacc51f50f29bb3dc4a9c6467e61b292bb34c3917a5f513b0a52", "event_sha256": "7d5d17d31e1c942d2abdbc036c4e6ad24d8e7f825a6bd5232eb7e9ba7e65b3f5", "first_delivery_seq": 20, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 20, "scenario": "legacy", "snapshot_id": 9, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-B", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "f1c34705eaad73cb87456676a43b3953c8c6aa0500898a2fa4e0f907c4a63125", "event_sha256": "8ed567b73d8b48d75740efb6a536e845a4579cfb975dff86e9675cd45cb70bd1", "first_delivery_seq": 21, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 22, "scenario": "legacy", "snapshot_id": 10, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '47984640', 'pids.peak': '42'}
+Simulated writer exit after commit and before receipt delivery
+Batch {"batch_id": "S06-replay", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 4, "delivery_sha256": "75bac1f68bcca47bbe4708fbdd81e1d4778da3e7b28815ce6b736da7393f39b7", "event_sha256": "c0315f5d48d1ba025383a90399574293b105f7adda3381054075faf0846bf818", "first_delivery_seq": 23, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 26, "scenario": "legacy", "snapshot_id": 11, "stream_id": "synthetic-relational-v1"}
+Rejected S06-replay: disagrees with retry
+Rejected conflicting-marker: conflicting delivery
+Rejected physical-gap: physical append order
+Exact lost-ack retry and rejected appends left snapshot 11 unchanged
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '48758784', 'pids.peak': '42'}
+Docker filesystem free KiB=1693984
+Named volume allocated KiB: catalog=47912 objects=320
+memory.peak 125980672
+pids.peak 13
+memory.peak 184414208
+pids.peak 14
+Cut {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S00", "deliveries": 8, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "7c7ce2c3e5c343c2b2d02b0971740b291aafd68dcc4c7af734355e137fe1d181", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 600, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 2, "stream_id": "synthetic-relational-v1", "transaction_seq": 0, "unique": 8, "wire_sha256": "6f3375c8f3f23e9043958293c3588a8690045f040ed184112effa7b148bd534f"}
+Cut {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S01", "deliveries": 10, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "3c148cfcf4c808e4e99780e5b333d2ae9259696c8501015420363e40ca084257", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1100, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 3, "stream_id": "synthetic-relational-v1", "transaction_seq": 1, "unique": 10, "wire_sha256": "ddc423558f44239f5152d8f14cc247c25ac92f8d2582320fbaf76cdc60813560"}
+Cut {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S02", "deliveries": 12, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "d8c8b662b99e5ea7d4bbc556e48e5d72a0c38b6a8ed8bc78eb5ad98e7f3fc97b", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1400, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 4, "stream_id": "synthetic-relational-v1", "transaction_seq": 2, "unique": 12, "wire_sha256": "f7c31d0a95dd9077e5c0b393c582127e7c0ada6313e08dbbc9803639da71180e"}
+Cut {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S03", "deliveries": 14, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 5, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 14, "wire_sha256": "e627759d179de756772d42102698b8c266e4104ef745eb049c9e026531f88c77"}
+Cut {"batch_id": "S04-early-marker", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S03", "deliveries": 16, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "transaction 4 missing rows", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 6, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 16, "wire_sha256": "0971b09492c5a0c1a6a02ca7e1188a8b18941f862d371eb491fbb7a4c821ba94"}
+Cut {"batch_id": "S05-A-ahead-of-gap", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S03", "deliveries": 18, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "transaction 4 missing rows", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 7, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 18, "wire_sha256": "18459a70957c0d69ec1ffdcb7f08905fbe54dd706ba7eb37b00e116169551198"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '50053120', 'pids.peak': '42'}
+Cut {"batch_id": "S04-late-payment", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S03", "deliveries": 19, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "transaction 4 missing rows", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 8, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 19, "wire_sha256": "9022924e8522c89a188344bb1173f3841117c8bc86492a19ffb224ed5a4cf783"}
+Cut {"batch_id": "S04-completed", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S05-A", "deliveries": 20, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "ff9c1c461cc86262b3d6f8be086ff2e6fb07aea3362ace7482a402a2e46e4875", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 9, "stream_id": "synthetic-relational-v1", "transaction_seq": 5, "unique": 20, "wire_sha256": "6b4616cf063745268afa5856bc07a1795170971f7fd66f58fc757b973ff82d5f"}
+Cut {"batch_id": "S05-B", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S05", "deliveries": 22, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "d36f5edf12c93be6c9f70ddd30f6cb2e8d8db06ed7e750acf7030b906bdc6a1a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 10, "stream_id": "synthetic-relational-v1", "transaction_seq": 6, "unique": 22, "wire_sha256": "186646bb5e0b493c28cccf0d31ca76cc75ee67f1179b32ad594cf994345aa709"}
+Cut {"batch_id": "S06-replay", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S06", "deliveries": 26, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "d36f5edf12c93be6c9f70ddd30f6cb2e8d8db06ed7e750acf7030b906bdc6a1a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 11, "stream_id": "synthetic-relational-v1", "transaction_seq": 6, "unique": 22, "wire_sha256": "61beb3b9f772b7d42087408f272b451cf9b44c1b906ece30aa876df6a2257742"}
+Cut {"batch_id": "S06-replay", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S06", "deliveries": 26, "generation_id": "v1-seed42-legacy", "mode": "current", "prefix_sha256": "d36f5edf12c93be6c9f70ddd30f6cb2e8d8db06ed7e750acf7030b906bdc6a1a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 11, "stream_id": "synthetic-relational-v1", "transaction_seq": 6, "unique": 22, "wire_sha256": "61beb3b9f772b7d42087408f272b451cf9b44c1b906ece30aa876df6a2257742"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '48451584', 'pids.peak': '42'}
+signed GET S05-A-ahead-of-gap: HTTP 200
+Object digest 7 s3://lab-ducklake/bronze/events/ducklake-01a23110-11ce-7cfe-a672-0bb60aa4dd9f.parquet 3329 5f433bdcbb7fce289566924a7b2853e7e76057ecba02efe1ece480e0d890e1aa
+signed GET S06-replay: HTTP 200
+Object digest 11 s3://lab-ducklake/bronze/events/ducklake-01a23110-2c1f-7ad3-9f8a-01cfb56bff7d.parquet 3553 0eb4e78114a1840506224597423735fbf972db31e472490313076c76a372e2fe
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '45744128', 'pids.peak': '39'}
+signed Bronze bucket listing: HTTP 200
+signed GET S05-A-ahead-of-gap: HTTP 200
+signed range S05-A-ahead-of-gap 0-1663: HTTP 206
+signed range S05-A-ahead-of-gap 1664-3328: HTTP 206
+Object digest 7 s3://lab-ducklake/bronze/events/ducklake-01a23110-11ce-7cfe-a672-0bb60aa4dd9f.parquet 3329 5f433bdcbb7fce289566924a7b2853e7e76057ecba02efe1ece480e0d890e1aa
+signed GET S06-replay: HTTP 200
+signed range S06-replay 0-1775: HTTP 206
+signed range S06-replay 1776-3552: HTTP 206
+Object digest 11 s3://lab-ducklake/bronze/events/ducklake-01a23110-2c1f-7ad3-9f8a-01cfb56bff7d.parquet 3553 0eb4e78114a1840506224597423735fbf972db31e472490313076c76a372e2fe
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '43700224', 'pids.peak': '42'}
+signed Bronze object denial: HTTP 403 InvalidAccessKeyId
+Retained Bronze payload read failed with HTTP 403
+signed Bronze object denial: HTTP 403 InvalidAccessKeyId
+Current Bronze payload read failed with HTTP 403
+PostgreSQL catalog identity, retained receipts and file references readable before and after S3 denial
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '45174784', 'pids.peak': '42'}
+Docker filesystem free KiB=1693912
+Named volume allocated KiB: catalog=47912 objects=324
+memory.peak 129437696
+pids.peak 13
+memory.peak 205406208
+pids.peak 14
+Batch {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 8, "delivery_sha256": "ad84c25c23d0697b03fa745c56a79c15da0589ebd2eb35e671d7d0a1353182af", "event_sha256": "efbdc5d937ffb13dadd0554f75a8f0d16a7b88b2936174ec2b5655861bdd9a0a", "first_delivery_seq": 1, "generation_id": "v1-seed42-s04-rollback", "last_delivery_seq": 8, "scenario": "s04-rollback", "snapshot_id": 12, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "3d33e8a5c360bcf64aca4697487f5edd59e063de0ba07ddce91086a580d65584", "event_sha256": "19a328067e2d66e0d6daaf052bc418746301447f245feef7e4a380996dd82897", "first_delivery_seq": 9, "generation_id": "v1-seed42-s04-rollback", "last_delivery_seq": 10, "scenario": "s04-rollback", "snapshot_id": 13, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "94ad90d04a6c1bfee3f164d9b71b747049ba1ccbfa8e1b449f05fbcff0ef3920", "event_sha256": "c20851982fe7f217ba54e7f2089b4259583332038e3daa00aadf90660b1a3b86", "first_delivery_seq": 11, "generation_id": "v1-seed42-s04-rollback", "last_delivery_seq": 12, "scenario": "s04-rollback", "snapshot_id": 14, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "71a37d56d2cb2f28312222b9ac4fbaeda725df9f5638eb40d6bac71a3f39e43a", "event_sha256": "d5bd5a34ee872436db62643d3803c463489ccd884a8e4c0471f517dfbc334d6a", "first_delivery_seq": 13, "generation_id": "v1-seed42-s04-rollback", "last_delivery_seq": 14, "scenario": "s04-rollback", "snapshot_id": 15, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-A", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "15a26710b3e126dbd33b8779f3ee6a7d765fe2722950c0dcb743b8c174368890", "event_sha256": "48b7ac5a3d885452fadb548d9de2e0247b044478cbe2f5d25811b5b79618b1ae", "first_delivery_seq": 15, "generation_id": "v1-seed42-s04-rollback", "last_delivery_seq": 16, "scenario": "s04-rollback", "snapshot_id": 16, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-B", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "79af43f033e8c1c6cbb6ede0bfd8138ac4e7b5693435b1a606109584b94f90cb", "event_sha256": "c80417d7326400ee2d9cfc74d5337f3c12db541e60a73f98ec5d6d6b45079db2", "first_delivery_seq": 17, "generation_id": "v1-seed42-s04-rollback", "last_delivery_seq": 18, "scenario": "s04-rollback", "snapshot_id": 17, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '49713152', 'pids.peak': '39'}
+Docker filesystem free KiB=1693836
+Named volume allocated KiB: catalog=47952 objects=352
+memory.peak 129437696
+pids.peak 17
+memory.peak 206278656
+pids.peak 14
+Cut {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S00", "deliveries": 8, "generation_id": "v1-seed42-s04-rollback", "mode": "retained", "prefix_sha256": "efbdc5d937ffb13dadd0554f75a8f0d16a7b88b2936174ec2b5655861bdd9a0a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 600, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 12, "stream_id": "synthetic-relational-v1", "transaction_seq": 0, "unique": 8, "wire_sha256": "ad84c25c23d0697b03fa745c56a79c15da0589ebd2eb35e671d7d0a1353182af"}
+Cut {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S01", "deliveries": 10, "generation_id": "v1-seed42-s04-rollback", "mode": "retained", "prefix_sha256": "2429d0cb92ac490158432dedb9e9b4de49e517e554b7c128d4c31ed5631ca5a6", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1100, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 13, "stream_id": "synthetic-relational-v1", "transaction_seq": 1, "unique": 10, "wire_sha256": "9cf5b3bb7ab266508effb236dc68ec71bcd0547a50866dba5f98b0a24b7a0f43"}
+Cut {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S02", "deliveries": 12, "generation_id": "v1-seed42-s04-rollback", "mode": "retained", "prefix_sha256": "eb81dc646bb8e487d93bd8a19623ba86bc79fbc5acb3bbadbfaf1f94a355c3e9", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1400, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 14, "stream_id": "synthetic-relational-v1", "transaction_seq": 2, "unique": 12, "wire_sha256": "537bdd1afa00215d558c87abc20db014397907ef674417c182c8b1adaeacb1d8"}
+Cut {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S03", "deliveries": 14, "generation_id": "v1-seed42-s04-rollback", "mode": "retained", "prefix_sha256": "6fa551c4cf249bafbfe7907eebb1a8ad09242e631a9026e584c66cf8e31ebb1f", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 15, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 14, "wire_sha256": "3edaa2fa1a01823c2c075e4160fe4c5ca536844a168d87f64ae741b30e98b174"}
+Cut {"batch_id": "S05-A", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S04-rollback-after-A", "deliveries": 16, "generation_id": "v1-seed42-s04-rollback", "mode": "retained", "prefix_sha256": "b6a4be21d21ed58fbf1fe131ff3ef081bd6ddf0154d48cf7f6508375e8cc34c3", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1200, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 16, "stream_id": "synthetic-relational-v1", "transaction_seq": 4, "unique": 16, "wire_sha256": "aaafd3c38674b1047f05ead3bcdfa8032418fef6fe7c445d40fb4611a19e7810"}
+Cut {"batch_id": "S05-B", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S04-rollback-after-B", "deliveries": 18, "generation_id": "v1-seed42-s04-rollback", "mode": "retained", "prefix_sha256": "ffe90c15ed8f8576e1327f5ecc638b60a11b8851afd4208f3706c76e6cf322d1", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1200, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 17, "stream_id": "synthetic-relational-v1", "transaction_seq": 5, "unique": 18, "wire_sha256": "0edc25e2d85b77e3c1f9e109507d381458898c91855b39fabb436750bf137246"}
+Cut {"batch_id": "S05-B", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S04-rollback-after-B", "deliveries": 18, "generation_id": "v1-seed42-s04-rollback", "mode": "current", "prefix_sha256": "ffe90c15ed8f8576e1327f5ecc638b60a11b8851afd4208f3706c76e6cf322d1", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1200, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 17, "stream_id": "synthetic-relational-v1", "transaction_seq": 5, "unique": 18, "wire_sha256": "0edc25e2d85b77e3c1f9e109507d381458898c91855b39fabb436750bf137246"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '50565120', 'pids.peak': '39'}
+Batch {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 8, "delivery_sha256": "87504ca6328ac205a5d30e93b32ad728794a2b994a85241b3b7968a8422902d7", "event_sha256": "653829192555571ffa20555bb558560ddae219caa0a510c64deb29e43977a4ef", "first_delivery_seq": 1, "generation_id": "v1-seed42-s05-b-abort", "last_delivery_seq": 8, "scenario": "s05-b-abort", "snapshot_id": 18, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "24346545050ce5d7c40a7b2a593d1d78f109652f5ee62d109a6337df19a8c69b", "event_sha256": "36edfab9329b241cee1b15ea027b637bb8cb9080aba3d48413edaee0e2e5ae85", "first_delivery_seq": 9, "generation_id": "v1-seed42-s05-b-abort", "last_delivery_seq": 10, "scenario": "s05-b-abort", "snapshot_id": 19, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "f9a776e857b9fad165b746dc00496d8e209043ee8ba7d3a3172447f80d95a80a", "event_sha256": "03287312196140e83b4b6fc69f7461b18ee4887934049980e6b896aedd312f78", "first_delivery_seq": 11, "generation_id": "v1-seed42-s05-b-abort", "last_delivery_seq": 12, "scenario": "s05-b-abort", "snapshot_id": 20, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "26e1d83fbe1055189719f2382e49e7df7b464a0c2079811fd909cf290eeeb2ba", "event_sha256": "73a8c75a2646fc0215854b41954d03f1de82217c69ad49a2a7f4e4bd5dcb2a35", "first_delivery_seq": 13, "generation_id": "v1-seed42-s05-b-abort", "last_delivery_seq": 14, "scenario": "s05-b-abort", "snapshot_id": 21, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S04", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 4, "delivery_sha256": "c83a1dfa9dcaa5db5ca89664bc7be9f1367d0e9b6a0fc38c16b1438d2ab4c64e", "event_sha256": "c7aceb28f7f967c5269cdd927ac9ac15e0e42a9463b6fdc8168aaa9e38ee8597", "first_delivery_seq": 15, "generation_id": "v1-seed42-s05-b-abort", "last_delivery_seq": 18, "scenario": "s05-b-abort", "snapshot_id": 22, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-A", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "5ac8927c12ccf064060ff5cfe046682fc121c02b99c81fafef3165de9fe703f0", "event_sha256": "84706762fcefbf25f56d25778b39b9cea62b5ffcaa439d248cc8c644230b4764", "first_delivery_seq": 19, "generation_id": "v1-seed42-s05-b-abort", "last_delivery_seq": 20, "scenario": "s05-b-abort", "snapshot_id": 23, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '50438144', 'pids.peak': '42'}
+Docker filesystem free KiB=1693720
+Named volume allocated KiB: catalog=48016 objects=372
+memory.peak 129437696
+pids.peak 17
+memory.peak 215396352
+pids.peak 14
+Cut {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S00", "deliveries": 8, "generation_id": "v1-seed42-s05-b-abort", "mode": "retained", "prefix_sha256": "653829192555571ffa20555bb558560ddae219caa0a510c64deb29e43977a4ef", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 600, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 18, "stream_id": "synthetic-relational-v1", "transaction_seq": 0, "unique": 8, "wire_sha256": "87504ca6328ac205a5d30e93b32ad728794a2b994a85241b3b7968a8422902d7"}
+Cut {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S01", "deliveries": 10, "generation_id": "v1-seed42-s05-b-abort", "mode": "retained", "prefix_sha256": "655cfb4422fe6fbc9f5fefdd256b926634f767f776e155264719e3aa2d047476", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1100, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 19, "stream_id": "synthetic-relational-v1", "transaction_seq": 1, "unique": 10, "wire_sha256": "7e902b42654e37a9dc3e38841f1dd2ac9630b0b433e634d4a4b8c7acfbc0c69a"}
+Cut {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S02", "deliveries": 12, "generation_id": "v1-seed42-s05-b-abort", "mode": "retained", "prefix_sha256": "3ea3d7753b9582b17b5a2d5ed853e7e73f4cf37b79dad02d98ae44ade579bdee", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1400, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 20, "stream_id": "synthetic-relational-v1", "transaction_seq": 2, "unique": 12, "wire_sha256": "9ebafe93967519362f37554d297efaa0542d8e1205599fee7d197a9cbfcd70cd"}
+Cut {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S03", "deliveries": 14, "generation_id": "v1-seed42-s05-b-abort", "mode": "retained", "prefix_sha256": "78264244316347ab743d9df6f58c53e36c65bc3d1578679a935e946f1cfde60a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 21, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 14, "wire_sha256": "8eda6278bf0fe581938b4415368da7da46b60a4089152da77e97ed58c56f5500"}
+Cut {"batch_id": "S04", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S04", "deliveries": 18, "generation_id": "v1-seed42-s05-b-abort", "mode": "retained", "prefix_sha256": "332c8f8678cfa839abb2d466186e1b23b87fcb59d62284031198a0f2287819cb", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1300, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 22, "stream_id": "synthetic-relational-v1", "transaction_seq": 4, "unique": 18, "wire_sha256": "c1f9fae9be96efd6b0b7f7d996b248b50ec711892f1b6671896bac5eaa45baff"}
+Cut {"batch_id": "S05-A", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S05-A", "deliveries": 20, "generation_id": "v1-seed42-s05-b-abort", "mode": "retained", "prefix_sha256": "a386b03f14538631c0e85ab03cab539f60a12742ca31955394e06ca814376d78", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 23, "stream_id": "synthetic-relational-v1", "transaction_seq": 5, "unique": 20, "wire_sha256": "829860cbe8895d238f9838302dfa88a32b3d38f829ffe9088bdebb8ce9c2da15"}
+Cut {"batch_id": "S05-A", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S05-A", "deliveries": 20, "generation_id": "v1-seed42-s05-b-abort", "mode": "current", "prefix_sha256": "a386b03f14538631c0e85ab03cab539f60a12742ca31955394e06ca814376d78", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 23, "stream_id": "synthetic-relational-v1", "transaction_seq": 5, "unique": 20, "wire_sha256": "829860cbe8895d238f9838302dfa88a32b3d38f829ffe9088bdebb8ce9c2da15"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '49881088', 'pids.peak': '42'}
+Batch {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 8, "delivery_sha256": "99281a4575f9d896b9f2190e884c3010909459cc1569d8be01d12842c3e76689", "event_sha256": "6ad16967139dab2aed7f6e1e2e31fa7cbf632b5516630636fe770dc11c878ded", "first_delivery_seq": 1, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 8, "scenario": "repeated-key", "snapshot_id": 24, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "264779d91e03d69c28ff54f0841bb0f1e5258b17f0462f4429f30770beb6c7cd", "event_sha256": "b641eb56b11695db81c55f43dff2ad189be10c7729c337e37cb279916add7658", "first_delivery_seq": 9, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 10, "scenario": "repeated-key", "snapshot_id": 25, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "70e0259e25b26759a4f70cf834f10d44ba6319efe4ae68b4f92bcdd483c49b44", "event_sha256": "574818faaae8a96c8e045052b4a9eec97cd04a29efdb74afbdc9d8b60268acbb", "first_delivery_seq": 11, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 12, "scenario": "repeated-key", "snapshot_id": 26, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "cbac661fe3edda369875fcb6fafcff90a6f1545728d88816fc3d47ac19dfd07e", "event_sha256": "7db8e2a83353841bba065e34ec73ec66a7e162f62870df17dcdd6ca2e2ed263c", "first_delivery_seq": 13, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 14, "scenario": "repeated-key", "snapshot_id": 27, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S04", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 4, "delivery_sha256": "64c57f6330cc6828a8d9b286ed7da77ead72de861d45ce831a6eb47d3882b1db", "event_sha256": "121ab122c2d54f81de665ade74d2f2d2b9bf623dc2609a03ef0ef46ef87a4523", "first_delivery_seq": 15, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 18, "scenario": "repeated-key", "snapshot_id": 28, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-A", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "4d20b3db883ad108536fdcd3104cad3e425953dac5151b5fc975d2e273b0f23e", "event_sha256": "97158e84466f2be1a4b32ae4295a26efc4bd33bbc94478f967f5c10ae8e7b752", "first_delivery_seq": 19, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 20, "scenario": "repeated-key", "snapshot_id": 29, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-B", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "84d179a3c6a25da0b08858c31202c64e0f767af66b2cd3dfb0b6557d46a0b204", "event_sha256": "bd609e0a0fd96b4c2b443f087e6d0bb7ae3b62c033d5ee32ed19adde78b51c17", "first_delivery_seq": 21, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 22, "scenario": "repeated-key", "snapshot_id": 30, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "repeated-key", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 3, "delivery_sha256": "c7c3f2ef38313f7ca057c2a5330893165ea1c467cb2039976b197b72c21c1853", "event_sha256": "9035e48e4608f9d18e6473f6ab3bb6d54ac49a2521e5b7c9a84e6825e929ec2b", "first_delivery_seq": 23, "generation_id": "v1-seed42-repeated-key", "last_delivery_seq": 25, "scenario": "repeated-key", "snapshot_id": 31, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '50700288', 'pids.peak': '42'}
+Docker filesystem free KiB=1693648
+Named volume allocated KiB: catalog=48032 objects=404
+memory.peak 129581056
+pids.peak 17
+memory.peak 224092160
+pids.peak 14
+Cut {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S00", "deliveries": 8, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "6ad16967139dab2aed7f6e1e2e31fa7cbf632b5516630636fe770dc11c878ded", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 600, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 24, "stream_id": "synthetic-relational-v1", "transaction_seq": 0, "unique": 8, "wire_sha256": "99281a4575f9d896b9f2190e884c3010909459cc1569d8be01d12842c3e76689"}
+Cut {"batch_id": "S01", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S01", "deliveries": 10, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "49e84645d5a2dc953b1b609cad7f78793bea09f391fbe621af8c02d3f4971704", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1100, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 25, "stream_id": "synthetic-relational-v1", "transaction_seq": 1, "unique": 10, "wire_sha256": "15761ebe3a71dfcb6df2ac3220029d40f67722f886cab8f8efe4efe27c47a288"}
+Cut {"batch_id": "S02", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S02", "deliveries": 12, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "21510a3e1afd5c76e637f844dadd4dc0f8e086c8e90f43dcc8a3ac0a452a8a48", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1400, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 26, "stream_id": "synthetic-relational-v1", "transaction_seq": 2, "unique": 12, "wire_sha256": "342ae9250181efe488f0ec849f8fad2b4a8f444228f9bea7303d126a85426964"}
+Cut {"batch_id": "S03", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S03", "deliveries": 14, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "6decdb91ec769350c06f276ac6a0f863f5f5fa420933402b4e536f67d619553f", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 27, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 14, "wire_sha256": "e113e1e711b30ae5720352383a5e68f6d9284a2b7d42d3c742e8fdcd19dee04d"}
+Cut {"batch_id": "S04", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S04", "deliveries": 18, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "76c439f08448af685a97a02e601b43f97576e772f0bbd36736065ecb0961ee40", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1300, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 28, "stream_id": "synthetic-relational-v1", "transaction_seq": 4, "unique": 18, "wire_sha256": "f92425737f91b60368c54dec8eaaa2d4b9ab8ddda00e6134df1f6d456b16123e"}
+Cut {"batch_id": "S05-A", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S05-A", "deliveries": 20, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "d60c1b34a4d45cfc1485ec6d4c8d9297f1d7bcede5598384ff00b7ee058d12b9", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 29, "stream_id": "synthetic-relational-v1", "transaction_seq": 5, "unique": 20, "wire_sha256": "56a529d7f749f31584c8429615c39f0e85f7fc97e06c7867b8f754d313dcd57f"}
+Cut {"batch_id": "S05-B", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "S05", "deliveries": 22, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "0a4f3f8f39637ca75eee8dc60517324d7e1b29f28a95df0cb64542c05415ace2", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 30, "stream_id": "synthetic-relational-v1", "transaction_seq": 6, "unique": 22, "wire_sha256": "1388d0d2f399085a403618ba2e2d1ebe61135c8dd0279a151b27be58d4dd8bae"}
+Cut {"batch_id": "repeated-key", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "repeated-key", "deliveries": 25, "generation_id": "v1-seed42-repeated-key", "mode": "retained", "prefix_sha256": "504d7a10dad2fae78d3bfcb20d1e39d6ed235f47fe37573dc783499a4679f939", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1900, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 31, "stream_id": "synthetic-relational-v1", "transaction_seq": 7, "unique": 25, "wire_sha256": "80eaebdb05ae82cf5b34f7709b2ffefbb7c88cdcfdab38a47995a58c3b4fc7ed"}
+Cut {"batch_id": "repeated-key", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "repeated-key", "deliveries": 25, "generation_id": "v1-seed42-repeated-key", "mode": "current", "prefix_sha256": "504d7a10dad2fae78d3bfcb20d1e39d6ed235f47fe37573dc783499a4679f939", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1900, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 31, "stream_id": "synthetic-relational-v1", "transaction_seq": 7, "unique": 25, "wire_sha256": "80eaebdb05ae82cf5b34f7709b2ffefbb7c88cdcfdab38a47995a58c3b4fc7ed"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '51859456', 'pids.peak': '40'}
+Batch {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "contract_version": 1, "delivery_count": 7, "delivery_sha256": "30083cde24ea277ea33231dbf8ac302499ffdee89c83f7bb247237648c8fabff", "event_sha256": "9398dd5a4ad06334e8818529b29f1141a67f1b617cb0e495d893b95d094d3b11", "first_delivery_seq": 1, "generation_id": "v1-seed42-zero-payments", "last_delivery_seq": 7, "scenario": "zero-payments", "snapshot_id": 32, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '43708416', 'pids.peak': '42'}
+Docker filesystem free KiB=1693612
+Named volume allocated KiB: catalog=48032 objects=416
+memory.peak 129609728
+pids.peak 17
+memory.peak 224899072
+pids.peak 14
+Cut {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "zero-payments", "deliveries": 7, "generation_id": "v1-seed42-zero-payments", "mode": "retained", "prefix_sha256": "9398dd5a4ad06334e8818529b29f1141a67f1b617cb0e495d893b95d094d3b11", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 600, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 32, "stream_id": "synthetic-relational-v1", "transaction_seq": 0, "unique": 7, "wire_sha256": "30083cde24ea277ea33231dbf8ac302499ffdee89c83f7bb247237648c8fabff"}
+Cut {"batch_id": "S00", "catalog_id": "4eb85f6d-fb40-4172-94d7-1d3303ffc089", "checkpoint": "zero-payments", "deliveries": 7, "generation_id": "v1-seed42-zero-payments", "mode": "current", "prefix_sha256": "9398dd5a4ad06334e8818529b29f1141a67f1b617cb0e495d893b95d094d3b11", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 600, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 32, "stream_id": "synthetic-relational-v1", "transaction_seq": 0, "unique": 7, "wire_sha256": "30083cde24ea277ea33231dbf8ac302499ffdee89c83f7bb247237648c8fabff"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '47034368', 'pids.peak': '42'}
+Bronze fixture equality, committed lineage and retained cuts verified
+Docker filesystem free KiB=1693600
+Named volume allocated KiB: catalog=48032 objects=416
+memory.peak 129609728
+pids.peak 17
+memory.peak 226033664
+pids.peak 15
+Teardown verified: no containers or named volumes; bridges, firewall rules and private state removed
+FULL_RESULT=0
+Project dl34-7abb12 UTC 2026-12-01T10:05:26Z
+Docker Engine 29.1.3
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+6.8.0-147-generic
+Bounds: guest 2 CPU/2048 MiB; catalog .5 CPU/384 MiB/64 PIDs/256 FDs; object store .75 CPU/512 MiB/96 PIDs/256 FDs; two clients at .37 CPU/384 MiB/64 PIDs/128 FDs each, no swap.
+Bounds: eight PG connections (five unreserved), four per login, two scanner connections per process; one DuckDB thread/128 MB/no spill, one S3 upload thread.
+Bounds: SeaweedFS master/volume readiness 25 polls, 1s per loopback HTTP operation, 15s post-election warmup on preserved-volume starts.
+Bounds: PG connect/statement/lock 3/5/3s; DuckDB HTTP 5s/no retries; S3 setup HTTP 12s/no retries; client 40s, Docker 50s, isolation 75s/bridge; disk stops 192 MiB PGDATA, 96 MiB /data, 1 GiB free; PG logs 2x1 MiB, S3 logs 2x2 MiB, no client logs.
+Docker filesystem free KiB=1960144
+repo.tar: OK
+duckdb_cli-linux-amd64.zip: OK
+duckdb-1.5.6-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl: OK
+ducklake.duckdb_extension.gz: OK
+postgres_scanner.duckdb_extension.gz: OK
+httpfs.duckdb_extension.gz: OK
+wrong-ducklake.duckdb_extension.gz: OK
+Loaded image: postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+Loaded image: chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+Loaded image: python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+Docker filesystem free KiB=1960088
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.58s)
+host IPv6: PASS ETIMEDOUT (1.58s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.07s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.07s)
+delegated DNS positive: PASS 172.20.0.2 (0.07s)
+delegated DNS: PASS ESERVFAIL (0.07s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+VPN IPv4: PASS ENETUNREACH (0.07s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.58s)
+host IPv6: PASS ETIMEDOUT (1.58s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.07s)
+delegated DNS positive: PASS 172.20.0.2 (0.07s)
+delegated DNS: PASS ESERVFAIL (0.07s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+VPN IPv4: PASS ENETUNREACH (0.08s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+lake-catalog container=974ce7b5208365c03151862fd129ce97809b4e02bddd974c7f2e2df7c8d12075 volume=dl34-7abb12_catalog-data platform=sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store container=0cfdb63b2d7b21f5d519c7a6106eb41d0be1f09e3e5bc1c9c4f1ceb7537f00da volume=dl34-7abb12_object-data platform=sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+SeaweedFS master ready and volume server registered (poll 1)
+Docker filesystem free KiB=1694964
+Named volume allocated KiB: catalog=46760 objects=188
+memory.peak 83222528
+pids.peak 12
+memory.peak 68575232
+pids.peak 13
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+lake-catalog container=974ce7b5208365c03151862fd129ce97809b4e02bddd974c7f2e2df7c8d12075 volume=dl34-7abb12_catalog-data platform=sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store container=64f7bb735d9404d886e186070bf21532bd4290e55f90c2ac181c90ec62244571 volume=dl34-7abb12_object-data platform=sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+SeaweedFS master ready and volume server registered (poll 7)
+SeaweedFS preserved-volume leader warmup elapsed (15s)
+retired bucket bootstrap: HTTP 403 InvalidAccessKeyId
+Batch {"batch_id": "S00", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 8, "delivery_sha256": "6f3375c8f3f23e9043958293c3588a8690045f040ed184112effa7b148bd534f", "event_sha256": "7c7ce2c3e5c343c2b2d02b0971740b291aafd68dcc4c7af734355e137fe1d181", "first_delivery_seq": 1, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 8, "scenario": "legacy", "snapshot_id": 2, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S01", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "93eaadf352ee5e87e1242be6536ea0ba31155f11e1cd5be086f8884194778a24", "event_sha256": "abb7009bfdfb19043c2b3dc287a28d7de3eacf5580728f51733d07bc1938eac4", "first_delivery_seq": 9, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 10, "scenario": "legacy", "snapshot_id": 3, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S02", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "e5fa1d280faf689d152d5c610590c0fd27c6a7a6722a7e9e3ff1e4d43f0b808f", "event_sha256": "8966ffa5327a924273bbc7fa478830e7841cc80e8e210555a70dd927ce4f6f92", "first_delivery_seq": 11, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 12, "scenario": "legacy", "snapshot_id": 4, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S03", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "a1b65131fdb0ecb1116338b3adf43606a7dba4309e87b4f8516febef71cd89c9", "event_sha256": "4ab61c1c6a1109b965a7ec79eb0dceba3fcbd6da5507e1fb2138f8016ff525be", "first_delivery_seq": 13, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 14, "scenario": "legacy", "snapshot_id": 5, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S04-early-marker", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "29fb0ec70dd8f53ea0221dbb06150ca65707b5273985748da99a2c9860864538", "event_sha256": "341aa0ed73bb13887f1ef149be0abaa05b20027d4de5435449c7c8b34dcd7c40", "first_delivery_seq": 15, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 16, "scenario": "legacy", "snapshot_id": 6, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-A-ahead-of-gap", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "d650dad452ab78a0a99fde95b3b54deb37e0003f945f7040083f4b5e01817a44", "event_sha256": "905900134c641c1d65b521a2a7c9692cf31b85eac2f6c026ab5bd091a4f201b6", "first_delivery_seq": 17, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 18, "scenario": "legacy", "snapshot_id": 7, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '48730112', 'pids.peak': '36'}
+Docker filesystem free KiB=1693792
+Named volume allocated KiB: catalog=47720 objects=304
+memory.peak 83222528
+pids.peak 13
+memory.peak 138940416
+pids.peak 13
+Batch {"batch_id": "S04-late-payment", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 1, "delivery_sha256": "5d4c2046eb4e2571f8d98bb6022745ceccc4d7b9224f42eec2e39887be5c2e0f", "event_sha256": "81fb766b6973b723f6107ced5401875c803e31d74a27e5a1380f042ba2e95b91", "first_delivery_seq": 19, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 19, "scenario": "legacy", "snapshot_id": 8, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S04-completed", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 1, "delivery_sha256": "1f7e064593d5dacc51f50f29bb3dc4a9c6467e61b292bb34c3917a5f513b0a52", "event_sha256": "7d5d17d31e1c942d2abdbc036c4e6ad24d8e7f825a6bd5232eb7e9ba7e65b3f5", "first_delivery_seq": 20, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 20, "scenario": "legacy", "snapshot_id": 9, "stream_id": "synthetic-relational-v1"}
+Batch {"batch_id": "S05-B", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 2, "delivery_sha256": "f1c34705eaad73cb87456676a43b3953c8c6aa0500898a2fa4e0f907c4a63125", "event_sha256": "8ed567b73d8b48d75740efb6a536e845a4579cfb975dff86e9675cd45cb70bd1", "first_delivery_seq": 21, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 22, "scenario": "legacy", "snapshot_id": 10, "stream_id": "synthetic-relational-v1"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '46845952', 'pids.peak': '39'}
+Simulated writer exit after commit and before receipt delivery
+Batch {"batch_id": "S06-replay", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "contract_version": 1, "delivery_count": 4, "delivery_sha256": "75bac1f68bcca47bbe4708fbdd81e1d4778da3e7b28815ce6b736da7393f39b7", "event_sha256": "c0315f5d48d1ba025383a90399574293b105f7adda3381054075faf0846bf818", "first_delivery_seq": 23, "generation_id": "v1-seed42-legacy", "last_delivery_seq": 26, "scenario": "legacy", "snapshot_id": 11, "stream_id": "synthetic-relational-v1"}
+Rejected S06-replay: disagrees with retry
+Rejected conflicting-marker: conflicting delivery
+Rejected physical-gap: physical append order
+Exact lost-ack retry and rejected appends left snapshot 11 unchanged
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '49504256', 'pids.peak': '42'}
+Docker filesystem free KiB=1693700
+Named volume allocated KiB: catalog=47752 objects=320
+memory.peak 83222528
+pids.peak 14
+memory.peak 143253504
+pids.peak 13
+Cut {"batch_id": "S00", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S00", "deliveries": 8, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "7c7ce2c3e5c343c2b2d02b0971740b291aafd68dcc4c7af734355e137fe1d181", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 600, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 2, "stream_id": "synthetic-relational-v1", "transaction_seq": 0, "unique": 8, "wire_sha256": "6f3375c8f3f23e9043958293c3588a8690045f040ed184112effa7b148bd534f"}
+Cut {"batch_id": "S01", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S01", "deliveries": 10, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "3c148cfcf4c808e4e99780e5b333d2ae9259696c8501015420363e40ca084257", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1100, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 3, "stream_id": "synthetic-relational-v1", "transaction_seq": 1, "unique": 10, "wire_sha256": "ddc423558f44239f5152d8f14cc247c25ac92f8d2582320fbaf76cdc60813560"}
+Cut {"batch_id": "S02", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S02", "deliveries": 12, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "d8c8b662b99e5ea7d4bbc556e48e5d72a0c38b6a8ed8bc78eb5ad98e7f3fc97b", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1400, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 4, "stream_id": "synthetic-relational-v1", "transaction_seq": 2, "unique": 12, "wire_sha256": "f7c31d0a95dd9077e5c0b393c582127e7c0ada6313e08dbbc9803639da71180e"}
+Cut {"batch_id": "S03", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S03", "deliveries": 14, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 5, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 14, "wire_sha256": "e627759d179de756772d42102698b8c266e4104ef745eb049c9e026531f88c77"}
+Cut {"batch_id": "S04-early-marker", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S03", "deliveries": 16, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "transaction 4 missing rows", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 6, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 16, "wire_sha256": "0971b09492c5a0c1a6a02ca7e1188a8b18941f862d371eb491fbb7a4c821ba94"}
+Cut {"batch_id": "S05-A-ahead-of-gap", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S03", "deliveries": 18, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "transaction 4 missing rows", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 7, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 18, "wire_sha256": "18459a70957c0d69ec1ffdcb7f08905fbe54dd706ba7eb37b00e116169551198"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '49639424', 'pids.peak': '38'}
+Cut {"batch_id": "S04-late-payment", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S03", "deliveries": 19, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "f22e8c035a2b27134ed88f53221597903ce8f4f66efa3ff48e1cdf7a94a9eea0", "reason": "transaction 4 missing rows", "report": [{"customer_id": 1, "item_total_cents": 900, "order_count": 1}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 8, "stream_id": "synthetic-relational-v1", "transaction_seq": 3, "unique": 19, "wire_sha256": "9022924e8522c89a188344bb1173f3841117c8bc86492a19ffb224ed5a4cf783"}
+Cut {"batch_id": "S04-completed", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S05-A", "deliveries": 20, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "ff9c1c461cc86262b3d6f8be086ff2e6fb07aea3362ace7482a402a2e46e4875", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 9, "stream_id": "synthetic-relational-v1", "transaction_seq": 5, "unique": 20, "wire_sha256": "6b4616cf063745268afa5856bc07a1795170971f7fd66f58fc757b973ff82d5f"}
+Cut {"batch_id": "S05-B", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S05", "deliveries": 22, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "d36f5edf12c93be6c9f70ddd30f6cb2e8d8db06ed7e750acf7030b906bdc6a1a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 10, "stream_id": "synthetic-relational-v1", "transaction_seq": 6, "unique": 22, "wire_sha256": "186646bb5e0b493c28cccf0d31ca76cc75ee67f1179b32ad594cf994345aa709"}
+Cut {"batch_id": "S06-replay", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S06", "deliveries": 26, "generation_id": "v1-seed42-legacy", "mode": "retained", "prefix_sha256": "d36f5edf12c93be6c9f70ddd30f6cb2e8d8db06ed7e750acf7030b906bdc6a1a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 11, "stream_id": "synthetic-relational-v1", "transaction_seq": 6, "unique": 22, "wire_sha256": "61beb3b9f772b7d42087408f272b451cf9b44c1b906ece30aa876df6a2257742"}
+Cut {"batch_id": "S06-replay", "catalog_id": "952afb8b-e5c4-4d62-a280-e05bb60301aa", "checkpoint": "S06", "deliveries": 26, "generation_id": "v1-seed42-legacy", "mode": "current", "prefix_sha256": "d36f5edf12c93be6c9f70ddd30f6cb2e8d8db06ed7e750acf7030b906bdc6a1a", "reason": "end of available prefix", "report": [{"customer_id": 1, "item_total_cents": 1600, "order_count": 2}, {"customer_id": 2, "item_total_cents": 500, "order_count": 1}], "snapshot_id": 11, "stream_id": "synthetic-relational-v1", "transaction_seq": 6, "unique": 22, "wire_sha256": "61beb3b9f772b7d42087408f272b451cf9b44c1b906ece30aa876df6a2257742"}
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '48893952', 'pids.peak': '39'}
+Bronze fixture equality, committed lineage and retained cuts verified
+Docker filesystem free KiB=1693504
+Named volume allocated KiB: catalog=47912 objects=320
+memory.peak 83222528
+pids.peak 14
+memory.peak 162918400
+pids.peak 13
+Teardown verified: no containers or named volumes; bridges, firewall rules and private state removed
+REPLAY_RESULT=0
+[  261.345038] reboot: Power down
+4eb85f6d-fb40-4172-94d7-1d3303ffc089 retained snapshots [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+952afb8b-e5c4-4d62-a280-e05bb60301aa retained snapshots [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+Fresh catalog replay matched all 10 legacy batch receipts and 11 legacy cuts

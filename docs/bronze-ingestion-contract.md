@@ -75,4 +75,47 @@ legacy scenario uses seed 42.
   standard library and no services.
 
 See the [offline observations and reproduction commands](experiments/EXP-027-bronze-fixture.md).
-The loader and independent reads of retained DuckLake snapshots belong to 3.5.
+
+## DuckLake append and read interface
+
+Open a guarded connection with the [standalone catalog client](standalone-catalog.md).
+The designated writer calls `scripts.bronze.load.initialize(con)` to provision
+`lake.bronze.events`, then calls `append_batch(con, catalog_id=..., scenario=...,
+batch_id=..., deliveries=...)` with a bounded batch and the verified catalog
+UUID. The [guest scenario](../tests/integration/bronze-loader/run.sh) loads the
+reviewed batches from `delivery_batches`.
+
+The table stores one row per physical delivery. The columns
+`stream_id`, `generation_id`, `delivery_seq`, `event_id`, `transaction_seq`
+and `record_kind` are relational projections of `delivery_jsonl`, the full
+canonical UTF-8 record including its trailing LF. `batch_id` attributes each
+row to its load. This preserves complete images, typed keys, marker fields,
+and the distinction between an absent field and an explicit JSON null.
+Order by `delivery_seq` within a stream and generation. The loader requires
+consecutive physical delivery numbers starting at 1 for each generation.
+The fixture's logical ordinals can still arrive out of order or be missing.
+
+Each batch commits in one DuckLake transaction. The commit uses author
+`bronze-loader`, message `<generation_id>/<batch_id>`, and a JSON
+`commit_extra_info` receipt with the catalog UUID, contract version, scenario,
+stream, generation, batch ID, inclusive delivery range, count and two digests.
+`delivery_sha256` hashes complete canonical JSONL in delivery order.
+`event_sha256` hashes the same batch in delivery order with `delivery_seq` omitted.
+The certified prefix digest still uses the logical order defined above.
+Join the receipt to its snapshot ID through `ducklake_snapshots('lake')`.
+Retain the batch snapshots for as long as their receipts and cuts are needed.
+
+After an unknown commit outcome, reconnect to the same catalog UUID and resubmit
+the original batch ID and delivery numbers. The loader compares the existing
+receipt and exact rows at both its retained snapshot and the current view.
+An exact retry returns the original receipt. If neither the receipt nor its
+rows exist, the loader can append the original batch after validation. A
+disagreement between the receipt and rows, or a conflicting retry, fails closed.
+A deliberate duplicate delivery uses a new batch ID and new physical delivery
+numbers while retaining its logical event IDs and values.
+
+Independent readers use a guarded reader session and `read_events` with the
+intended stream, generation and numeric snapshot. Supply the same catalog UUID
+and snapshot ID to the v1 verifier after decoding the rows. Keep catalog and
+object retention aligned through the declared replay window. The ticket
+procedure and measured cut evidence are in [EXP-029](experiments/EXP-029-bronze-loader.md).
