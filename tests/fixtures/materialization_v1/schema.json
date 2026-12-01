@@ -1,0 +1,58 @@
+{
+  "oracle_version": 1,
+  "bronze_contract_version": 1,
+  "nullable_columns": [],
+  "relations": {
+    "silver.customers": {
+      "key": "customer_id",
+      "columns": [
+        ["customer_id", "INTEGER"], ["code", "VARCHAR"], ["name", "VARCHAR"],
+        ["created_at", "TIMESTAMPTZ"], ["updated_at", "TIMESTAMPTZ"]
+      ]
+    },
+    "silver.orders": {
+      "key": "order_id",
+      "columns": [
+        ["order_id", "INTEGER"], ["customer_id", "INTEGER"], ["order_ref", "VARCHAR"],
+        ["status", "VARCHAR"], ["created_at", "TIMESTAMPTZ"], ["updated_at", "TIMESTAMPTZ"]
+      ]
+    },
+    "silver.order_items": {
+      "key": "item_id",
+      "columns": [
+        ["item_id", "INTEGER"], ["order_id", "INTEGER"], ["line_no", "INTEGER"],
+        ["sku", "VARCHAR"], ["quantity", "INTEGER"], ["unit_cents", "INTEGER"],
+        ["created_at", "TIMESTAMPTZ"], ["updated_at", "TIMESTAMPTZ"]
+      ]
+    },
+    "silver.payments": {
+      "key": "payment_id",
+      "columns": [
+        ["payment_id", "INTEGER"], ["order_id", "INTEGER"], ["payment_ref", "VARCHAR"],
+        ["amount_cents", "INTEGER"], ["created_at", "TIMESTAMPTZ"], ["updated_at", "TIMESTAMPTZ"]
+      ]
+    },
+    "silver.order_lines": {
+      "key": "item_id",
+      "columns": [
+        ["item_id", "INTEGER"], ["order_id", "INTEGER"], ["customer_id", "INTEGER"],
+        ["line_no", "INTEGER"], ["sku", "VARCHAR"], ["quantity", "INTEGER"], ["unit_cents", "INTEGER"],
+        ["line_total_cents", "BIGINT"], ["created_at", "TIMESTAMPTZ"], ["updated_at", "TIMESTAMPTZ"]
+      ]
+    },
+    "gold_reporting.customer_revenue": {
+      "key": "customer_id",
+      "columns": [
+        ["customer_id", "INTEGER"], ["order_count", "BIGINT"], ["item_total_cents", "BIGINT"],
+        ["source_updated_at", "TIMESTAMPTZ"]
+      ]
+    },
+    "gold_analytics.customer_payment_features": {
+      "key": "customer_id",
+      "columns": [
+        ["customer_id", "INTEGER"], ["payment_count", "BIGINT"], ["paid_cents", "BIGINT"],
+        ["source_updated_at", "TIMESTAMPTZ"]
+      ]
+    }
+  }
+}
