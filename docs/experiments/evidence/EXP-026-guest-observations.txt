@@ -1,0 +1,457 @@
+EXP-026 disconnected guest serial excerpts, 2026-12-01 UTC
+Local synthetic project IDs and timings are retained. Boot chatter and unused route dumps omitted.
+QEMU KVM with -smp 2 -m 2048 -nic none and read-only staging media.
+
+=== Successful guest attempt 4 ===
+Staged archive SHA-256:
+390ee7d1cbb92e2177b6b530f3dc4197789686a1d523abd9b3ca49f55af80411  repo.tar
+a5ad58ea45e9e1728b51a72bc2e0bc3e2a33ca4316566faec9932cb0b5f26a13  isolation.tar
+581ea1f383343e9f65540835f26582130f58b8249d9acef92aee905d6f82ad6d  seaweedfs.tar
+9bfaf3cd3761d589952a1f9efe56d6082329c1cac5354916f96679d94749b8d6  client.tar
+repo.tar: OK
+isolation.tar: OK
+seaweedfs.tar: OK
+client.tar: OK
+2026-12-01T08:20:17Z
+6.8.0-147-generic
+Docker 29.1.3
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+Python 3.12.3
+linux/amd64 sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ["chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9"]
+linux/amd64 sha256:2986c55feb36e6cae00fa1fefb454283e4b33f35e75ff8bdd123b134130be301 ["python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c"]
+Limits: guest 2 CPU/2048 MiB; store 0.75 CPU/512 MiB/96 PIDs/256 FDs; peer 0.5 CPU/96 MiB/32 PIDs/64 FDs; no swap; one HTTP connection at a time; 12s HTTP/35s Docker deadline, zero S3 retries; 96 MiB disk stop threshold; store logs 2 x 2 MiB; peer logs disabled.
+Docker filesystem free KiB=3342580
+bridge=aa569a2823bf422805c491141899a76769c63e7eda47ca68c1416c3a33314b81 internal=true ipv6=true
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+peer DNS+TCP: PASS cdc-isolation-v1 (0.15s)
+host: PASS ETIMEDOUT (1.58s)
+host IPv6: PASS ETIMEDOUT (1.58s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.18s)
+IPv6: PASS ENETUNREACH (0.08s)
+delegated DNS positive: PASS 172.19.0.2 (0.08s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+VPN IPv4: PASS ENETUNREACH (0.07s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+store=af6b56b0ffc99238614b0b3b7e30c9734c062f119acba2e07cccec2aa7b5323f image=sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9 health=healthy portBindings={} log={"Config":{"max-file":"2","max-size":"2m"},"Type":"local"}
+Running store platform manifest sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352
+version 30GB 4.55 a98c9e271 linux amd64
+Docker filesystem free KiB=3342000
+Object volume allocated KiB: 188	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 241053696
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 571059
+user_usec 356888
+system_usec 214171
+nr_periods 41
+nr_throttled 2
+throttled_usec 18365
+nr_bursts 0
+pids.max 96
+pids.peak 15
+Max open files            256                  256                  files
+API stage: bootstrap
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+create lab-ducklake: HTTP 200
+create lab-s3-denial: HTTP 200
+bootstrap third bucket: HTTP 403 AccessDenied
+seed sibling control: HTTP 200
+seed sibling control: bytes=30 md5=035c01ea2efb3f39c3a05f8709d1e424
+confirm sibling control: HTTP 200
+confirm sibling control: bytes=30 sha256=7a668be13daf10762295286668ca82e32254e5565c93107eaffb90544f831f4e
+Docker filesystem free KiB=3341976
+Object volume allocated KiB: 204	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 241053696
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 721194
+user_usec 457459
+system_usec 263735
+nr_periods 80
+nr_throttled 2
+throttled_usec 18365
+nr_bursts 0
+pids.max 96
+pids.peak 15
+Max open files            256                  256                  files
+API stage: exercise
+put small: HTTP 200
+put small: bytes=4096 md5=2bcd3c4de20c918e19fab5c36249c70d
+initiate api/multipart.bin: HTTP 200
+upload part 1: HTTP 200
+upload part 1: bytes=5242880 md5=006a88ed7d5826af90d38dba4666fd89
+upload part 2: HTTP 200
+upload part 2: bytes=1024 md5=e9bd368f0bbe641794b7ddf2137f4c50
+complete multipart: HTTP 200
+initiate api/abort.bin: HTTP 200
+upload part to abort: HTTP 200
+upload part to abort: bytes=5242880 md5=006a88ed7d5826af90d38dba4666fd89
+abort multipart: HTTP 204
+invalid signature: HTTP 403 SignatureDoesNotMatch
+unknown key: HTTP 403 InvalidAccessKeyId
+anonymous read: HTTP 403 AccessDenied
+anonymous write: HTTP 403 AccessDenied
+reader overwrite: HTTP 403 AccessDenied
+reader delete: HTTP 403 AccessDenied
+reader sibling read: HTTP 403 AccessDenied
+reader sibling list: HTTP 403 AccessDenied
+reader sibling write: HTTP 403 AccessDenied
+writer sibling read: HTTP 403 AccessDenied
+writer sibling list: HTTP 403 AccessDenied
+writer sibling write: HTTP 403 AccessDenied
+read small: HTTP 200
+read small: bytes=4096 sha256=c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193
+read range: HTTP 206
+range: bytes 250-279/4096 bytes=fafbfcfdfeff000102030405060708090a0b0c0d0e0f1011121314151617
+read multipart: HTTP 200
+read multipart: bytes=5243904 sha256=a7ab20d670aebd2a1e3fe6e7e4561fe784e9d94e7c547b29c58e9a6bd3f5bfe2
+list lake prefix: HTTP 200
+lake listing: ['api/multipart.bin', 'api/small.bin']
+aborted key: HTTP 404 NoSuchKey
+aborted upload ID: HTTP 404 NoSuchUpload
+list active uploads: HTTP 200
+API stage: control
+sibling after denied writes: HTTP 200
+sibling after denied writes: bytes=30 sha256=7a668be13daf10762295286668ca82e32254e5565c93107eaffb90544f831f4e
+Docker filesystem free KiB=3331696
+Object volume allocated KiB: 10468	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 243699712
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 986729
+user_usec 635954
+system_usec 350774
+nr_periods 100
+nr_throttled 2
+throttled_usec 18365
+nr_bursts 0
+pids.max 96
+pids.peak 20
+Max open files            256                  256                  files
+peer DNS+TCP: PASS cdc-isolation-v1 (0.08s)
+host: PASS ETIMEDOUT (1.59s)
+host IPv6: PASS ETIMEDOUT (1.59s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.07s)
+IPv6 positive: PASS cdc-isolation-v1 (0.07s)
+IPv6: PASS ENETUNREACH (0.08s)
+delegated DNS positive: PASS 172.19.0.2 (0.14s)
+delegated DNS: PASS ESERVFAIL (0.07s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+VPN IPv4: PASS ENETUNREACH (0.08s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+store=b198f98b1a042cea70b9f063ef027387d1bce96d7549066bca82bfeb61998d82 image=sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9 health=healthy portBindings={} log={"Config":{"max-file":"2","max-size":"2m"},"Type":"local"}
+Running store platform manifest sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352
+version 30GB 4.55 a98c9e271 linux amd64
+New container uses the same named volume cdc-s3-ed2bbb17_object-data
+API stage: persisted
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+retired bootstrap: HTTP 403 InvalidAccessKeyId
+invalid signature: HTTP 403 SignatureDoesNotMatch
+unknown key: HTTP 403 InvalidAccessKeyId
+anonymous read: HTTP 403 AccessDenied
+anonymous write: HTTP 403 AccessDenied
+reader overwrite: HTTP 403 AccessDenied
+reader delete: HTTP 403 AccessDenied
+reader sibling read: HTTP 403 AccessDenied
+reader sibling list: HTTP 403 AccessDenied
+reader sibling write: HTTP 403 AccessDenied
+writer sibling read: HTTP 403 AccessDenied
+writer sibling list: HTTP 403 AccessDenied
+writer sibling write: HTTP 403 AccessDenied
+read small: HTTP 200
+read small: bytes=4096 sha256=c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193
+read range: HTTP 206
+range: bytes 250-279/4096 bytes=fafbfcfdfeff000102030405060708090a0b0c0d0e0f1011121314151617
+read multipart: HTTP 200
+read multipart: bytes=5243904 sha256=a7ab20d670aebd2a1e3fe6e7e4561fe784e9d94e7c547b29c58e9a6bd3f5bfe2
+list lake prefix: HTTP 200
+lake listing: ['api/multipart.bin', 'api/small.bin']
+aborted key: HTTP 404 NoSuchKey
+list active uploads: HTTP 200
+Docker filesystem free KiB=3331580
+Object volume allocated KiB: 10504	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 217518080
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 748151
+user_usec 492538
+system_usec 255613
+nr_periods 132
+nr_throttled 2
+throttled_usec 21482
+nr_bursts 0
+pids.max 96
+pids.peak 16
+Max open files            256                  256                  files
+2   120 DROP       6    --  cdc-s3-ed2bbb17 cdc-s3-ed2bbb17  0.0.0.0/0            0.0.0.0/0            tcp dpt:18333
+0     0 DROP       0    --  cdc-s3-ed2bbb17 !cdc-s3-ed2bbb17  0.0.0.0/0            0.0.0.0/0
+2   160 DROP       6    --  cdc-s3-ed2bbb17 cdc-s3-ed2bbb17  ::/0                 ::/0                 tcp dpt:18333
+0     0 DROP       0    --  cdc-s3-ed2bbb17 !cdc-s3-ed2bbb17  ::/0                 ::/0
+PASS: API, authorization, replacement and resource checks
+Teardown: project containers, disposable volume, bridge, firewall rules and credentials removed
+PROBE_RESULT=0
+[   96.704003] reboot: Power down
+
+=== Successful guest attempt 5 ===
+Staged archive SHA-256:
+d94887d43b2cdbff682fba2bb096d4ed3c78d3ee1dec536780b701d5a98281b8  repo.tar
+a5ad58ea45e9e1728b51a72bc2e0bc3e2a33ca4316566faec9932cb0b5f26a13  isolation.tar
+581ea1f383343e9f65540835f26582130f58b8249d9acef92aee905d6f82ad6d  seaweedfs.tar
+9bfaf3cd3761d589952a1f9efe56d6082329c1cac5354916f96679d94749b8d6  client.tar
+repo.tar: OK
+isolation.tar: OK
+seaweedfs.tar: OK
+client.tar: OK
+2026-12-01T08:22:40Z
+6.8.0-147-generic
+Docker 29.1.3
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+Python 3.12.3
+linux/amd64 sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ["chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9"]
+linux/amd64 sha256:2986c55feb36e6cae00fa1fefb454283e4b33f35e75ff8bdd123b134130be301 ["python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c"]
+Limits: guest 2 CPU/2048 MiB; store 0.75 CPU/512 MiB/96 PIDs/256 FDs; peer 0.5 CPU/96 MiB/32 PIDs/64 FDs; no swap; one HTTP connection at a time; 12s HTTP/35s Docker deadline, zero S3 retries; 96 MiB disk stop threshold; store logs 2 x 2 MiB; peer logs disabled.
+Docker filesystem free KiB=3342584
+bridge=1eb1ba3f3e13efe6ef3bf0e8d8b0c54c30d64ef6b77e3c8a9a9e87b4c410b47f internal=true ipv6=true
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+peer DNS+TCP: PASS cdc-isolation-v1 (0.10s)
+host: PASS ETIMEDOUT (1.58s)
+host IPv6: PASS ETIMEDOUT (1.59s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.07s)
+IPv6 positive: PASS cdc-isolation-v1 (0.08s)
+IPv6: PASS ENETUNREACH (0.08s)
+delegated DNS positive: PASS 172.19.0.2 (0.08s)
+delegated DNS: PASS ESERVFAIL (0.07s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+VPN IPv4: PASS ENETUNREACH (0.08s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+store=d6e2cf1721fa2e1e92915979ed519c792dc32de39cfbe4c7ed4a67d0a45ca182 image=sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9 health=healthy portBindings={} log={"Config":{"max-file":"2","max-size":"2m"},"Type":"local"}
+Running store platform manifest sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352
+version 30GB 4.55 a98c9e271 linux amd64
+Docker filesystem free KiB=3342012
+Object volume allocated KiB: 188	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 237223936
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 572407
+user_usec 348372
+system_usec 224034
+nr_periods 36
+nr_throttled 2
+throttled_usec 35305
+nr_bursts 0
+pids.max 96
+pids.peak 13
+Max open files            256                  256                  files
+API stage: bootstrap
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+create lab-ducklake: HTTP 200
+create lab-s3-denial: HTTP 200
+bootstrap third bucket: HTTP 403 AccessDenied
+seed sibling control: HTTP 200
+seed sibling control: bytes=30 md5=035c01ea2efb3f39c3a05f8709d1e424
+confirm sibling control: HTTP 200
+confirm sibling control: bytes=30 sha256=7a668be13daf10762295286668ca82e32254e5565c93107eaffb90544f831f4e
+Docker filesystem free KiB=3341980
+Object volume allocated KiB: 204	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 237223936
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 722878
+user_usec 461237
+system_usec 261640
+nr_periods 70
+nr_throttled 2
+throttled_usec 35305
+nr_bursts 0
+pids.max 96
+pids.peak 19
+Max open files            256                  256                  files
+API stage: exercise
+peer memory.max=100663296
+peer memory.swap.max=0
+peer cpu.max=50000 100000
+peer pids.max=32
+put small: HTTP 200
+put small: bytes=4096 md5=2bcd3c4de20c918e19fab5c36249c70d
+initiate api/multipart.bin: HTTP 200
+upload part 1: HTTP 200
+upload part 1: bytes=5242880 md5=006a88ed7d5826af90d38dba4666fd89
+upload part 2: HTTP 200
+upload part 2: bytes=1024 md5=e9bd368f0bbe641794b7ddf2137f4c50
+complete multipart: HTTP 200
+initiate api/abort.bin: HTTP 200
+upload part to abort: HTTP 200
+upload part to abort: bytes=5242880 md5=006a88ed7d5826af90d38dba4666fd89
+abort multipart: HTTP 204
+invalid signature: HTTP 403 SignatureDoesNotMatch
+unknown key: HTTP 403 InvalidAccessKeyId
+anonymous read: HTTP 403 AccessDenied
+anonymous write: HTTP 403 AccessDenied
+reader overwrite: HTTP 403 AccessDenied
+reader delete: HTTP 403 AccessDenied
+reader sibling read: HTTP 403 AccessDenied
+reader sibling list: HTTP 403 AccessDenied
+reader sibling write: HTTP 403 AccessDenied
+writer sibling read: HTTP 403 AccessDenied
+writer sibling list: HTTP 403 AccessDenied
+writer sibling write: HTTP 403 AccessDenied
+read small: HTTP 200
+read small: bytes=4096 sha256=c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193
+read range: HTTP 206
+range: bytes 250-279/4096 bytes=fafbfcfdfeff000102030405060708090a0b0c0d0e0f1011121314151617
+read multipart: HTTP 200
+read multipart: bytes=5243904 sha256=a7ab20d670aebd2a1e3fe6e7e4561fe784e9d94e7c547b29c58e9a6bd3f5bfe2
+list lake prefix: HTTP 200
+lake listing: ['api/multipart.bin', 'api/small.bin']
+aborted key: HTTP 404 NoSuchKey
+aborted upload ID: HTTP 404 NoSuchUpload
+list active uploads: HTTP 200
+API stage: control
+sibling after denied writes: HTTP 200
+sibling after denied writes: bytes=30 sha256=7a668be13daf10762295286668ca82e32254e5565c93107eaffb90544f831f4e
+Docker filesystem free KiB=3331700
+Object volume allocated KiB: 10468	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 257544192
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 1025494
+user_usec 657635
+system_usec 367859
+nr_periods 87
+nr_throttled 3
+throttled_usec 39448
+nr_bursts 0
+pids.max 96
+pids.peak 19
+Max open files            256                  256                  files
+peer DNS+TCP: PASS cdc-isolation-v1 (0.09s)
+host: PASS ETIMEDOUT (1.59s)
+host IPv6: PASS ETIMEDOUT (1.58s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.07s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.09s)
+IPv6: PASS ENETUNREACH (0.15s)
+delegated DNS positive: PASS 172.19.0.2 (0.09s)
+delegated DNS: PASS ESERVFAIL (0.11s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.09s)
+VPN IPv4: PASS ENETUNREACH (0.08s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+store=97f0f6380da32226d1cddbead757e31820798ad67edb81f1473beba7f1316b55 image=sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9 health=healthy portBindings={} log={"Config":{"max-file":"2","max-size":"2m"},"Type":"local"}
+Running store platform manifest sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352
+version 30GB 4.55 a98c9e271 linux amd64
+New container uses the same named volume cdc-s3-22333eab_object-data
+API stage: persisted
+AF_INET6 private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+AF_INET private ports: 8080=ConnectionRefusedError 8888=ConnectionRefusedError 9333=ConnectionRefusedError 18080=ConnectionRefusedError 18333=TimeoutError 18888=ConnectionRefusedError 19333=ConnectionRefusedError 8181=ConnectionRefusedError 9101=ConnectionRefusedError
+retired bootstrap: HTTP 403 InvalidAccessKeyId
+invalid signature: HTTP 403 SignatureDoesNotMatch
+unknown key: HTTP 403 InvalidAccessKeyId
+anonymous read: HTTP 403 AccessDenied
+anonymous write: HTTP 403 AccessDenied
+reader overwrite: HTTP 403 AccessDenied
+reader delete: HTTP 403 AccessDenied
+reader sibling read: HTTP 403 AccessDenied
+reader sibling list: HTTP 403 AccessDenied
+reader sibling write: HTTP 403 AccessDenied
+writer sibling read: HTTP 403 AccessDenied
+writer sibling list: HTTP 403 AccessDenied
+writer sibling write: HTTP 403 AccessDenied
+read small: HTTP 200
+read small: bytes=4096 sha256=c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193
+read range: HTTP 206
+range: bytes 250-279/4096 bytes=fafbfcfdfeff000102030405060708090a0b0c0d0e0f1011121314151617
+read multipart: HTTP 200
+read multipart: bytes=5243904 sha256=a7ab20d670aebd2a1e3fe6e7e4561fe784e9d94e7c547b29c58e9a6bd3f5bfe2
+list lake prefix: HTTP 200
+lake listing: ['api/multipart.bin', 'api/small.bin']
+aborted key: HTTP 404 NoSuchKey
+list active uploads: HTTP 200
+Docker filesystem free KiB=3331580
+Object volume allocated KiB: 10516	/data
+memory.max 536870912
+memory.swap.max 0
+memory.peak 218943488
+memory.events low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+cpu.max 75000 100000
+cpu.stat usage_usec 753460
+user_usec 504638
+system_usec 248821
+nr_periods 115
+nr_throttled 2
+throttled_usec 38276
+nr_bursts 0
+pids.max 96
+pids.peak 13
+Max open files            256                  256                  files
+2   120 DROP       6    --  cdc-s3-22333eab cdc-s3-22333eab  0.0.0.0/0            0.0.0.0/0            tcp dpt:18333
+0     0 DROP       0    --  cdc-s3-22333eab !cdc-s3-22333eab  0.0.0.0/0            0.0.0.0/0
+2   160 DROP       6    --  cdc-s3-22333eab cdc-s3-22333eab  ::/0                 ::/0                 tcp dpt:18333
+0     0 DROP       0    --  cdc-s3-22333eab !cdc-s3-22333eab  ::/0                 ::/0
+PASS: API, authorization, replacement and resource checks
+Teardown: project containers, disposable volume, bridge, firewall rules and credentials removed
+PROBE_RESULT=0
+[   84.741611] reboot: Power down

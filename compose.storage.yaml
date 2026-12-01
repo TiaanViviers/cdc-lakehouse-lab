@@ -1,0 +1,85 @@
+services:
+  object-store:
+    profiles: [storage]
+    image: docker.io/chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+    platform: linux/amd64
+    pull_policy: never
+    working_dir: /data
+    user: "1000:1000"
+    entrypoint: [/bin/sh, -ec, 'test -s /run/secrets/s3-identities.json; exec weed -logtostderr=true "$$@"', weed]
+    command:
+      - server
+      - -ip=127.0.0.1
+      - -ip.bind=127.0.0.1
+      - -dir=/data
+      - -idleTimeout=10
+      - -master.telemetry=false
+      - -master.volumeSizeLimitMB=32
+      - -volume.max=4
+      - -volume.minFreeSpace=1GiB
+      - -volume.fileSizeLimitMB=8
+      - -volume.concurrentUploadLimitMB=16
+      - -volume.concurrentDownloadLimitMB=16
+      - -volume.preStopSeconds=0
+      - -filer
+      - -filer.disableHttp
+      - -s3
+      - -s3.ip.bind=0.0.0.0
+      - -s3.port=8333
+      - -s3.port.grpc=18333
+      - -s3.port.iceberg=0
+      - -s3.port.lance=0
+      - -s3.config=/run/secrets/s3-identities.json
+      - -s3.iam=false
+      - -s3.autoCreateBucket=false
+      - -s3.idleTimeout=10
+      - -s3.concurrentFileUploadLimit=1
+      - -s3.concurrentUploadLimitMB=8
+      - -s3.inflightUploadDataTimeout=5s
+      - -s3.readerCacheSizeMB=16
+    environment:
+      GODEBUG: fips140=on
+      GOMAXPROCS: '1'
+      GOMEMLIMIT: 384MiB
+    healthcheck:
+      test: [CMD, wget, -q, -T, '2', -O, /dev/null, 'http://127.0.0.1:8333/healthz']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+    cpus: 0.75
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 96
+    ulimits:
+      nofile: 256
+    stop_grace_period: 25s
+    logging:
+      driver: local
+      options:
+        max-size: 2m
+        max-file: '2'
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    volumes:
+      - object-data:/data
+      - ./config/seaweedfs/master.toml:/etc/seaweedfs/master.toml:ro
+      - ./config/seaweedfs/filer.toml:/etc/seaweedfs/filer.toml:ro
+    secrets:
+      - s3-identities.json
+    networks: [lake-objects]
+
+networks:
+  lake-objects:
+    external: true
+    name: ${LAKE_OBJECTS_ID:?set LAKE_OBJECTS_ID to the full Engine network ID}
+
+volumes:
+  object-data:
+
+secrets:
+  s3-identities.json:
+    file: ${S3_IDENTITIES_FILE:?set S3_IDENTITIES_FILE to a private local config path}
