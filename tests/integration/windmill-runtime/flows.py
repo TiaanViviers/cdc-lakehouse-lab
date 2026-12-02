@@ -65,6 +65,10 @@ class Run:
 
     def submit(self, root, out, worker_context, trace_marker):
         self.request("POST", "/workspaces/create", {"id": WORKSPACE, "name": "Lab runtime"})
+        expect("lab-runtime" in self.get(f"{PREFIX}/workers/custom_tags")
+               and "lab-runtime" not in self.get("/w/admins/workers/custom_tags"),
+               "assignable worker tag is missing or available outside the lab workspace")
+        print("Assignable lab-runtime tag verified in lab_runtime and absent from admins", flush=True)
         self.request("POST", f"{PREFIX}/folders/create", {"name": "runtime", "extra_perms": {"g/all": False}})
         flow = json.loads((root / "flow.json").read_text())
         flow["value"]["modules"][0]["value"]["content"] = (root / "probe.py").read_text()

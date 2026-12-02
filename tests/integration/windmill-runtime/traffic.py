@@ -11,6 +11,7 @@ import signal
 import socket
 import struct
 import sys
+from time import monotonic
 
 SOCKET_EVENT = re.compile(
     r"\b(?:connect|send): .*family=(\d+) port=(0x[\da-f]+) "
@@ -62,19 +63,19 @@ def main():
     selector.register(trace, selectors.EVENT_READ)
     phase = "server-startup"
     buffered = b""
-    stopping = False
+    stop_deadline = None
     diagnostics = defaultdict(set)
 
     def stop(*_):
-        nonlocal stopping
-        stopping = True
+        nonlocal stop_deadline
+        stop_deadline = monotonic() + 1
 
     signal.signal(signal.SIGTERM, stop)
     with ready.open("x") as output:
         output.write("ready\n")
-    while True:
+    while stop_deadline is None or monotonic() < stop_deadline:
         events = selector.select(timeout=0.1)
-        if stopping and not events:
+        if stop_deadline is not None and not events:
             break
         for key, _ in events:
             if key.fileobj == trace:
@@ -129,12 +130,13 @@ def main():
                 packets["off_bridge"] += 1
 
     _, drops = struct.unpack("=II", stream.getsockopt(263, 6, 8))
-    overruns = sum(int(count) for stats in trace_instance.glob("per_cpu/cpu*/stats")
-                   for count in re.findall(r"^(?:overrun|commit overrun|dropped events):\s*(\d+)",
-                                           stats.read_text(), re.MULTILINE))
+    trace_stats = "\n".join(path.read_text() for path in trace_instance.glob("per_cpu/cpu*/stats"))
+    overruns = sum(map(int, re.findall(r"^(?:overrun|commit overrun|dropped events):\s*(\d+)",
+                                      trace_stats, re.MULTILINE)))
+    pending = sum(map(int, re.findall(r"^entries:\s*(\d+)", trace_stats, re.MULTILINE)))
     print("Bridge packets", json.dumps(packets, sort_keys=True), "drops", drops, flush=True)
     print("Guest destination attempts by phase", json.dumps(attempts, sort_keys=True),
-          "trace overruns", overruns, flush=True)
+          "trace overruns", overruns, "pending", pending, flush=True)
     print("Bounded DNS and off-link diagnostics",
           json.dumps({label: sorted(values) for label, values in diagnostics.items()}, sort_keys=True), flush=True)
     control = attempts["observer-controls"]
@@ -145,7 +147,7 @@ def main():
                      for label, counts in attempts.items() if label not in CONTROL_PHASES)
     dependency_dns = any(attempts[label]["delegated_dns"] for label in JOB_PHASES)
     if not (controls_seen and JOB_PHASES <= attempts.keys() and packets["ipv4"] and packets["ipv6"]
-            and not (packets["off_bridge"] or drops or overruns or unexpected or dependency_dns or buffered)):
+            and not (packets["off_bridge"] or drops or overruns or pending or unexpected or dependency_dns or buffered)):
         raise SystemExit("STOP: capture controls, completeness or offline job destination check failed")
 
 

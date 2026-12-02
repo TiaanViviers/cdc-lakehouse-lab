@@ -7,6 +7,7 @@ traffic_phase() { printf 'EXP034:%s\n' "$1" > "$traffic_instance/trace_marker"; 
 traffic_cleanup() {
     local bad=0 probe
     if [[ -n ${trace_pid:-} ]]; then
+        echo 0 > "$traffic_instance/tracing_on" || bad=1
         kill -TERM "$trace_pid" 2>/dev/null
         wait "$trace_pid" || true
         trace_pid=

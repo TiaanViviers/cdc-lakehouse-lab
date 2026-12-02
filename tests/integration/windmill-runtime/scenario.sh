@@ -128,6 +128,7 @@ docker_local info -f 'Guest Engine security options {{json .SecurityOptions}}'
 sysctl -e user.max_user_namespaces kernel.apparmor_restrict_unprivileged_userns
 api POST /settings/global/disable_hub '{"value":true}' >/dev/null
 api POST /settings/global/sync_hub_resource_types_daily '{"value":false}' >/dev/null
+api POST /settings/global/custom_tags '{"value":["chromium","lab-runtime(lab_runtime)"]}' >/dev/null
 traffic_phase worker-startup
 start_worker worker-controls
 sample
@@ -191,7 +192,8 @@ traffic_phase retention
 [[ $server != "$old_server" && $worker != "$old_worker" ]]
 [[ $(docker_local volume inspect -f '{{.Name}} {{.Mountpoint}}' "${project}_windmill-data") == "$retained" ]]
 timeout -k 2s 20s nsenter --target "$(pid_of "$server")" --net \
-    python3 "$suite/flows.py" "$WINDMILL_API_ADMIN_FILE" reconcile "$work/job-records.json"
+    python3 "$suite/flows.py" "$WINDMILL_API_ADMIN_FILE" reconcile "$work/job-records.json" |
+    python3 "$suite/redact.py" "$state"
 route_receipts | cmp -s "$work/routes" -
 echo 'Persisted routing receipts matched after replacement.'
 sample
