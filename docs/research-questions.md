@@ -188,18 +188,15 @@ R10–R12 and R14 remain open for the actual worker, Pipeline, triggers and fail
 
 ### Phase 4 runtime admission (4.1)
 
-R10 remains **OPEN** for the shared-lake worker read. The namespace
-controls in the isolated 6-vCPU, 5-GiB guest attributed Docker's startup
-denial to its default seccomp filter. The approved exact-flag exception
-passed a disposable container control with enforcing AppArmor and zero
-outer capabilities. Trial J registered one tagged worker, verified the
-manual and scheduled results and effective limits, and recovered their
-original records after replacing the server and worker. R15 has the
-standalone catalog and object data-path evidence and measured worker use.
-Trial K captured bridge traffic and off-link denial controls without
-observer drops. Trial L identified an external model lookup in the
-server namespace and verified no off-link connection. The offline
-embedding control and materialization data path remain **OPEN**.
+Trial M verified manual and scheduled Windmill execution, separate state
+identities, exact Python output and effective worker limits in the
+isolated 6-vCPU, 5-GiB guest. An approved exact-flag seccomp exception
+admitted worker UID/PID isolation under enforcing AppArmor. The original
+job records survived server and worker replacement. The workload DNS
+controls showed only internal lookups. R10 remains **OPEN** for a worker
+reading the shared DuckLake in 4.3. R15 gains worker resource and
+traffic evidence alongside the standalone catalog and object data path.
+Worker reads of actual Parquet during materialization remain **OPEN**.
 [EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
 
 ### Phase 4 offline output contract (4.2)

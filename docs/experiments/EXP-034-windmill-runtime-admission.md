@@ -2,7 +2,7 @@
 
 - **Dates** 2026-12-01–02 UTC
 - **Research questions** R10, R15
-- **Status** Both Flow triggers and retained job history verified. Offline embedding control pending.
+- **Status** Integrated 4.1 acceptance demonstrated in trial M. Maintainer review pending.
 - **Issue** [4.1 / #85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85)
 - **Operator** Codex
 - **Baseline** `97d64e7` for trial E, refreshed against `c73222f` from `main` for subsequent trials
@@ -48,8 +48,8 @@ The maintainer approved **6 vCPU / 5 GiB** and a disposable **20 GiB**
 guest disk on 2026-12-01, subject to host capacity. The model reserves
 0.50 CPU and 384 MiB for the guest and Docker, yielding 5.99 CPU /
 4,864 MiB. Rounding up to 5 GiB leaves 640 MiB above the container caps.
-Retain the no-NIC guest, default container isolation, three internal
-bridges, separate state volume and independent reader. Confirm adequate
+Retain the no-NIC guest, three internal bridges, separate state volume
+and independent reader. The worker-only rule is recorded below. Confirm adequate
 host headroom and use the existing exclusive lease. The configured
 envelope passes arithmetic. Application working sets and isolation
 require guest measurements. The staged images
@@ -99,12 +99,9 @@ cleanup. Preserve failure evidence at the first stop.
 
 Checked 2026-12-01 UTC. The Windmill tag's example uses a privileged worker
 and opportunistic PID isolation. The candidate uses a nonprivileged UID
-1000 worker, drops all capabilities and requests mandatory unshare with
-the documented unprivileged flags. Those flags omit the private
-`/proc` mount. Effective PID isolation, default seccomp/AppArmor
-compatibility and access to the staged interpreter require observation.
-Stop at worker startup if the guest cannot support those flags and
-preserve the exact error. [Tagged Compose](https://github.com/windmill-labs/windmill/blob/v1.883.0/docker-compose.yml)
+1000 worker, drops all container capabilities and requests mandatory
+unshare with the documented unprivileged flags. Those flags omit the
+private `/proc` mount. The worker startup gate stops on an unshare failure. [Tagged Compose](https://github.com/windmill-labs/windmill/blob/v1.883.0/docker-compose.yml)
 · [Isolation options](https://www.windmill.dev/docs/advanced/security_isolation)
 · [Tagged worker](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-worker/src/worker.rs)
 
@@ -345,10 +342,13 @@ the exact result `42`, and the Python process's PID/user namespaces,
 network namespace, cgroup and FD limit against guest observations and the
 expected caps. The guest traces IP connect and addressed-send attempts
 before routing, including Docker's loopback resolver, and counts packets
-on the three bridges. It counts controlled local successes, denied
-off-link attempts on both IP families and loopback DNS separately from
-deployment, manual, schedule and replacement phases. It retains
-destination counts and drop counters without retaining packet payloads.
+from the three bridges and their guest-side ports. It tracks denied
+IPv4 and IPv6 controls separately from deployment, manual, schedule and
+replacement phases. Separate loopback observers classify workload DNS
+questions in the active Windmill server and worker. Each proves it sees
+both an internal name and the deliberate external control. The
+collectors retain destination counts, names and loss counters without
+retaining packet payloads.
 After disabling the schedule, it recreates the server and worker and
 reconciles original job records and persisted routing against the same
 state volume. Each case has a deadline, and failure goes through teardown
@@ -364,12 +364,12 @@ and guest poweroff.
 | --- | --- |
 | Admission with lake and reader | The original 2-vCPU, 2-GiB model returned exit 1. Trial E admitted the approved 6-vCPU, 5-GiB, 20-GiB envelope. The guest reported 5,034,500 KiB of RAM (4,916 MiB rounded down), and the peak configured model including its reserve was 5.99 CPU / 4,864 MiB. |
 | Pinned supply and artifact integrity | Both new OCI archives and four Phase 3 image archives passed offline and guest verification. Host CPython 3.12.16 returned exactly `42` and the expected interpreter hash. Its staged DuckDB wheel reported `v1.5.6 / 069cc9f9b5` and exact rows `[(42,)]` for the in-memory sum. Signed local builds matched and the tampered-signature and wrong-version controls were rejected. |
-| Internal connectivity and egress denial | The catalog, object and state bridges passed all existing host and cross-network IPv4/IPv6 controls and the delegated-DNS control. The actual server and PostgreSQL namespaces reached their peer in both address families and got `ENETUNREACH` for the off-link TCP controls. All service ports remained unpublished. |
-| Independent reader | Trials D and E returned exactly `42` after the guarded DuckLake attachment and signed S3 identity verification. The retired bucket bootstrap identity got `403 InvalidAccessKeyId`. Only lab bootstrap metadata and identity markers were written. |
-| State authentication and server health | Trials D and E returned PostgreSQL `18.7 (Debian 18.7-1.pgdg13+5)`. The server failed authentication and never became healthy with the wrong password. With valid credentials, it started as `CE v1.883.0`, recorded successful migrations and reported a healthy state database. The detailed API returned `degraded` with zero workers in trial E. |
-| Worker registration and process isolation | Trial E stopped at mandatory unshare with EPERM. Trial G isolated Docker seccomp and admitted the exact flags with enforcing AppArmor. Trial H registered one v1.883.0 worker in group `lab` under the exact rule. The worker reported `unshare` isolation and exactly `dependency` and `lab-runtime` tags. |
-| Job execution and retained history | Trial J completed the dependency job and both manual and scheduled Flows on one registered worker. Both Python steps returned exactly `42` with the staged interpreter hash, nested PID/user namespaces, and verified cgroup and FD limits. The schedule was disabled after the observed tick. Replaced server and worker containers returned the same five API job records and persisted routing receipts from the retained state volume. |
-| Teardown and lease | Trial J removed the project containers, named volumes, bridges, firewall rules and private state after its traffic gate failed. QEMU exited 0 after kernel powerdown, and the launcher removed the overlay. Nonblocking lease reacquisition returned 0. Trial I reached the guest deadline before project teardown, then powered down and removed its disposable overlay. |
+| Internal connectivity and egress denial | Trial M passed all three bridge preflights and the actual server, state DB and worker namespace controls over IPv4 and IPv6. Both Windmill loopback observers identified the internal answer and blocked external-name control. During the workload, the only observed questions were for `windmill-db`. All off-link socket attempts came from the explicit denied controls. All service ports remained unpublished. |
+| Independent reader | In trial M the guarded DuckLake reader returned exactly `42` with a signed S3 identity before jobs, after jobs and after replacement. The retired bucket bootstrap identity got `403 InvalidAccessKeyId`. Lake writes were limited to lab bootstrap metadata and identity markers. |
+| State authentication and server health | Trial M reproduced PostgreSQL `18.7 (Debian 18.7-1.pgdg13+5)` and rejected the server's wrong password before readiness. With the scoped state login it migrated successfully and reported `CE v1.883.0` and a healthy database. Authorization controls verified the separate worker login's queue and migration-receipt grants and the expected denials. |
+| Worker registration and process isolation | Trial E stopped at mandatory unshare with EPERM. Trial G isolated Docker seccomp and admitted the exact flags with enforcing AppArmor. Trials H and M registered one v1.883.0 worker in group `lab` under the exact rule. The worker reported `unshare` isolation and exactly `dependency` and `lab-runtime` tags. |
+| Job execution and retained history | Trials J and M completed the dependency job and both manual and scheduled Flows on one registered worker. Both Python steps returned exactly `42` with the staged interpreter hash, nested PID/user namespaces, and verified cgroup and FD limits. The schedule was disabled after the observed tick. Replaced server and worker containers returned the same five API job records and persisted routing receipts from the retained state volume. |
+| Teardown and lease | Trial M removed containers, volumes, bridges, firewall rules and private state. It reported `PHASE4_RESULT=0`. QEMU exited 0 after kernel powerdown, the launcher removed the overlay, and nonblocking lease reacquisition returned 0. |
 | Offline and repository checks | Docker Compose 2.40.3 rendered the expected quotas and isolation options. The Flow payload matched the tagged API schema with `jsonschema 4.10.3`. Repository validation, repository-check self-tests, shell syntax, Python compilation and 76 unit tests passed after refreshing main. |
 
 ### Configured caps and observed pre-worker use
@@ -483,25 +483,58 @@ tasks. The follow-up disables this unused server feature for the offline
 trial and retains the same job source, sandbox and network isolation.
 [Tagged embedding initialization](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-api-embeddings/src/lib.rs)
 · [Tagged dependency lock](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/Cargo.lock)
+· [hf-hub 0.4.3 default endpoint](https://docs.rs/hf-hub/0.4.3/src/hf_hub/api/tokio.rs.html)
 [Linux 6.8 socket paths](https://github.com/torvalds/linux/blob/v6.8/net/socket.c)
 · [Linux 6.8 address structure](https://github.com/torvalds/linux/blob/v6.8/include/linux/socket.h)
 
+### Trial M full offline gate
+
+Trial M repeated the workload and restart on the same approved envelope.
+The manual Flow started at `08:03:57.388897Z` and finished at
+`08:03:57.576875Z`. The scheduled Flow was queued for `08:04:15Z`,
+started at `08:04:15.012552Z` and finished at `08:04:15.122190Z`.
+The dependency job and both parent/step pairs routed to the one
+registered `lab` worker. Both steps returned `42` using the exact
+CPython 3.12.16 executable hash. Each reported a nested PID/user
+namespace, the worker's unchanged network namespace and cgroup, limits
+of 2 CPUs, 1,536 MiB, zero swap, 128 PIDs and 512 FDs, seccomp filtering
+and no-new-privileges. The server and worker were replaced and five
+original API records and SQL routing receipts matched.
+
+The dependency log listed no requirements. The only workload DNS
+questions were for `windmill-db` during deployment, four in the server
+namespace and two in the worker namespace. Both loopback observers
+recorded their two controls and zero drops. The bridge observer saw
+40 IPv4 and 26,049 IPv6 packets with zero drops, off-bridge packets,
+trace overruns or pending events. The explicit control sockets were
+the only off-link destination attempts across startup, jobs and
+replacement. The disconnected guest passed the offline job gate with
+no external fetch. The DNS capture resolves workload questions from the
+Windmill service namespaces. The startup and replacement trace records
+resolver destinations and off-link attempts.
+
+The highest sampled worker memory peak was 150,695,936 bytes (143.7 MiB),
+and its associated cgroup sample recorded 51 peak PIDs and 650,611 CPU
+microseconds. The highest sampled independent-reader memory peak was
+143,302,656 bytes (136.7 MiB). The reader ran at stage boundaries.
+Both configured client slots remain in the concurrent admission budget.
+The guest reported `PHASE4_RESULT=0` with verified project teardown,
+kernel poweroff, overlay removal and free lease.
+[Trial M timestamps, IDs, network and resource evidence](evidence/EXP-034-offline-gate.txt)
+· [Evidence checksums](evidence/EXP-034.sha256)
+
 ## Interpretation and follow-up
 
-The approved guest admitted the catalog, object store, Windmill state
-DB and server, including the independent reader. The measured startup
-and reader samples establish bounded operation through worker admission.
-Concurrent Flow and independent-reader use remains a configured
-allowance. The independent reader is checked at stage boundaries. Trial G attributed the worker's default-profile failure to Docker
-seccomp and verified the exact exception with the pinned image.
-[Trial G namespace and migration excerpt](evidence/EXP-034-worker-controls.txt) [Docker default syscall policy](https://docs.docker.com/engine/security/seccomp/)
-· [Windmill isolation startup](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-worker/src/worker.rs)
+The approved 6-vCPU, 5-GiB, 20-GiB guest supported the pinned server,
+restricted state DB identities, one isolated worker and the independent
+lake reader under the observed test schedule. The Docker policy
+exception is restricted to the exact worker namespace syscall argument.
+The resulting process isolation supports the trusted synthetic fixture.
+The Flow and PostgreSQL state survived service replacement. Trial M
+demonstrates 4.1's technical criteria and the PR remains open for review.
 
-Keep 4.1 open at this boundary and retain the 4.3 dependency. R10 remains
-open for a registered worker and its eventual shared-lake read. R15
-retains the standalone data-path evidence and now has measured Phase 4
-resource data through server startup. Trial J adds measured worker startup, manual and scheduled execution,
-and retained state after replacement. Trial K adds loss-free bridge and
-socket evidence. Trial L identified the server-side embedding lookup.
-The loss-free offline gate with that feature disabled and the
-materialization data path remain open.
+R10 remains **OPEN** for the worker's exact shared DuckLake read in
+4.3. R15 retains the standalone catalog and object data-path evidence
+and gains bounded worker resource and offline traffic observations.
+Reading actual Parquet and measuring the materialization path from the
+worker remain open. The 4.3 dependency remains in place for review.
