@@ -81,6 +81,7 @@ services:
       DATABASE_URL_FILE: /run/secrets/server-db-url
       DATABASE_CONNECTIONS: "8"
       SYNC_CACHED_RT: "false"
+      DISABLE_EMBEDDING: "true"
     secrets: [server-db-url, api-admin]
     depends_on:
       windmill-db:
