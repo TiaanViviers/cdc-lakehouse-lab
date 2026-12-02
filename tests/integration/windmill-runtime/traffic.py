@@ -14,7 +14,7 @@ import sys
 from time import monotonic
 
 SOCKET_EVENT = re.compile(
-    r"\b(?:connect|send): .*family=(\d+) port=(0x[\da-f]+) "
+    r"\b(?:connect|sendto|sendmsg): .*family=(\d+) port=(0x[\da-f]+) "
     r"v4=(0x[\da-f]+) a=(0x[\da-f]+) b=(0x[\da-f]+) c=(0x[\da-f]+) d=(0x[\da-f]+)"
 )
 DNS = ipaddress.ip_address("127.0.0.11")
@@ -56,6 +56,10 @@ def main():
     # The master alone mostly sees traffic addressed to the guest. Include
     # its guest-side ports to observe traffic switched between containers.
     stream = socket.socket(socket.AF_PACKET, socket.SOCK_DGRAM, socket.htons(3))
+    # Measure container-originated frames as they arrive on guest-side veths.
+    # SO_RCVBUFFORCE applies only to this observer, not to guest sysctls.
+    stream.setsockopt(263, 23, 1)  # SOL_PACKET, PACKET_IGNORE_OUTGOING
+    stream.setsockopt(socket.SOL_SOCKET, 33, 2 * 1024 * 1024)  # SO_RCVBUFFORCE
     stream.setblocking(False)
     selector.register(stream, selectors.EVENT_READ)
     interfaces = Path("/sys/class/net")
@@ -94,7 +98,7 @@ def main():
                         if phase not in PHASES:
                             raise SystemExit("invalid traffic phase")
                         attempts[phase]
-                    elif re.search(r"\b(?:connect|send): ", line):
+                    elif re.search(r"\b(?:connect|sendto|sendmsg): ", line):
                         address, port = socket_destination(line)
                         if address == DNS and port == 53:
                             kind = "delegated_dns"
@@ -112,6 +116,8 @@ def main():
 
             packet, sender = stream.recvfrom(48)
             name = sender[0]
+            if name in {"lo", "docker0"}:
+                continue
             if name not in bridges:
                 try:
                     name = Path(os.readlink(interfaces / name / "master")).name

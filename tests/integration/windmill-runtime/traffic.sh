@@ -23,7 +23,7 @@ traffic_cleanup() {
     return "$bad"
 }
 traffic_start() {
-    local probe pointer symbol bridge subnet
+    local probe pointer symbol length fetch bridge subnet
     if ! mountpoint -q "$traffic_root"; then
         mount -t tracefs -o nodev,nosuid,noexec tracefs "$traffic_root"
         traffic_mounted=1
@@ -34,19 +34,22 @@ traffic_start() {
     echo 128 > "$traffic_instance/buffer_size_kb"
     echo 0 > "$traffic_instance/buffer_percent"
     echo mono > "$traffic_instance/trace_clock"
-    for probe in connect send; do
-        if [[ $probe == connect ]]; then
-            symbol=security_socket_connect
-            pointer='$arg2'
-        else
-            symbol=security_socket_sendmsg
-            # struct msghdr starts with msg_name, a pointer to the destination.
-            pointer='+0($arg2)'
-        fi
-        printf 'p:cdc41net/%s %s family=+0(%s):u16 port=+2(%s):x16 v4=+4(%s):x32 a=+8(%s):x32 b=+12(%s):x32 c=+16(%s):x32 d=+20(%s):x32\n' \
-            "$probe" "$symbol" "$pointer" "$pointer" "$pointer" "$pointer" "$pointer" "$pointer" "$pointer" >> "$traffic_root/kprobe_events"
+    for probe in connect sendto sendmsg; do
+        case $probe in
+            connect) symbol=__sys_connect pointer='$arg2' length='$arg3' fetch='+u' ;;
+            sendto) symbol=__sys_sendto pointer='$arg5' length='$arg6' fetch='+u' ;;
+            sendmsg)
+                symbol=security_socket_sendmsg
+                # On amd64, struct msghdr starts with msg_name and msg_namelen.
+                pointer='+0($arg2)' length='+8($arg2)' fetch='+'
+                ;;
+        esac
+        printf 'p:cdc41net/%s %s len=%s:s32 family=%s0(%s):u16 port=%s2(%s):x16 v4=%s4(%s):x32 a=%s8(%s):x32 b=%s12(%s):x32 c=%s16(%s):x32 d=%s20(%s):x32\n' \
+            "$probe" "$symbol" "$length" "$fetch" "$pointer" "$fetch" "$pointer" \
+            "$fetch" "$pointer" "$fetch" "$pointer" "$fetch" "$pointer" \
+            "$fetch" "$pointer" "$fetch" "$pointer" >> "$traffic_root/kprobe_events"
         traffic_probes+=("$probe")
-        echo 'family == 2 || family == 10' > "$traffic_instance/events/cdc41net/$probe/filter"
+        echo '(family == 2 && len >= 16) || (family == 10 && len >= 28)' > "$traffic_instance/events/cdc41net/$probe/filter"
         echo 1 > "$traffic_instance/events/cdc41net/$probe/enable"
     done
     for suffix in c o w; do
