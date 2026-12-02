@@ -133,6 +133,33 @@ traffic_phase worker-startup
 start_worker worker-controls
 sample
 
+dns_pids=()
+dns_stop() {
+    local observer bad=0
+    for observer in "${dns_pids[@]}"; do kill -TERM "$observer" 2>/dev/null || bad=1; done
+    for observer in "${dns_pids[@]}"; do wait "$observer" || bad=1; done
+    dns_pids=()
+    return "$bad"
+}
+echo controls > "$work/dns-phase"
+for target in server worker; do
+    target_pid=$(pid_of "$(cid "windmill-$target")")
+    nsenter -t "$target_pid" -n python3 "$suite/dns.py" "$work" "$target" &
+    dns_pids+=("$!")
+    for ((i=0; i<25; i++)); do
+        [[ ! -f $work/dns-$target.ready ]] || break
+        kill -0 "${dns_pids[-1]}" || die "loopback observer exited before readiness"
+        sleep .1
+    done
+    [[ -f $work/dns-$target.ready ]] || die "bounded loopback observer did not start"
+    timeout 7s nsenter -t "$target_pid" -n python3 "$suite/network.py" --dns-control
+    for ((i=0; i<25; i++)); do
+        [[ ! -f $work/dns-$target.calibrated ]] || break
+        sleep .1
+    done
+    [[ -f $work/dns-$target.calibrated ]] || die "loopback observer did not see both controls"
+done
+
 ns_api() {
     nsenter --target "$(pid_of "$(cid windmill-server)")" --net \
         python3 "$suite/flows.py" "$WINDMILL_API_ADMIN_FILE" "$@"
@@ -158,6 +185,7 @@ if ! wait "$jobs_pid"; then
     die "Flow scenario failed"
 fi
 jobs_pid=
+dns_stop || die "loopback DNS evidence incomplete or non-lab lookup observed"
 route_receipts() {
     local job_ids
     job_ids=$(python3 - "$work/job-records.json" <<'PYIDS'

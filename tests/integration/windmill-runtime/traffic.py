@@ -151,9 +151,15 @@ def main():
     ))
     unexpected = any((counts["off_link_ipv4"] or counts["off_link_ipv6"])
                      for label, counts in attempts.items() if label not in CONTROL_PHASES)
-    dependency_dns = any(attempts[label]["delegated_dns"] for label in JOB_PHASES)
+    dns_paths = [ready.parent / f"dns-{service}.json" for service in ("server", "worker")]
+    dns_complete = all(path.is_file() for path in dns_paths)
+    scoped_queries = [json.loads(path.read_text()) for path in dns_paths] if dns_complete else []
+    unidentified_dns = any(attempts[label]["delegated_dns"]
+                           and not any(report.get(label) for report in scoped_queries)
+                           for label in JOB_PHASES)
     if not (controls_seen and JOB_PHASES <= attempts.keys() and packets["ipv4"] and packets["ipv6"]
-            and not (packets["off_bridge"] or drops or overruns or pending or unexpected or dependency_dns or buffered)):
+            and dns_complete and not unidentified_dns
+            and not (packets["off_bridge"] or drops or overruns or pending or unexpected or buffered)):
         raise SystemExit("STOP: capture controls, completeness or offline job destination check failed")
 
 

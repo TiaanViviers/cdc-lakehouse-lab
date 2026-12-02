@@ -76,6 +76,7 @@ clean() {
         kill -TERM "$jobs_pid" 2>/dev/null
         wait "$jobs_pid"
     fi
+    if declare -F dns_stop >/dev/null; then dns_stop || true; fi
     if declare -F traffic_cleanup >/dev/null; then traffic_cleanup || bad=1; fi
     if [[ -n ${LAKE_CATALOG_ID:-} && -n ${LAKE_OBJECTS_ID:-} && -n ${WINDMILL_STATE_ID:-} ]]; then
         compose down --volumes --timeout 25 || bad=1

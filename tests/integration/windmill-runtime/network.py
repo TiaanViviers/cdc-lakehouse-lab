@@ -24,6 +24,9 @@ def dns_control():
 
 
 def main():
+    if sys.argv[1:] == ["--dns-control"]:
+        dns_control()
+        return
     address4, address6, port, *controls = sys.argv[1:]
     for family, peer, outside in (
         (socket.AF_INET, address4, "192.0.2.1"),
