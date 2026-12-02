@@ -31,6 +31,7 @@ traffic_start() {
     traffic_instance="$traffic_root/instances/cdc41-traffic"
     echo 0 > "$traffic_instance/tracing_on"
     echo 128 > "$traffic_instance/buffer_size_kb"
+    echo 0 > "$traffic_instance/buffer_percent"
     echo mono > "$traffic_instance/trace_clock"
     for probe in connect send; do
         if [[ $probe == connect ]]; then

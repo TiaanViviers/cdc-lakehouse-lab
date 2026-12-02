@@ -11,6 +11,7 @@ sample() {
     local service pid group cgroup mem quota pids fds
     local model="$work/model.json"
     if [[ -n $worker ]]; then names+=(windmill-worker); fi
+    printf 'Resource sample UTC %s\n' "$(date -u +%FT%TZ)"
     require_free_space
     for service in "${names[@]}"; do
         pid=$(pid_of "$(cid "$service")")
@@ -69,7 +70,7 @@ start_worker() {
     check_config
     compose up --no-build --pull never -d --no-deps windmill-worker
     worker=$(cid windmill-worker)
-    local start_state
+    local start_state prior_name=${2:-}
     for ((i=0; i<45; i++)); do
         start_state=$(docker_local inspect -f '{{.State.Status}}' "$worker")
         if [[ $start_state != running ]]; then
@@ -84,8 +85,8 @@ import json, sys
 workers = json.load(sys.stdin)
 assert len(workers) == 1 and workers[0]["worker_group"] == "lab"
 assert set(workers[0]["custom_tags"]) == {"lab-runtime", "dependency"}
-assert "1.883.0" in workers[0]["wm_version"]
-' <<<"$workers" 2>/dev/null; then
+assert "1.883.0" in workers[0]["wm_version"] and workers[0]["worker"] != sys.argv[1]
+' "$prior_name" <<<"$workers" 2>/dev/null; then
             worker_name=$(jq -er '.[0].worker' <<<"$workers")
             python3 -c 'import json,sys; w=json.load(sys.stdin)[0]; print("Registered worker", w["worker"], w["wm_version"], w.get("job_isolation"))' <<<"$workers"
             break
@@ -150,7 +151,11 @@ while kill -0 "$jobs_pid" 2>/dev/null; do
     sample
     sleep 1
 done
-wait "$jobs_pid"
+if ! wait "$jobs_pid"; then
+    jobs_pid=
+    compose logs --no-color --tail 20 windmill-server windmill-worker | python3 "$suite/redact.py" "$state"
+    die "Flow scenario failed"
+fi
 jobs_pid=
 route_receipts() {
     local job_ids
@@ -173,7 +178,7 @@ traffic_phase retention
 lake_read
 
 retained=$(docker_local volume inspect -f '{{.Name}} {{.Mountpoint}}' "${project}_windmill-data")
-old_server=$server old_worker=$worker
+old_server=$server old_worker=$worker old_worker_name=$worker_name
 traffic_phase replacement
 compose stop --timeout 25 windmill-worker windmill-server
 compose rm -f windmill-server windmill-worker
@@ -181,7 +186,7 @@ check_config
 compose up --no-build --pull never -d --wait --wait-timeout 150 windmill-server
 server=$(cid windmill-server)
 inspect_service windmill-server "$WINDMILL_STATE_ID" 2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3
-start_worker replacement-controls
+start_worker replacement-controls "$old_worker_name"
 traffic_phase retention
 [[ $server != "$old_server" && $worker != "$old_worker" ]]
 [[ $(docker_local volume inspect -f '{{.Name}} {{.Mountpoint}}' "${project}_windmill-data") == "$retained" ]]

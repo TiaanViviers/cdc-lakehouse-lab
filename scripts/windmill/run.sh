@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Phase 4 owns this disposable project. It reuses the Phase 3 services and clients.
 set -Eeuo pipefail
-trap 'printf "Phase 4 runner failed at line %s\n" "$LINENO" >&2' ERR
+trap 'printf "Phase 4 runner failed at %s:%s\n" "${BASH_SOURCE[0]}" "$LINENO" >&2' ERR
 umask 077
 export LC_ALL=C COMPOSE_PROGRESS=plain
 
@@ -69,12 +69,13 @@ unset LAKE_CATALOG_ID LAKE_OBJECTS_ID WINDMILL_STATE_ID
 bridges=()
 declare -a firewall_undo=()
 clean() {
-    local rc=$? bad=0 child remaining rule
+    local rc=$? bad=0 remaining rule
     trap - EXIT ERR
     set +e
-    for child in "${jobs_pid:-}"; do
-        [[ -z $child ]] || { kill -TERM "$child" 2>/dev/null; wait "$child"; }
-    done
+    if [[ -n ${jobs_pid:-} ]]; then
+        kill -TERM "$jobs_pid" 2>/dev/null
+        wait "$jobs_pid"
+    fi
     if declare -F traffic_cleanup >/dev/null; then traffic_cleanup || bad=1; fi
     if [[ -n ${LAKE_CATALOG_ID:-} && -n ${LAKE_OBJECTS_ID:-} && -n ${WINDMILL_STATE_ID:-} ]]; then
         compose down --volumes --timeout 25 || bad=1

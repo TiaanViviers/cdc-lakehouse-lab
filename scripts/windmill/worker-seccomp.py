@@ -11,7 +11,10 @@ BASE_SHA256 = "01536f1d1df938ae611eba20d6349e0de7a99b6ecdee1549427a0b01b8301e28"
 
 def main():
     baseline, output = map(Path, sys.argv[1:])
-    blob = baseline.read_bytes()
+    with baseline.open("rb") as source:
+        blob = source.read(65537)
+    if len(blob) > 65536:
+        raise SystemExit("STOP: Docker baseline seccomp profile exceeds 64 KiB")
     if hashlib.sha256(blob).hexdigest() != BASE_SHA256:
         raise SystemExit("STOP: Docker 29.1.3 baseline seccomp checksum mismatch")
     profile = json.loads(blob)

@@ -1,12 +1,13 @@
 """Use an authenticated loopback HTTP request in the Windmill server namespace."""
 
+from io import BytesIO
 import sys
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 
-def request_bytes(token, method, endpoint, body=None):
+def request_bytes(token, method, endpoint, body=None, *, diagnostic=False):
     if not endpoint.startswith("/") or endpoint.startswith("//"):
         raise SystemExit("invalid local API endpoint")
     request = Request(
@@ -22,8 +23,9 @@ def request_bytes(token, method, endpoint, body=None):
                 raise SystemExit("API response exceeded 256 KiB")
             return result
     except HTTPError as error:
-        # Error bodies can echo job inputs or credentials.
-        raise HTTPError(endpoint, error.code, "", {}, None) from None
+        # Only the synthetic scenario's redacted log may include bounded API diagnostics.
+        body = BytesIO(error.read(1024)) if diagnostic else None
+        raise HTTPError(endpoint, error.code, "", {}, body) from None
 
 
 def main():

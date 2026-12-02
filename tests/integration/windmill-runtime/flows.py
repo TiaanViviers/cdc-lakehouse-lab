@@ -46,12 +46,14 @@ class Run:
     def request(self, method, path, data=None, *, allow_missing=False):
         try:
             return request_bytes(
-                self.token, method, path, json.dumps(data).encode() if data is not None else None
+                self.token, method, path, json.dumps(data).encode() if data is not None else None,
+                diagnostic=True,
             )
         except HTTPError as error:
             if allow_missing and error.code == 404:
                 return None
-            raise SystemExit(f"{method} {path}: HTTP {error.code}") from None
+            diagnostic = error.read(1024).decode(errors="replace")
+            raise SystemExit(f"{method} {path}: HTTP {error.code} {json.dumps(diagnostic)}") from None
 
     def get(self, path, *, allow_missing=False):
         payload = self.request("GET", path, allow_missing=allow_missing)
@@ -63,7 +65,7 @@ class Run:
 
     def submit(self, root, out, worker_context, trace_marker):
         self.request("POST", "/workspaces/create", {"id": WORKSPACE, "name": "Lab runtime"})
-        self.request("POST", f"{PREFIX}/folders/create", {"name": "runtime"})
+        self.request("POST", f"{PREFIX}/folders/create", {"name": "runtime", "extra_perms": {"g/all": False}})
         flow = json.loads((root / "flow.json").read_text())
         flow["value"]["modules"][0]["value"]["content"] = (root / "probe.py").read_text()
         trace_marker.write_text("EXP034:deployment\n")
@@ -89,7 +91,8 @@ class Run:
         self.request("POST", f"{PREFIX}/schedules/create", {
             "path": SCHEDULE, "schedule": f"{target_tick.second} * * * * *", "timezone": "UTC",
             "script_path": FLOW, "is_flow": True, "enabled": True, "args": {},
-            "tag": "lab-runtime", "no_flow_overlap": True,
+            "tag": "lab-runtime", "no_flow_overlap": True, "cron_version": "v2",
+            "permissioned_as": "g/all", "preserve_permissioned_as": True,
         })
         try:
             def tick():
