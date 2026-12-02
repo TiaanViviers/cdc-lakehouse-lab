@@ -68,3 +68,24 @@ Only the explicit controls attempted off-link destinations. All off-link TCP con
 Deployment and scheduled phases each showed two Docker resolver socket events from tokio-rt-worker.
 Those events show the resolver address, not the DNS question. The offline job DNS gate remained open.
 Kernel poweroff, QEMU exit 0, overlay removal and lease reacquisition verified.
+
+Trial L runtime revision ca066c0f2b1ad1070fcbd53bd3bfa4dceaaa179e
+Trial L ISO SHA-256 69c08d3fe13acfed7cce85bd59349806eb90d819020e6beb6081c0f371e4fbda
+Loopback resolver control windmill-db: rcode=0 answers=1
+Loopback resolver control probe.example.invalid: rcode=2 answers=0
+Registered worker wk-lab-d0a305efbcc9-bml06 v1.883.0 unshare
+Loopback resolver control windmill-db: rcode=0 answers=1
+Loopback resolver control probe.example.invalid: rcode=2 answers=0
+Loopback resolver control windmill-db: rcode=0 answers=1
+Loopback resolver control probe.example.invalid: rcode=2 answers=0
+STOP: server scheduled requested a non-lab DNS name huggingface.co
+Scheduled queue {"id": "01a235c1-8905-bedc-88b9-70571a500d4b", "tag": "lab-runtime", "job_kind": "flow", "scheduled_for": "2026-12-02T07:57:03Z", "created_at": "2026-12-02T07:56:45.683586Z", "schedule_path": "f/runtime/offline_tick"}
+worker loopback DNS questions {"controls": {"probe.example.invalid": 1, "windmill-db": 1}} drops=0
+STOP: loopback DNS evidence incomplete or non-lab lookup observed
+Bridge packets {"ipv4": 27, "ipv6": 20285} drops 0
+Guest destination attempts by phase {"deployment": {"loopback": 6}, "manual": {"loopback": 5}, "observer-controls": {"delegated_dns": 4, "internal_ipv4": 2, "internal_ipv6": 2, "loopback": 12, "off_link_ipv4": 2, "off_link_ipv6": 2}, "scheduled": {"delegated_dns": 2, "loopback": 86}, "server-startup": {"delegated_dns": 13, "internal_ipv4": 7, "internal_ipv6": 17, "loopback": 68}, "worker-controls": {"delegated_dns": 10, "internal_ipv4": 4, "internal_ipv6": 8, "loopback": 18, "off_link_ipv4": 2, "off_link_ipv6": 2}, "worker-startup": {"delegated_dns": 9, "internal_ipv4": 5, "internal_ipv6": 11, "loopback": 133}} trace overruns 0 pending 0
+STOP: capture controls, completeness or offline job destination check failed
+Phase 4 teardown verified: no project containers, volumes, bridges, firewall rules or private state
+PHASE4_RESULT=1
+The external question was observed in the server network namespace. The socket trace saw no off-link connection outside the controls.
+Kernel poweroff, QEMU exit 0, overlay removal and lease reacquisition verified.

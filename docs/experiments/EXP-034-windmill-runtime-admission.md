@@ -2,7 +2,7 @@
 
 - **Dates** 2026-12-01–02 UTC
 - **Research questions** R10, R15
-- **Status** Both Flow triggers and retained job history verified. Workload DNS attribution pending.
+- **Status** Both Flow triggers and retained job history verified. Offline embedding control pending.
 - **Issue** [4.1 / #85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85)
 - **Operator** Codex
 - **Baseline** `97d64e7` for trial E, refreshed against `c73222f` from `main` for subsequent trials
@@ -473,6 +473,16 @@ two Docker-resolver socket events from `tokio-rt-worker`. Socket metadata
 establishes the resolver destination. The follow-up trial observes
 question names from the actual worker and server loopback interfaces
 and requires calibrated, loss-free capture for the workload windows.
+Trial L's server loopback observer classified the remaining lookup as
+`huggingface.co`. The worker observer recorded its controls and no
+non-lab lookup. The observed server lookup did not progress to an
+off-link connection. The tagged server initializes the `thenlper/gte-small`
+embedding model via `hf-hub` 0.4.3 and retries on failure. The pinned
+source reads `DISABLE_EMBEDDING=true` before spawning these background
+tasks. The follow-up disables this unused server feature for the offline
+trial and retains the same job source, sandbox and network isolation.
+[Tagged embedding initialization](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-api-embeddings/src/lib.rs)
+· [Tagged dependency lock](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/Cargo.lock)
 [Linux 6.8 socket paths](https://github.com/torvalds/linux/blob/v6.8/net/socket.c)
 · [Linux 6.8 address structure](https://github.com/torvalds/linux/blob/v6.8/include/linux/socket.h)
 
@@ -492,5 +502,6 @@ open for a registered worker and its eventual shared-lake read. R15
 retains the standalone data-path evidence and now has measured Phase 4
 resource data through server startup. Trial J adds measured worker startup, manual and scheduled execution,
 and retained state after replacement. Trial K adds loss-free bridge and
-socket evidence. Workload DNS attribution and the materialization data
-path remain open.
+socket evidence. Trial L identified the server-side embedding lookup.
+The loss-free offline gate with that feature disabled and the
+materialization data path remain open.
