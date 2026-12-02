@@ -6,7 +6,7 @@
 - **Issue** [4.1 / #85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85)
 - **Operator** Codex
 - **Baseline** `97d64e7` for trial E, refreshed against `c73222f` from `main` for subsequent trials
-- **Guest runtime revisions** `d475f2c` (trial E), `5604578` (trial G) and `4993f94` (trial H). See the staged ISO evidence.
+- **Guest runtime revisions** `d475f2c` (trial E), `5604578` (trial G) `4993f94` (trial H), and `4a04bdf` (trial I). See the staged ISO evidence.
 
 ## Hypothesis
 
@@ -428,13 +428,24 @@ include the guest-side bridge ports addresses that measurement gap.
 The observed schedule failure was HTTP 400. The tagged API resolves the
 schedule's run identity before persisting it and rejects reserved internal
 superadmin identities. It also defaults schedule parsing to legacy cron
-when no version is supplied. The next trial explicitly selects cron v2
-and the synthetic workspace's ordinary `g/all` group as the schedule
-principal. The scheduled acceptance and retained-history tests still
-require observation.
+when no version is supplied. Trial I explicitly selected cron v2 and the synthetic workspace's
+ordinary `g/all` group as the schedule principal. It reproduced the
+dependency and manual Flow checks. The API diagnostic identified the
+schedule's actual rejection: the configured `lab-runtime` worker tag
+was absent from the schedule principal's assignable tags. The follow-up
+runner configures `lab-runtime(lab_runtime)` in instance settings and
+checks that the tag is visible in `lab_runtime` and absent in `admins`
+before deployment. Trial I captured switched IPv4 and IPv6 traffic, then
+the observer's drain stayed busy after the schedule failure and the guest
+deadline ended the run with packet drops. The launcher verified kernel
+poweroff and removed the overlay before the next lease admission. The
+follow-up collector stops tracing first and bounds its drain. The
+schedule, loss-free capture and retained-history checks still require
+observation.
 [Trial H excerpt](evidence/EXP-034-manual-flow.txt)
 · [Tagged schedule API](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-api-schedule/src/lib.rs)
 · [Tagged run identity guard](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-common/src/auth.rs)
+· [Workspace-scoped worker tags](https://www.windmill.dev/docs/core_concepts/worker_groups#restrict-tags-to-specific-workspaces)
 
 ## Interpretation and follow-up
 
