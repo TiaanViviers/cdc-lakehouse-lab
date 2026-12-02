@@ -24,7 +24,7 @@ def load(connection, path):
 
 
 def main(scratch):
-    result = runpy.run_path(str(Path(__file__).with_name("probe.py")))["main"]()
+    result = runpy.run_path(str(Path(__file__).with_name("probe.py")))["payload"]()
     assert result["total"] == 42 and result["python_version"] == "3.12.16"
     assert result["python_sha256"] == "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230"
     print("Host probe", {key: result[key] for key in ("total", "python_version", "python_sha256")})

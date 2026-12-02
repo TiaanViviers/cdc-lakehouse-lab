@@ -221,10 +221,63 @@ the staged files. The Flow must independently report the executable hash.
    Keep the output ISO outside the media directory.
 
    ```bash
+   curl -fsSL --max-time 30 \
+       https://raw.githubusercontent.com/moby/moby/fbf3ed25f893e6ce21336f1101590e40a13934f4/vendor/github.com/moby/profiles/seccomp/default.json \
+       -o "$media/docker-29.1.3-seccomp.json"
+   python3 scripts/windmill/worker-seccomp.py "$media/docker-29.1.3-seccomp.json" "$scratch-seccomp.json"
    git archive --format=tar HEAD > "$media/repo.tar"
-   (cd "$media" && sha256sum *.tar *.zip *.whl *.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+   (cd "$media" && sha256sum *.tar *.zip *.whl *.gz docker-29.1.3-seccomp.json > SHA256SUMS && sha256sum -c SHA256SUMS)
    xorriso -as mkisofs -quiet -r -J -o "$iso" "$media"
    ```
+
+## Worker namespace gate
+
+**Verified documentation (2026-12-02 UTC).** Windmill CE 1.883.0
+(`10a9d3bf89103`) runs the configured unshare flags at startup when
+`ENABLE_UNSHARE_PID=true` and aborts if the probe fails. The launcher
+wraps supported child commands with the same flags and uses tini when
+available. The upstream unprivileged configuration omits `--mount-proc`.
+The default Docker Engine 29.1.3 policy only allows `unshare` when the
+container has `CAP_SYS_ADMIN`. Its syscall check precedes the Linux
+syscall-entry tracepoint. A PID namespace without a new user namespace
+requires that capability in the owning user namespace. Ubuntu 24.04 also
+restricts unprivileged user namespaces through AppArmor.
+[Tagged worker](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-worker/src/worker.rs)
+· [Child wrapper](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-worker/src/common.rs)
+· [Moby 29.1.3 policy](https://github.com/moby/moby/blob/fbf3ed25f893e6ce21336f1101590e40a13934f4/vendor/github.com/moby/profiles/seccomp/default_linux.go)
+· [Linux syscall entry](https://github.com/torvalds/linux/blob/v6.8/kernel/entry/common.c)
+· [Linux namespaces](https://man7.org/linux/man-pages/man7/user_namespaces.7.html)
+· [Ubuntu AppArmor](https://documentation.ubuntu.com/security/security-features/privilege-restriction/apparmor/)
+
+**Observed.** In trial G, the default container reported `Seccomp: 2`,
+one filter, enforcing `docker-default`, `NoNewPrivs: 1` and zero effective
+and bounding capabilities. Its unshare exited EPERM with a syscall exit
+event and no entry event. The exact exception produced entry with flags
+`0x30000000`, successful exit and a different PID namespace whose first
+process was PID 1. Adding `CLONE_NEWNET` or requesting just `CLONE_NEWUSER`
+again returned EPERM before entry. The same guest kernel accepted a
+PID-only call from guest root and rejected it from native UID 1000 with
+zero capabilities. Native UID 1000 with both flags under enforcing
+`docker-default`, without the container seccomp filter, succeeded. The
+native unconfined UID 1000 call reached the kernel and returned zero
+from unshare, then failed writing `uid_map`. AppArmor audited a capability
+denial under `unprivileged_userns` in that case. The live kernel had
+nonzero user/PID namespace quotas and both Ubuntu userns sysctls enabled.
+These controls attribute the original container failure to seccomp and
+distinguish it from the separate native AppArmor restriction.
+[Bounded trace](../../tests/integration/windmill-runtime/namespace.sh)
+
+**Decision.** The maintainer approved a worker-only seccomp exception in
+the disposable VM on 2026-12-02. The runner checks the upstream baseline
+hash and generates one syscall rule for argument 0 exactly equal to
+`CLONE_NEWUSER | CLONE_NEWPID` (`0x30000000`). The probe changes no other
+rule. The worker remains UID 1000 with all outer container capabilities
+dropped, enforcing `docker-default`, no-new-privileges and the inherited
+container mounts, cgroup and internal network. The job PID/user namespace
+does not create a private procfs, filesystem or network. This limits the
+trial to the repository's trusted synthetic code. Worker-readable files
+are inside the worker trust boundary.
+[Profile generator](../../scripts/windmill/worker-seccomp.py)
 
 ## Guest procedure
 
@@ -259,8 +312,8 @@ PostgreSQL 18.7 cluster and a separate API bootstrap token. The pinned
 Windmill server must reject the wrong state password before it can prove
 version, live migration state and authenticated connectivity with the
 correct one. The runner verifies effective cgroups and dual-stack local
-TCP and off-link controls before worker admission. The worker requires
-unshare and inherits Docker's default seccomp and AppArmor profiles.
+TCP and off-link controls before worker admission. The worker requires unshare and uses the generated worker-only seccomp
+profile under Docker's default AppArmor enforcement.
 
 The Flow scenario verifies an exact fresh worker/group/tag, the deploy
 dependency job, an explicitly submitted job and one cron tick. It

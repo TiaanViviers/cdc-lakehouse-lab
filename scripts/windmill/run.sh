@@ -72,9 +72,10 @@ clean() {
     local rc=$? bad=0 child remaining rule
     trap - EXIT ERR
     set +e
-    for child in "${jobs_pid:-}" "${trace_pid:-}"; do
+    for child in "${jobs_pid:-}"; do
         [[ -z $child ]] || { kill -TERM "$child" 2>/dev/null; wait "$child"; }
     done
+    if declare -F traffic_cleanup >/dev/null; then traffic_cleanup || bad=1; fi
     if [[ -n ${LAKE_CATALOG_ID:-} && -n ${LAKE_OBJECTS_ID:-} && -n ${WINDMILL_STATE_ID:-} ]]; then
         compose down --volumes --timeout 25 || bad=1
     fi
@@ -286,6 +287,9 @@ echo 'Wrong state password: authentication rejected and server readiness blocked
 compose rm -fs windmill-server
 printf 'postgresql://wm41_server:%s@windmill-db:5432/windmill\n' \
     "$(<"$state/server-password")" > "$WINDMILL_SERVER_DB_URL_FILE"
+source "$suite/traffic.sh"
+traffic_start
+traffic_phase server-startup
 if ! compose up --no-build --pull never -d --wait --wait-timeout 150 windmill-server; then
     compose logs --no-color --tail 20 windmill-server | python3 "$suite/redact.py" "$state"
     die "pinned server did not reach readiness with valid state credentials"

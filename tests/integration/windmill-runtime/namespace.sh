@@ -43,8 +43,8 @@ same_flags=(--user --map-root-user --pid --fork)
 unprivileged=(setpriv --reuid=1000 --regid=1000 --clear-groups
     --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs)
 run_case() {
-    local label=$1 expected=$2 rc=0
-    shift 2
+    local label=$1 expected=$2 flags=$3 rc=0
+    shift 3
     echo "Namespace control: $label"
     : > "$instance/trace"
     echo 1 > "$instance/tracing_on"
@@ -54,23 +54,29 @@ run_case() {
     awk '/unshare-[0-9]+.*sys_(enter_|exit_)?unshare/ {print; found++}
          END {if (!found) print "No unshare syscall trace event"}' "$instance/trace"
     [[ $rc == "$expected" ]]
+    if [[ $flags == filtered ]]; then
+        if grep -Eq 'unshare-[0-9]+.*sys_unshare\(unshare_flags:' "$instance/trace"; then return 1; fi
+        grep -Eq 'unshare-[0-9]+.*sys_unshare -> 0xffffffffffffffff' "$instance/trace"
+    else
+        grep -Eq "unshare-[0-9]+.*sys_unshare\(unshare_flags: $flags\)" "$instance/trace"
+    fi
 }
 container=(docker run --rm --network none --pull never --user 1000:1000
     --cap-drop ALL --security-opt no-new-privileges:true --pids-limit 24 --cpus .5
     --memory 96m --memory-swap 96m --ulimit nofile=128:128 --log-driver none
     --entrypoint /bin/sh)
-run_case docker-default 1 "${container[@]}" "$image" -ec "$probe" probe "${same_flags[@]}"
-run_case docker-exact-rule 0 "${container[@]}" --security-opt "seccomp=$profile" "$image" \
+run_case docker-default 1 filtered "${container[@]}" "$image" -ec "$probe" probe "${same_flags[@]}"
+run_case docker-exact-rule 0 30000000 "${container[@]}" --security-opt "seccomp=$profile" "$image" \
     -ec "$probe" probe "${same_flags[@]}"
-run_case docker-extra-net-denied 1 "${container[@]}" --security-opt "seccomp=$profile" "$image" \
+run_case docker-extra-net-denied 1 filtered "${container[@]}" --security-opt "seccomp=$profile" "$image" \
     -ec "$probe" probe "${same_flags[@]}" --net
-run_case docker-user-only-denied 1 "${container[@]}" --security-opt "seccomp=$profile" "$image" \
+run_case docker-user-only-denied 1 filtered "${container[@]}" --security-opt "seccomp=$profile" "$image" \
     -ec "$probe" probe --user --map-root-user
-run_case guest-pid-with-capability 0 sh -ec "$probe" probe --pid --fork
-run_case guest-pid-without-capability 1 "${unprivileged[@]}" sh -ec "$probe" probe --pid --fork
-run_case guest-user-and-pid 1 "${unprivileged[@]}" sh -ec "$probe" probe "${same_flags[@]}"
+run_case guest-pid-with-capability 0 20000000 sh -ec "$probe" probe --pid --fork
+run_case guest-pid-without-capability 1 20000000 "${unprivileged[@]}" sh -ec "$probe" probe --pid --fork
+run_case guest-user-and-pid 1 30000000 "${unprivileged[@]}" sh -ec "$probe" probe "${same_flags[@]}"
 if command -v aa-exec >/dev/null; then
-    run_case guest-docker-default-without-container-filter 0 aa-exec -p docker-default -- \
+    run_case guest-docker-default-without-container-filter 0 30000000 aa-exec -p docker-default -- \
         "${unprivileged[@]}" sh -ec "$probe" probe "${same_flags[@]}"
 else
     echo 'AppArmor-only comparison unavailable: aa-exec absent'

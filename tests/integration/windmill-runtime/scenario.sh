@@ -56,12 +56,13 @@ print(s["mem_limit"], int(Decimal(s["cpus"]) * 100000), s["pids_limit"], limit["
 
 service_network() {
     local source=$1 target=$2 port=$3 source_pid
+    shift 3
     source_pid=$(pid_of "$(cid "$source")")
     read -r ipv4 ipv6 < <(docker_local inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{.GlobalIPv6Address}}{{end}}' "$(cid "$target")")
     [[ -n $ipv4 && -n $ipv6 ]]
     [[ -z $(nsenter -t "$source_pid" -n ip -4 route show default) &&
         -z $(nsenter -t "$source_pid" -n ip -6 route show default) ]]
-    timeout 6s nsenter -t "$source_pid" -n python3 "$suite/network.py" "$ipv4" "$ipv6" "$port"
+    timeout 6s nsenter -t "$source_pid" -n python3 "$suite/network.py" "$ipv4" "$ipv6" "$port" "$@"
     echo "Network namespace checks: $source -> $target both address families"
 }
 start_worker() {
@@ -93,7 +94,17 @@ assert "1.883.0" in workers[0]["wm_version"]
     done
     ((i < 45)) || die "worker did not register with exact group and tags"
     [[ $(docker_local inspect -f '{{.AppArmorProfile}} {{.HostConfig.CapDrop}}' "$worker") == 'docker-default [ALL]' ]]
+    docker_local inspect -f '{{json .HostConfig.SecurityOpt}}' "$worker" |
+        python3 -c '
+import json, sys
+opts = json.load(sys.stdin)
+seccomp, = [item[8:] for item in opts if item.startswith(("seccomp=", "seccomp:"))]
+with open(sys.argv[1]) as profile:
+    assert json.loads(seccomp) == json.load(profile)
+print("Worker uses the exact generated seccomp policy under docker-default AppArmor")
+' "$WINDMILL_WORKER_SECCOMP_FILE"
     inspect_service windmill-worker "$WINDMILL_STATE_ID" 2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3
+    traffic_phase "$1"
     service_network windmill-worker windmill-db 5432
     service_network windmill-worker windmill-server 8000
 }
@@ -108,32 +119,22 @@ assert health["status"] == "degraded"
 print("Authenticated API state:", health["status"], "database healthy; workers=0;",
       "process readiness flag=", checks["readiness"]["healthy"])
 '
-service_network windmill-server windmill-db 5432
+traffic_phase observer-controls
+service_network windmill-server windmill-db 5432 --dns-control
 service_network windmill-db windmill-server 8000
 sample
 docker_local info -f 'Guest Engine security options {{json .SecurityOptions}}'
 sysctl -e user.max_user_namespaces kernel.apparmor_restrict_unprivileged_userns
 api POST /settings/global/disable_hub '{"value":true}' >/dev/null
 api POST /settings/global/sync_hub_resource_types_daily '{"value":false}' >/dev/null
-start_worker
+traffic_phase worker-startup
+start_worker worker-controls
 sample
 
 ns_api() {
     nsenter --target "$(pid_of "$(cid windmill-server)")" --net \
         python3 "$suite/flows.py" "$WINDMILL_API_ADMIN_FILE" "$@"
 }
-for suffix in c o w; do
-    bridge="$project-$suffix"
-    subnet=$(docker_local network inspect -f '{{range .IPAM.Config}}{{.Subnet}} {{end}}' "$bridge")
-    printf '%s %s\n' "$bridge" "$subnet"
-done > "$work/trace-networks"
-python3 "$suite/traffic.py" "$work/capture-ready" "$project-c" "$project-o" "$project-w" < "$work/trace-networks" &
-trace_pid=$!
-for ((i=0; i<20; i++)); do
-    [[ ! -f $work/capture-ready ]] || break
-    sleep .1
-done
-[[ -f $work/capture-ready ]] || die "bounded capture did not start"
 python3 - "$(pid_of "$worker")" >"$work/worker-context.json" <<'PYCONTEXT'
 import json, os, pathlib, sys
 proc = pathlib.Path("/proc") / sys.argv[1]
@@ -142,7 +143,7 @@ context = {f"{kind}_namespace": os.readlink(proc / "ns" / kind) for kind in ("pi
 context["cgroup_inode"] = pathlib.Path("/sys/fs/cgroup", path.lstrip("/")).stat().st_ino
 print(json.dumps(context))
 PYCONTEXT
-ns_api submit "$work/job-records.json" "$work/worker-context.json" \
+ns_api submit "$work/job-records.json" "$work/worker-context.json" "$traffic_instance/trace_marker" \
     > >(python3 "$suite/redact.py" "$state") 2>&1 &
 jobs_pid=$!
 while kill -0 "$jobs_pid" 2>/dev/null; do
@@ -168,20 +169,20 @@ route_receipts > "$work/routes"
 [[ $(wc -l < "$work/routes") == 5 && $(cut -d '|' -f2 "$work/routes" | sort -u) == "$worker_name" ]]
 echo 'All five persisted job IDs routed to the single registered worker.'
 cat "$work/routes"
-kill -TERM "$trace_pid"
-wait "$trace_pid"
-trace_pid=
+traffic_phase retention
 lake_read
 
 retained=$(docker_local volume inspect -f '{{.Name}} {{.Mountpoint}}' "${project}_windmill-data")
 old_server=$server old_worker=$worker
+traffic_phase replacement
 compose stop --timeout 25 windmill-worker windmill-server
 compose rm -f windmill-server windmill-worker
 check_config
 compose up --no-build --pull never -d --wait --wait-timeout 150 windmill-server
 server=$(cid windmill-server)
 inspect_service windmill-server "$WINDMILL_STATE_ID" 2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3
-start_worker
+start_worker replacement-controls
+traffic_phase retention
 [[ $server != "$old_server" && $worker != "$old_worker" ]]
 [[ $(docker_local volume inspect -f '{{.Name}} {{.Mountpoint}}' "${project}_windmill-data") == "$retained" ]]
 timeout -k 2s 20s nsenter --target "$(pid_of "$server")" --net \
@@ -190,3 +191,4 @@ route_receipts | cmp -s "$work/routes" -
 echo 'Persisted routing receipts matched after replacement.'
 sample
 lake_read
+traffic_finish

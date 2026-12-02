@@ -61,11 +61,12 @@ class Run:
         UUID(job_id)
         return self.get(f"{PREFIX}/jobs_u/completed/get/{job_id}", allow_missing=True)
 
-    def submit(self, root, out, worker_context):
+    def submit(self, root, out, worker_context, trace_marker):
         self.request("POST", "/workspaces/create", {"id": WORKSPACE, "name": "Lab runtime"})
         self.request("POST", f"{PREFIX}/folders/create", {"name": "runtime"})
         flow = json.loads((root / "flow.json").read_text())
         flow["value"]["modules"][0]["value"]["content"] = (root / "probe.py").read_text()
+        trace_marker.write_text("EXP034:deployment\n")
         self.request("POST", f"{PREFIX}/flows/create", flow)
         deploy = self.get(f"{PREFIX}/flows/deployment_status/p/{FLOW}")
         dependency = wait_for(lambda: self.completed(deploy["job_id"]), 30, "deployment dependency")
@@ -78,10 +79,12 @@ class Run:
                "deployment dependency failed or was routed incorrectly")
         print("Deployment dependency", json.dumps(identity(dependency, timed=True)), flush=True)
 
+        trace_marker.write_text("EXP034:manual\n")
         reply = self.request("POST", f"{PREFIX}/jobs/run/f/{FLOW}", {})
         manual_id = str(UUID(reply.decode().strip().strip('"')))
         print("Manual enqueue acknowledged", manual_id, datetime.now(timezone.utc).isoformat(), flush=True)
         manual = self.prove(manual_id, None, worker_context, 20)
+        trace_marker.write_text("EXP034:scheduled\n")
         target_tick = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(seconds=18)
         self.request("POST", f"{PREFIX}/schedules/create", {
             "path": SCHEDULE, "schedule": f"{target_tick.second} * * * * *", "timezone": "UTC",
@@ -161,7 +164,8 @@ def main():
     token_file, mode, evidence, *arguments = sys.argv[1:]
     run = Run(Path(token_file).read_text().strip())
     if mode == "submit":
-        run.submit(Path(__file__).parent, Path(evidence), json.loads(Path(arguments[0]).read_text()))
+        worker, marker = map(Path, arguments)
+        run.submit(Path(__file__).parent, Path(evidence), json.loads(worker.read_text()), marker)
     elif mode == "reconcile":
         run.reconcile(Path(evidence))
     else:
