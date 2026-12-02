@@ -115,6 +115,8 @@ verify_image windmill-state docker.io/library/postgres@sha256:eece53c7c4410fb9c6
 verify_image windmill ghcr.io/windmill-labs/windmill@sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89 \
     2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3
 
+bash "$suite/namespace.sh" ghcr.io/windmill-labs/windmill@sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89
+
 mkdir "$CATALOG_COORD_DIR"
 mount -t tmpfs -o size=1m,nr_inodes=64,uid=65534,gid=65534,mode=0700,nodev,nosuid,noexec tmpfs "$CATALOG_COORD_DIR"
 mkdir -p "$CATALOG_STAGE_DIR/extensions" "$CATALOG_STAGE_DIR/wheel"
