@@ -2,7 +2,7 @@
 
 - **Dates** 2026-12-01–02 UTC
 - **Research questions** R10, R15
-- **Status** Scoped state roles, pinned worker and manual Flow verified in trial H. Scheduled Flow and replacement gate pending.
+- **Status** Trial J verified scoped state, both Flow triggers and retained job history. Loss-free traffic gate pending.
 - **Issue** [4.1 / #85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85)
 - **Operator** Codex
 - **Baseline** `97d64e7` for trial E, refreshed against `c73222f` from `main` for subsequent trials
@@ -368,8 +368,8 @@ and guest poweroff.
 | Independent reader | Trials D and E returned exactly `42` after the guarded DuckLake attachment and signed S3 identity verification. The retired bucket bootstrap identity got `403 InvalidAccessKeyId`. Only lab bootstrap metadata and identity markers were written. |
 | State authentication and server health | Trials D and E returned PostgreSQL `18.7 (Debian 18.7-1.pgdg13+5)`. The server failed authentication and never became healthy with the wrong password. With valid credentials, it started as `CE v1.883.0`, recorded successful migrations and reported a healthy state database. The detailed API returned `degraded` with zero workers in trial E. |
 | Worker registration and process isolation | Trial E stopped at mandatory unshare with EPERM. Trial G isolated Docker seccomp and admitted the exact flags with enforcing AppArmor. Trial H registered one v1.883.0 worker in group `lab` under the exact rule. The worker reported `unshare` isolation and exactly `dependency` and `lab-runtime` tags. |
-| Job execution and retained history | Trial H completed the dependency job and manual Flow on the registered worker. The pinned interpreter returned exactly `42` and the job reported the observed parent worker's cgroup and a nested PID/user namespace. Schedule creation returned HTTP 400 before any tick or retained-state replacement. |
-| Teardown and lease | Trial E removed the project containers, named volumes, bridges, firewall rules and private state. The guest reported `PHASE4_RESULT=1`, QEMU exited 0 after kernel powerdown, and the launcher removed the overlay. Nonblocking reacquisition of the lease after exit returned 0. |
+| Job execution and retained history | Trial J completed the dependency job and both manual and scheduled Flows on one registered worker. Both Python steps returned exactly `42` with the staged interpreter hash, nested PID/user namespaces, and verified cgroup and FD limits. The schedule was disabled after the observed tick. Replaced server and worker containers returned the same five API job records and persisted routing receipts from the retained state volume. |
+| Teardown and lease | Trial J removed the project containers, named volumes, bridges, firewall rules and private state after its traffic gate failed. QEMU exited 0 after kernel powerdown, and the launcher removed the overlay. Nonblocking lease reacquisition returned 0. Trial I reached the guest deadline before project teardown, then powered down and removed its disposable overlay. |
 | Offline and repository checks | Docker Compose 2.40.3 rendered the expected quotas and isolation options. The Flow payload matched the tagged API schema with `jsonschema 4.10.3`. Repository validation, repository-check self-tests, shell syntax, Python compilation and 76 unit tests passed after refreshing main. |
 
 ### Configured caps and observed pre-worker use
@@ -440,12 +440,35 @@ the observer's drain stayed busy after the schedule failure and the guest
 deadline ended the run with packet drops. The launcher verified kernel
 poweroff and removed the overlay before the next lease admission. The
 follow-up collector stops tracing first and bounds its drain. The
-schedule, loss-free capture and retained-history checks still require
-observation.
+schedule and retained-history checks completed in the next trial.
 [Trial H excerpt](evidence/EXP-034-manual-flow.txt)
 · [Tagged schedule API](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-api-schedule/src/lib.rs)
 · [Tagged run identity guard](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-common/src/auth.rs)
 · [Workspace-scoped worker tags](https://www.windmill.dev/docs/core_concepts/worker_groups#restrict-tags-to-specific-workspaces)
+
+### Trial J workload and recovery checkpoint
+
+The scheduled principal used the workspace-scoped tag and the server
+queued the run for the independently predicted tick at
+`2026-12-02T07:40:27Z`. The watcher matched exact parent/step links and
+timing for the manual and scheduled jobs. The registered worker changed
+from `wk-lab-84283890a549-pyKUY` to `wk-lab-33f717b6efb0-ROItp` after
+replacement. All five original API records and SQL routing receipts
+matched. The independent guarded reader returned exactly `42` before and
+after replacement. The worker's highest sampled memory peak was
+138,985,472 bytes under the 1,610,612,736-byte cap. Both Python steps
+observed that cap, zero swap, 2 CPUs, 128 PIDs and soft/hard FDs of 512.
+[Trial J receipts and samples](evidence/EXP-034-job-recovery.txt)
+
+The observer caught both IP families and drained without trace overruns
+or pending trace events. It reported 341 packet drops and attributed
+controlled socket destinations to unrelated guest processes. These
+results leave the traffic gate open. The next trial tests socket address
+length checks and reads explicit connect and sendto addresses before the
+kernel copies them. It uses a larger bounded observer receive buffer and
+records ingress onto the guest-side veths.
+[Linux 6.8 socket paths](https://github.com/torvalds/linux/blob/v6.8/net/socket.c)
+· [Linux 6.8 address structure](https://github.com/torvalds/linux/blob/v6.8/include/linux/socket.h)
 
 ## Interpretation and follow-up
 
@@ -461,6 +484,6 @@ seccomp and verified the exact exception with the pinned image.
 Keep 4.1 open at this boundary and retain the 4.3 dependency. R10 remains
 open for a registered worker and its eventual shared-lake read. R15
 retains the standalone data-path evidence and now has measured Phase 4
-resource data through server startup. Trial H adds measured worker startup and manual execution. The completed
-traffic, scheduled job and retained history checks, and file-backed
-reads during materialization remain open.
+resource data through server startup. Trial J adds measured worker startup, manual and scheduled execution,
+and retained state after replacement. Loss-free traffic evidence and the
+materialization data path remain open.

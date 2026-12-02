@@ -1,0 +1,52 @@
+EXP-034 trial J workload and retained-state checkpoint, UTC 2026-12-02
+Trial J runtime revision 4eff088584ed05be4b7735ee2fdcf053e7a9a562
+Trial J ISO SHA-256 9e48836dfe8c23c4271ea2e71ae50775c812b5859ecc864880c5cd2bcd47738c
+Lease held: 6 vCPU / 5120 MiB / 20 GiB; QEMU -nic none
+All three bridge preflights passed before starting services.
+
+Phase 4 isolated guest ABI 6.8.0-147-generic, MemTotal KiB=5034508 UTC 2026-12-02T07:36:11Z
+Peak plus guest reserve: 5.99 CPU, 4864 MiB
+Arithmetic fits 6 CPU / 4916 MiB guest
+Independent guarded reader returned exactly 42 with catalog and signed object identity
+State PostgreSQL: 18.7 (Debian 18.7-1.pgdg13+5)
+Wrong state password: authentication rejected and server readiness blocked
+State schema migration receipts successful
+State role controls: separate TCP logins, server owns migrations, worker reads migration receipts and can read/update the queue.
+State role denials: both logins denied cluster auth data (42501) and CONNECT to postgres; worker denied schema DDL, migration writes and SET ROLE postgres (42501).
+Loopback resolver control windmill-db: rcode=0 answers=1
+Loopback resolver control probe.example.invalid: rcode=2 answers=0
+Registered worker wk-lab-84283890a549-pyKUY v1.883.0 unshare
+Worker uses the exact generated seccomp policy under docker-default AppArmor
+Assignable lab-runtime tag verified in lab_runtime and absent from admins
+Deployment dependency log "job=01a235b2-509d-13b3-efd4-95fe278aab59 tag=dependency worker=wk-lab-84283890a549-pyKUY hostname=84283890a549 isolation=unshare\n\nRelocking script for step 'probe'\nresolving dependencies...\ncontent of requirements:\n\n"
+Deployment dependency {"id": "01a235b2-509d-13b3-efd4-95fe278aab59", "tag": "dependency", "job_kind": "flowdependencies", "created_at": "2026-12-02T07:40:08.161032Z", "started_at": "2026-12-02T07:40:08.258949Z", "completed_at": "2026-12-02T07:40:08.510267Z", "duration_ms": 197, "worker": "wk-lab-84283890a549-pyKUY", "success": true}
+Manual enqueue acknowledged 01a235b2-5389-a9b2-35b5-88851b6898d0 2026-12-02T07:40:08.980061+00:00
+Completed Flow [{"id": "01a235b2-5389-a9b2-35b5-88851b6898d0", "tag": "lab-runtime", "job_kind": "flow", "created_at": "2026-12-02T07:40:08.968770Z", "started_at": "2026-12-02T07:40:08.982450Z", "completed_at": "2026-12-02T07:40:09.316814Z", "duration_ms": 334, "worker": "wk-lab-84283890a549-pyKUY", "success": true, "result": {"pid": 2, "total": 42, "cgroup": {"cpu.max": "200000 100000", "pids.max": "128", "memory.max": "1610612736", "memory.swap.max": "0"}, "nofile": [512, 512], "seccomp": 2, "cgroup_inode": 12347, "net_namespace": "net:[4026532491]", "pid_namespace": "pid:[4026532549]", "python_sha256": "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230", "python_version": "3.12.16", "user_namespace": "user:[4026532548]", "no_new_privileges": 1, "process_namespace_pids": [91, 2]}}, {"id": "01a235b2-53b8-2dcf-18e2-efc86ae1f1b5", "tag": "lab-runtime", "job_kind": "flowscript", "created_at": "2026-12-02T07:40:09.014190Z", "started_at": "2026-12-02T07:40:09.025798Z", "completed_at": "2026-12-02T07:40:09.283035Z", "duration_ms": 232, "worker": "wk-lab-84283890a549-pyKUY", "parent_job": "01a235b2-5389-a9b2-35b5-88851b6898d0", "success": true, "result": {"pid": 2, "total": 42, "cgroup": {"cpu.max": "200000 100000", "pids.max": "128", "memory.max": "1610612736", "memory.swap.max": "0"}, "nofile": [512, 512], "seccomp": 2, "cgroup_inode": 12347, "net_namespace": "net:[4026532491]", "pid_namespace": "pid:[4026532549]", "python_sha256": "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230", "python_version": "3.12.16", "user_namespace": "user:[4026532548]", "no_new_privileges": 1, "process_namespace_pids": [91, 2]}}]
+Scheduled queue {"id": "01a235b2-5629-6f89-03a3-94c9dc998cc2", "tag": "lab-runtime", "job_kind": "flow", "scheduled_for": "2026-12-02T07:40:27Z", "created_at": "2026-12-02T07:40:09.631087Z", "schedule_path": "f/runtime/offline_tick"}
+Completed Flow [{"id": "01a235b2-5629-6f89-03a3-94c9dc998cc2", "tag": "lab-runtime", "job_kind": "flow", "created_at": "2026-12-02T07:40:09.631087Z", "started_at": "2026-12-02T07:40:27.014162Z", "completed_at": "2026-12-02T07:40:27.133349Z", "duration_ms": 119, "worker": "wk-lab-84283890a549-pyKUY", "schedule_path": "f/runtime/offline_tick", "success": true, "result": {"pid": 2, "total": 42, "cgroup": {"cpu.max": "200000 100000", "pids.max": "128", "memory.max": "1610612736", "memory.swap.max": "0"}, "nofile": [512, 512], "seccomp": 2, "cgroup_inode": 12347, "net_namespace": "net:[4026532491]", "pid_namespace": "pid:[4026532549]", "python_sha256": "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230", "python_version": "3.12.16", "user_namespace": "user:[4026532548]", "no_new_privileges": 1, "process_namespace_pids": [97, 2]}}, {"id": "01a235b2-9a1a-061d-8efa-0c3cdd8eba3e", "tag": "lab-runtime", "job_kind": "flowscript", "created_at": "2026-12-02T07:40:27.033901Z", "started_at": "2026-12-02T07:40:27.038051Z", "completed_at": "2026-12-02T07:40:27.125483Z", "duration_ms": 83, "worker": "wk-lab-84283890a549-pyKUY", "parent_job": "01a235b2-5629-6f89-03a3-94c9dc998cc2", "schedule_path": "f/runtime/offline_tick", "success": true, "result": {"pid": 2, "total": 42, "cgroup": {"cpu.max": "200000 100000", "pids.max": "128", "memory.max": "1610612736", "memory.swap.max": "0"}, "nofile": [512, 512], "seccomp": 2, "cgroup_inode": 12347, "net_namespace": "net:[4026532491]", "pid_namespace": "pid:[4026532549]", "python_sha256": "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230", "python_version": "3.12.16", "user_namespace": "user:[4026532548]", "no_new_privileges": 1, "process_namespace_pids": [97, 2]}}]
+All five persisted job IDs routed to the single registered worker.
+01a235b2-509d-13b3-efd4-95fe278aab59|wk-lab-84283890a549-pyKUY
+01a235b2-5389-a9b2-35b5-88851b6898d0|wk-lab-84283890a549-pyKUY
+01a235b2-53b8-2dcf-18e2-efc86ae1f1b5|wk-lab-84283890a549-pyKUY
+01a235b2-5629-6f89-03a3-94c9dc998cc2|wk-lab-84283890a549-pyKUY
+01a235b2-9a1a-061d-8efa-0c3cdd8eba3e|wk-lab-84283890a549-pyKUY
+Independent guarded reader returned exactly 42 with catalog and signed object identity
+Registered worker wk-lab-33f717b6efb0-ROItp v1.883.0 unshare
+Worker uses the exact generated seccomp policy under docker-default AppArmor
+Original dependency and both parent/step records retained after replacement
+Persisted routing receipts matched after replacement.
+Independent guarded reader returned exactly 42 with catalog and signed object identity
+Bridge packets {"ipv4": 80, "ipv6": 51708} drops 341
+Guest destination attempts by phase {"deployment": {"loopback": 353}, "manual": {"loopback": 224}, "observer-controls": {"delegated_dns": 163, "internal_ipv4": 2, "internal_ipv6": 2, "loopback": 607, "off_link_ipv4": 2, "off_link_ipv6": 8}, "replacement": {"delegated_dns": 574, "internal_ipv4": 104, "internal_ipv6": 485, "loopback": 1650}, "replacement-controls": {"internal_ipv4": 2, "internal_ipv6": 2, "off_link_ipv4": 2, "off_link_ipv6": 63}, "retention": {"delegated_dns": 139, "internal_ipv4": 12, "internal_ipv6": 1102, "loopback": 1466, "off_link_ipv6": 1}, "scheduled": {"delegated_dns": 97, "loopback": 4980}, "server-startup": {"delegated_dns": 234, "internal_ipv4": 195, "internal_ipv6": 1691, "loopback": 9841}, "worker-controls": {"delegated_dns": 6, "internal_ipv4": 148, "internal_ipv6": 309, "loopback": 571, "off_link_ipv4": 2, "off_link_ipv6": 49}, "worker-startup": {"delegated_dns": 35, "internal_ipv4": 100, "internal_ipv6": 123, "loopback": 1799}} trace overruns 0 pending 0
+STOP: capture controls, completeness or offline job destination check failed
+STOP: traffic observer incomplete or saw unexpected egress
+Phase 4 teardown verified: no project containers, volumes, bridges, firewall rules or private state
+PHASE4_RESULT=1
+
+Highest sampled memory per service across this trial, with its associated PID and CPU sample:
+lake-catalog effective memory=402653184 swap=0 cpu=50000/100000 pids=64 fds=256; observed peak_bytes=77766656 peak_pids=13 cpu_use_usec=3346607
+object-store effective memory=536870912 swap=0 cpu=75000/100000 pids=96 fds=256; observed peak_bytes=154464256 peak_pids=19 cpu_use_usec=1821411
+windmill-db effective memory=536870912 swap=0 cpu=50000/100000 pids=64 fds=256; observed peak_bytes=231460864 peak_pids=30 cpu_use_usec=8231707
+windmill-server effective memory=805306368 swap=0 cpu=100000/100000 pids=128 fds=512; observed peak_bytes=161230848 peak_pids=54 cpu_use_usec=1572034
+windmill-worker effective memory=1610612736 swap=0 cpu=200000/100000 pids=128 fds=512; observed peak_bytes=138985472 peak_pids=52 cpu_use_usec=665881
+QEMU exit=0 after kernel powerdown. Guest overlay absent. Nonblocking lease reacquisition returned 0.

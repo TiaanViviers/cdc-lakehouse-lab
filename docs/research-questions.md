@@ -192,11 +192,12 @@ R10 remains **OPEN** for the shared-lake worker read. The namespace
 controls in the isolated 6-vCPU, 5-GiB guest attributed Docker's startup
 denial to its default seccomp filter. The approved exact-flag exception
 passed a disposable container control with enforcing AppArmor and zero
-outer capabilities. Trial H registered one tagged worker and verified
-the manual Flow's Python result and limits. R15 has standalone catalog
-and object data-path evidence and measured Phase 4 use through the
-manual Flow. Scheduled execution, the complete traffic gate and the
-materialization data path remain **OPEN**.
+outer capabilities. Trial J registered one tagged worker, verified the
+manual and scheduled results and effective limits, and recovered their
+original records after replacing the server and worker. R15 has the
+standalone catalog and object data-path evidence and measured worker use.
+Loss-free traffic capture and the materialization data path remain
+**OPEN**.
 [EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
 
 ### Phase 4 offline output contract (4.2)
