@@ -1,0 +1,39 @@
+EXP-034 bounded integrated checkpoint before cron correction, UTC 2026-12-02
+Trial H runtime revision 4993f94700de162570da6910f2798c0b8db368f2
+Trial H ISO SHA-256 46ebc1d2f4b797fe7b718ec49b44a3a9dd40fc8ea0429ae828641382c74c6e2d
+Lease held: 6 vCPU / 5120 MiB / 20 GiB; QEMU -nic none
+
+Independent guarded reader returned exactly 42 with catalog and signed object identity
+State PostgreSQL: 18.7 (Debian 18.7-1.pgdg13+5)
+Wrong state password: authentication rejected and server readiness blocked
+State schema migration receipts successful
+State role controls: separate TCP logins, server owns migrations, worker reads migration receipts and can read/update the queue.
+State role denials: both logins denied cluster auth data (42501) and CONNECT to postgres; worker denied schema DDL, migration writes and SET ROLE postgres (42501).
+Loopback resolver control windmill-db: rcode=0 answers=1
+Loopback resolver control probe.example.invalid: rcode=2 answers=0
+Registered worker wk-lab-f1bceacf6c40-QzC4i v1.883.0 unshare
+Worker uses the exact generated seccomp policy under docker-default AppArmor
+Deployment dependency log "job=01a23595-eb09-438f-f76b-9db38ad3cc7a tag=dependency worker=wk-lab-f1bceacf6c40-QzC4i hostname=f1bceacf6c40 isolation=unshare\n\nRelocking script for step 'probe'\nresolving dependencies...\ncontent of requirements:\n\n"
+Deployment dependency {"id": "01a23595-eb09-438f-f76b-9db38ad3cc7a", "tag": "dependency", "job_kind": "flowdependencies", "created_at": "2026-12-02T07:09:07.151611Z", "started_at": "2026-12-02T07:09:07.240136Z", "completed_at": "2026-12-02T07:09:07.483135Z", "duration_ms": 200, "worker": "wk-lab-f1bceacf6c40-QzC4i", "success": true}
+Manual enqueue acknowledged 01a23595-eddc-e595-2ff2-4121ddcd0595 2026-12-02T07:09:07.942151+00:00
+Completed Flow [{"id": "01a23595-eddc-e595-2ff2-4121ddcd0595", "tag": "lab-runtime", "job_kind": "flow", "created_at": "2026-12-02T07:09:07.931787Z", "started_at": "2026-12-02T07:09:07.955028Z", "completed_at": "2026-12-02T07:09:08.269912Z", "duration_ms": 315, "worker": "wk-lab-f1bceacf6c40-QzC4i", "success": true, "result": {"pid": 2, "total": 42, "cgroup": {"cpu.max": "200000 100000", "pids.max": "128", "memory.max": "1610612736", "memory.swap.max": "0"}, "nofile": [512, 512], "seccomp": 2, "cgroup_inode": 12268, "net_namespace": "net:[4026532491]", "pid_namespace": "pid:[4026532549]", "python_sha256": "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230", "python_version": "3.12.16", "user_namespace": "user:[4026532548]", "no_new_privileges": 1, "process_namespace_pids": [92, 2]}}, {"id": "01a23595-ee13-6d76-7cac-69123731bbb2", "tag": "lab-runtime", "job_kind": "flowscript", "created_at": "2026-12-02T07:09:07.985338Z", "started_at": "2026-12-02T07:09:07.996218Z", "completed_at": "2026-12-02T07:09:08.237276Z", "duration_ms": 216, "worker": "wk-lab-f1bceacf6c40-QzC4i", "parent_job": "01a23595-eddc-e595-2ff2-4121ddcd0595", "success": true, "result": {"pid": 2, "total": 42, "cgroup": {"cpu.max": "200000 100000", "pids.max": "128", "memory.max": "1610612736", "memory.swap.max": "0"}, "nofile": [512, 512], "seccomp": 2, "cgroup_inode": 12268, "net_namespace": "net:[4026532491]", "pid_namespace": "pid:[4026532549]", "python_sha256": "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230", "python_version": "3.12.16", "user_namespace": "user:[4026532548]", "no_new_privileges": 1, "process_namespace_pids": [92, 2]}}]
+POST /w/lab_runtime/schedules/create: HTTP 400
+Bridge packets {"ipv6": 33} drops 0
+Guest destination attempts by phase {"deployment": {"loopback": 365}, "manual": {"loopback": 291}, "observer-controls": {"delegated_dns": 167, "internal_ipv4": 2, "internal_ipv6": 2, "loopback": 352, "off_link_ipv4": 2, "off_link_ipv6": 67}, "scheduled": {"delegated_dns": 187, "loopback": 21546}, "server-startup": {"delegated_dns": 110, "internal_ipv4": 114, "internal_ipv6": 567, "loopback": 11504}, "worker-controls": {"internal_ipv4": 2, "internal_ipv6": 7, "loopback": 149, "off_link_ipv4": 2, "off_link_ipv6": 24}, "worker-startup": {"delegated_dns": 80, "internal_ipv4": 22, "internal_ipv6": 135, "loopback": 1399}} trace overruns 0
+STOP: capture controls, completeness or offline job destination check failed
+Phase 4 teardown verified: no project containers, volumes, bridges, firewall rules or private state
+PHASE4_RESULT=1
+windmill-worker effective memory=1610612736 swap=0 cpu=200000/100000 pids=128 fds=512; observed peak_bytes=101285888 peak_pids=51 cpu_use_usec=375974
+windmill-worker effective memory=1610612736 swap=0 cpu=200000/100000 pids=128 fds=512; observed peak_bytes=113254400 peak_pids=53 cpu_use_usec=496310
+QEMU exit=0 after kernel powerdown. Guest overlay absent. Nonblocking lease reacquisition returned 0.
+
+Trial I runtime revision 4a04bdf51d8ef9b89363a80ad1ca7dc9b4d2a741
+Trial I ISO SHA-256 97356a3d20d703adeae0530e107487b2bf206d227cfbb93ef01f0e31db8424f6
+Registered worker wk-lab-08f00bca13cd-mnS65 v1.883.0 unshare
+POST /w/lab_runtime/schedules/create: HTTP 400 "Bad request: Tag lab-runtime is not included in the allowed CUSTOM_TAGS, which only super admins can go beyond: CustomTags { global: [\"chromium\"], specific: {} }"
+STOP: Flow scenario failed
+Bridge packets {"ipv4": 62, "ipv6": 659086} drops 17404
+STOP: capture controls, completeness or offline job destination check failed
+PHASE4_RESULT=124
+Collector drain did not complete at the first failure. The guest deadline expired.
+Project teardown was not observed. Kernel poweroff, QEMU exit 0 and overlay removal were verified before trial J acquired the lease.

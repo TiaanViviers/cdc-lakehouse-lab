@@ -1,0 +1,134 @@
+EXP-034 bounded worker namespace trace and migration checkpoint, UTC 2026-12-02
+Trial G runtime revision 5604578cd14d8570ad1d151ce4775fdcbc6efc9a
+Trial G ISO SHA-256 1253a656de307a8cadd941d7311a176bbb1c680b19dcfda16c9e7eb240429bb8
+Lease held: 6 vCPU / 5120 MiB / 20 GiB; QEMU -nic none
+Guest kernel 6.8.0-147-generic, Docker Engine 29.1.3, Compose 2.40.3
+
+Namespace diagnostic Engine 29.1.3 security ["name=apparmor","name=seccomp,profile=builtin","name=cgroupns"]
+user.max_user_namespaces = 19514
+user.max_pid_namespaces = 19514
+kernel.unprivileged_userns_clone = 1
+kernel.apparmor_restrict_unprivileged_userns = 1
+Namespace control: docker-default
+unshare version: unshare from util-linux 2.41.5
+AppArmor: docker-default (enforce)
+Uid:	1000	1000	1000	1000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+Seccomp_filters:	1
+outer PID namespace: pid:[4026532236]
+unshare: unshare failed: Operation not permitted
+Namespace control exit=1
+         unshare-1991    [003] ...1.   223.660051: sys_unshare -> 0xffffffffffffffff
+Namespace control: docker-exact-rule
+unshare version: unshare from util-linux 2.41.5
+AppArmor: docker-default (enforce)
+Uid:	1000	1000	1000	1000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+Seccomp_filters:	1
+outer PID namespace: pid:[4026532236]
+inner PID namespace: pid:[4026532296]
+inner PID=1 UID=0
+Namespace control exit=0
+         unshare-2075    [000] ...1.   224.574897: sys_unshare(unshare_flags: 30000000)
+         unshare-2075    [000] ...1.   224.574935: sys_unshare -> 0x0
+Namespace control: docker-extra-net-denied
+unshare version: unshare from util-linux 2.41.5
+AppArmor: docker-default (enforce)
+Uid:	1000	1000	1000	1000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+Seccomp_filters:	1
+outer PID namespace: pid:[4026532236]
+unshare: unshare failed: Operation not permitted
+Namespace control exit=1
+         unshare-2165    [000] ...1.   228.692276: sys_unshare -> 0xffffffffffffffff
+Namespace control: docker-user-only-denied
+unshare version: unshare from util-linux 2.41.5
+AppArmor: docker-default (enforce)
+Uid:	1000	1000	1000	1000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+Seccomp_filters:	1
+unshare: unshare failed: Operation not permitted
+outer PID namespace: pid:[4026532236]
+Namespace control exit=1
+         unshare-2249    [000] ...1.   229.698280: sys_unshare -> 0xffffffffffffffff
+Namespace control: guest-pid-with-capability
+unshare version: unshare from util-linux 2.39.3
+AppArmor: unconfined
+Uid:	0	0	0	0
+CapEff:	000001ffffffffff
+CapBnd:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+outer PID namespace: pid:[4026531836]
+inner PID namespace: pid:[4026532231]
+inner PID=1 UID=0
+Namespace control exit=0
+         unshare-2290    [000] ...1.   230.006335: sys_unshare(unshare_flags: 20000000)
+         unshare-2290    [000] ...1.   230.006342: sys_unshare -> 0x0
+Namespace control: guest-pid-without-capability
+unshare version: unshare from util-linux 2.39.3
+AppArmor: unconfined
+Uid:	1000	1000	1000	1000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	0
+Seccomp_filters:	0
+outer PID namespace: pid:[4026531836]
+unshare: unshare failed: Operation not permitted
+Namespace control exit=1
+         unshare-2301    [000] ...1.   230.050307: sys_unshare(unshare_flags: 20000000)
+         unshare-2301    [000] ...1.   230.050310: sys_unshare -> 0xffffffffffffffff
+Namespace control: guest-user-and-pid
+unshare version: unshare from util-linux 2.39.3
+AppArmor: unconfined
+Uid:	1000	1000	1000	1000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	0
+Seccomp_filters:	0
+outer PID namespace: pid:[4026531836]
+unshare: write failed /proc/self/uid_map: Operation not permitted
+Namespace control exit=1
+         unshare-2309    [000] ...1.   230.089154: sys_unshare(unshare_flags: 30000000)
+         unshare-2309    [000] ...1.   230.089241: sys_unshare -> 0x0
+Namespace control: guest-docker-default-without-container-filter
+unshare version: unshare from util-linux 2.39.3
+AppArmor: docker-default (enforce)
+Uid:	1000	1000	1000	1000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	0
+Seccomp_filters:	0
+outer PID namespace: pid:[4026531836]
+inner PID namespace: pid:[4026532232]
+inner PID=1 UID=0
+Namespace control exit=0
+         unshare-2318    [001] ...1.   230.143187: sys_unshare(unshare_flags: 30000000)
+         unshare-2318    [001] ...1.   230.143226: sys_unshare -> 0x0
+audit: type=1400 audit(1796194811.490:123): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=2315 comm="unshare" capability=21  capname="sys_admin"
+
+Independent guarded reader returned exactly 42 with catalog and signed object identity
+State PostgreSQL: 18.7 (Debian 18.7-1.pgdg13+5)
+Wrong state password: authentication rejected and server readiness blocked
+State schema migration receipts successful
+Phase 4 runner failed at line 26
+Phase 4 teardown verified: no project containers, volumes, bridges, firewall rules or private state
+PHASE4_RESULT=1
+The state authorization check reached the unrelated-database denial, then stopped while matching SQLSTATE in the libpq connection diagnostic.
+QEMU exit=0 after kernel powerdown. Guest overlay absent. Nonblocking lease reacquisition returned 0.

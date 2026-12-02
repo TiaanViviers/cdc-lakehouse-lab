@@ -1,0 +1,21 @@
+{
+  "path": "f/runtime/offline_probe",
+  "summary": "Offline runtime probe",
+  "tag": "lab-runtime",
+  "timeout": 20,
+  "value": {
+    "modules": [
+      {
+        "id": "probe",
+        "value": {
+          "type": "rawscript",
+          "language": "python3",
+          "tag": "lab-runtime",
+          "content": "",
+          "lock": "",
+          "input_transforms": {}
+        }
+      }
+    ]
+  }
+}

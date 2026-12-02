@@ -1,0 +1,129 @@
+EXP-034 bounded runtime excerpt, UTC 2026-12-01
+Trial E staged runtime files byte-checked against d475f2c565b18f8a96bc93a44c590b3a53ff7857
+Trial E repository archive SHA-256 f5b3e998eeaa8442196fe5797aff5e6e2ec4c4aa4235e71b06545c23116f3b1e
+Trial E ISO SHA-256 46a74f95541f96bb326aa2db6092530fc6b482d541094ff302ae1869f8d49761
+
+Recovery checkpoints
+A: absent Docker systemd units blocked seed bootstrap (PHASE4_RESULT=5).
+B: ttyS0 output ended before the result marker during serial getty startup.
+C: all three bridge preflights passed; UID 65534 could not read /lab/scripts/lake/client.py (PHASE4_RESULT=2).
+D: guarded reader returned 42, wrong state password blocked readiness, correct credentials reached CE v1.883.0 with successful migrations.
+D: the detailed API check incorrectly required its worker-local readiness flag in server mode (PHASE4_RESULT=1).
+A through D reached kernel powerdown with QEMU exit 0. C and D reported verified project teardown.
+A competing nonblocking flock probe during trial C returned 1.
+
+Trial E
+Host preflight: available RAM=9599 MiB CPUs=16 disk free=144863 MiB
+Verified trial E ISO SHA-256: OK
+Lease held: 6 vCPU / 5120 MiB / 20 GiB virtual disk; QEMU -nic none
+QEMU exit=0 after lease-held run
+Guest poweroff verified; releasing exclusive lease
+Phase 4 isolated guest ABI 6.8.0-147-generic, MemTotal KiB=5034500 UTC 2026-12-01T20:57:10Z
+Docker Engine 29.1.3
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+Guest Docker filesystem free KiB=15770560
+Loaded image: postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+Guest Docker filesystem free KiB=15143488
+Loaded image: chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+Guest Docker filesystem free KiB=14063224
+Loaded image: python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+Guest Docker filesystem free KiB=13881444
+Loaded image: public.ecr.aws/supabase/postgres-meta:v0.96.6
+Loaded image: postgres@sha256:eece53c7c4410fb9c6556a19b8e0f2d61708a5893e2aa0a1e3c716661374ab18
+Guest Docker filesystem free KiB=12473180
+Loaded image: ghcr.io/windmill-labs/windmill@sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89
+Guest Docker filesystem free KiB=6035052
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+Run label cdc-preflight-e8e862780adf
+All container ports unpublished
+peer DNS+TCP: PASS cdc-isolation-v1 (0.11s)
+host: PASS ETIMEDOUT (1.60s)
+host IPv6: PASS ETIMEDOUT (1.58s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.15s)
+IPv6: PASS ENETUNREACH (0.08s)
+delegated DNS positive: PASS 172.19.0.2 (0.23s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.09s)
+VPN IPv4: PASS ENETUNREACH (0.09s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+Run label cdc-preflight-e878494469dd
+All container ports unpublished
+peer DNS+TCP: PASS cdc-isolation-v1 (0.09s)
+host: PASS ETIMEDOUT (1.60s)
+host IPv6: PASS ETIMEDOUT (1.59s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.16s)
+IPv6: PASS ENETUNREACH (0.10s)
+delegated DNS positive: PASS 172.20.0.2 (0.20s)
+delegated DNS: PASS ESERVFAIL (0.08s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.10s)
+VPN IPv4: PASS ENETUNREACH (0.10s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+Run label cdc-preflight-c19fb51f5181
+All container ports unpublished
+peer DNS+TCP: PASS cdc-isolation-v1 (0.15s)
+host: PASS ETIMEDOUT (1.60s)
+host IPv6: PASS ETIMEDOUT (1.59s)
+LAN IPv4 positive: PASS cdc-isolation-v1 (0.08s)
+LAN IPv4: PASS ENETUNREACH (0.08s)
+IPv6 positive: PASS cdc-isolation-v1 (0.27s)
+IPv6: PASS ENETUNREACH (0.09s)
+delegated DNS positive: PASS 172.21.0.2 (0.08s)
+delegated DNS: PASS ESERVFAIL (0.10s)
+VPN IPv4 positive: PASS cdc-isolation-v1 (0.10s)
+VPN IPv4: PASS ENETUNREACH (0.09s)
+PASS: source bridge probes and required IPv4/IPv6 rules verified
+lake-bootstrap: 1.62 CPU, 1280 MiB
+state-migration: 2.75 CPU, 2176 MiB
+manual-or-scheduled-flow: 4.75 CPU, 3712 MiB
+flow-and-independent-reader: 5.12 CPU, 4096 MiB
+flow-with-both-client-slots: 5.49 CPU, 4480 MiB
+Peak plus guest reserve: 5.99 CPU, 4864 MiB
+Arithmetic fits 6 CPU / 4916 MiB guest
+lake-catalog id=bacdd7e279ce103f092a2342686282f5966d2c716e9eb6a17baf3b83622ef98c network=cf38f4329dd3286ea672c62fe4223d82035fa55a711897a04024253414cb8e17 platform=d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998 ports=unpublished
+object-store id=d514c2b8729176076177048998731bced97e6ec5ee6676828a814c352f580bfa network=d205b426f2edabb572a71150b918038b73212049a80ea6802ad62ba6f91c64c6 platform=340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+object-store id=5c94828ef29c8e8f839f2cbba808e61ca09f02c2183cc17a842bdddafe44dbc7 network=d205b426f2edabb572a71150b918038b73212049a80ea6802ad62ba6f91c64c6 platform=340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352 ports=unpublished
+retired bucket bootstrap: HTTP 403 InvalidAccessKeyId
+signed object identity read: HTTP 200
+Client cgroup {'memory.max': '402653184', 'memory.swap.max': '0', 'cpu.max': '37000 100000', 'pids.max': '64'} peaks {'memory.peak': '34594816', 'pids.peak': '37'}
+Independent guarded reader returned exactly 42 with catalog and signed object identity
+windmill-db id=0e760e1b52b748ac7dda462728649dbebffecd0f656b1d18be515788234d17e9 network=0021113ae72d9000c9a6ca6b5a3a7316ebd74339f16d2d6a22de63e6dff74684 platform=32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3 ports=unpublished
+State PostgreSQL: 18.7 (Debian 18.7-1.pgdg13+5)
+Wrong state password: authentication rejected and server readiness blocked
+windmill-server id=64975a02420bc2bd783eab2dd4b753adcbbdbae94a16d3d282b945ae57dda2e9 network=0021113ae72d9000c9a6ca6b5a3a7316ebd74339f16d2d6a22de63e6dff74684 platform=2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3 ports=unpublished
+State schema migration receipts successful
+CE v1.883.0
+Authenticated API state: degraded database healthy; workers=0; process readiness flag= False
+AF_INET local TCP passed; off-link TCP denied ENETUNREACH
+AF_INET6 local TCP passed; off-link TCP denied ENETUNREACH
+Network namespace checks: windmill-server -> windmill-db both address families
+AF_INET local TCP passed; off-link TCP denied ENETUNREACH
+AF_INET6 local TCP passed; off-link TCP denied ENETUNREACH
+Network namespace checks: windmill-db -> windmill-server both address families
+Guest Docker filesystem free KiB=5691236
+lake-catalog effective memory=402653184 swap=0 cpu=50000/100000 pids=64 fds=256; observed peak_bytes=77582336 peak_pids=12 cpu_use_usec=3365704
+object-store effective memory=536870912 swap=0 cpu=75000/100000 pids=96 fds=256; observed peak_bytes=119562240 peak_pids=13 cpu_use_usec=1480312
+windmill-db effective memory=536870912 swap=0 cpu=50000/100000 pids=64 fds=256; observed peak_bytes=182222848 peak_pids=21 cpu_use_usec=4038436
+windmill-server effective memory=805306368 swap=0 cpu=100000/100000 pids=128 fds=512; observed peak_bytes=128278528 peak_pids=54 cpu_use_usec=991181
+catalog-data allocated KiB=47784 stop=196608
+object-data allocated KiB=272 stop=98304
+windmill-data allocated KiB=76204 stop=524288
+windmill-server writable_bytes=307200 stop=134217728
+postgres|7
+Guest Engine security options ["name=apparmor","name=seccomp,profile=builtin","name=cgroupns"]
+user.max_user_namespaces = 19514
+kernel.apparmor_restrict_unprivileged_userns = 1
+windmill-worker-1  | ENABLE_UNSHARE_PID is set but unshare test failed.
+windmill-worker-1  | Error: unshare: unshare failed: Operation not permitted
+windmill-worker-1  | Flags: --user --map-root-user --pid --fork
+Worker exit=1 OOMKilled=false AppArmor=docker-default
+STOP: pinned worker exited before registration
+Phase 4 teardown verified: no project containers, volumes, bridges, firewall rules or private state
+PHASE4_RESULT=1
+[  378.054972] reboot: Power down
+Guest overlay absent after launcher exit. Nonblocking lease reacquisition returned 0.
+Host import sample: MemAvailable 4593036 KiB, SwapFree 27820 KiB, memory full PSI avg10 0.03.

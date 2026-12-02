@@ -19,29 +19,41 @@ INDEX_TYPE = "application/vnd.oci.image.index.v1+json"
 MANIFEST_TYPE = "application/vnd.oci.image.manifest.v1+json"
 
 
-STORAGE_IMAGES = {
+IMAGES = {
     "seaweedfs": (
-        "chrislusf/seaweedfs",
+        "docker.io/chrislusf/seaweedfs",
         "sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9",
         "sha256:340bc0cbb1eb0da6472bd45a7225dd9a48bae6d72771c98ead52200b5abd4352",
     ),
     "python": (
-        "library/python",
+        "docker.io/library/python",
         "sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c",
         "sha256:2986c55feb36e6cae00fa1fefb454283e4b33f35e75ff8bdd123b134130be301",
+    ),
+    "windmill": (
+        "ghcr.io/windmill-labs/windmill",
+        "sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89",
+        "sha256:2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3",
+    ),
+    "windmill-state": (
+        "docker.io/library/postgres",
+        "sha256:eece53c7c4410fb9c6556a19b8e0f2d61708a5893e2aa0a1e3c716661374ab18",
+        "sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3",
     ),
 }
 
 
 def stage(output, image="source"):
-    if image == "source":
-        repository, registry, index_digest, expected_manifest = REPOSITORY, REGISTRY, INDEX, None
+    repository, index_digest, expected_manifest = (
+        (REPOSITORY, INDEX, None) if image == "source" else IMAGES[image]
+    )
+    host, path = repository.split("/", 1)
+    if host == "ghcr.io":
+        registry = f"https://ghcr.io/v2/{path}"
+        token_url = f"https://ghcr.io/token?scope=repository:{path}:pull"
     else:
-        path, index_digest, expected_manifest = STORAGE_IMAGES[image]
-        repository = f"docker.io/{path}"
-        registry = f"https://registry-1.docker.io/v2/{path}"
-    path = repository.removeprefix("docker.io/")
-    token_url = f"https://auth.docker.io/token?service=registry.docker.io&scope=repository:{path}:pull"
+        registry = REGISTRY if image == "source" else f"https://registry-1.docker.io/v2/{path}"
+        token_url = f"https://auth.docker.io/token?service=registry.docker.io&scope=repository:{path}:pull"
     with urlopen(token_url, timeout=30) as response:
         token = json.load(response)["token"]
 
@@ -98,6 +110,6 @@ def stage(output, image="source"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new OCI archive outside version control")
-    parser.add_argument("--image", choices=("source", *STORAGE_IMAGES), default="source")
+    parser.add_argument("--image", choices=("source", *IMAGES), default="source")
     args = parser.parse_args()
     stage(args.output, args.image)

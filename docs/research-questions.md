@@ -186,6 +186,19 @@ R06, R07, R09, R15 and R29 have bounded standalone catalog and file-access evide
 
 R10–R12 and R14 remain open for the actual worker, Pipeline, triggers and failed publications. R13/R32 extend to atomic deferred materialization only after a worker demonstrates it. R33 has no paired efficiency/freshness measurement yet. [Proposed tests and ownership](../backlog/phase-4.md)
 
+### Phase 4 runtime admission (4.1)
+
+Trial M verified manual and scheduled Windmill execution, separate state
+identities, exact Python output and effective worker limits in the
+isolated 6-vCPU, 5-GiB guest. An approved exact-flag seccomp exception
+admitted worker UID/PID isolation under enforcing AppArmor. The original
+job records survived server and worker replacement. The workload DNS
+controls showed only internal lookups. R10 remains **OPEN** for a worker
+reading the shared DuckLake in 4.3. R15 gains worker resource and
+traffic evidence alongside the standalone catalog and object data path.
+Worker reads of actual Parquet during materialization remain **OPEN**.
+[EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
+
 ### Phase 4 offline output contract (4.2)
 
 R13 and R32 gain independent exact expectations for seven Silver and Gold
