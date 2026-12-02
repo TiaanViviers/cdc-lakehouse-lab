@@ -2,11 +2,11 @@
 
 - **Dates** 2026-12-01–02 UTC
 - **Research questions** R10, R15
-- **Status** Namespace blocker diagnosed and isolated control passed. Integrated job gate pending.
+- **Status** Scoped state roles, pinned worker and manual Flow verified in trial H. Scheduled Flow and replacement gate pending.
 - **Issue** [4.1 / #85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85)
 - **Operator** Codex
 - **Baseline** `97d64e7` for trial E, refreshed against `c73222f` from `main` for subsequent trials
-- **Guest runtime revisions** `d475f2c` (trial E) and `5604578` (trial G). See staged archive and ISO evidence.
+- **Guest runtime revisions** `d475f2c` (trial E), `5604578` (trial G) and `4993f94` (trial H). See the staged ISO evidence.
 
 ## Hypothesis
 
@@ -330,8 +330,10 @@ migrating with the valid one.
 Trial G verified server readiness and successful migration receipts with
 the non-superuser database owner. It then stopped on the harness's
 matching of the unrelated-database connection failure diagnostic. The
-follow-up gate expects a connection privilege denial in that diagnostic
-and SQLSTATE `42501` for statements issued after login.
+trial H observed the expected connection privilege denial. Both logins
+were denied access to cluster authentication data, and the worker role
+was denied schema DDL, mutation of migration receipts and switching
+to `postgres` by SQLSTATE `42501`.
 [Grant controls](../../tests/integration/windmill-runtime/state-grants.sh)
 
 ## Workload and traffic checks
@@ -365,10 +367,10 @@ and guest poweroff.
 | Internal connectivity and egress denial | The catalog, object and state bridges passed all existing host and cross-network IPv4/IPv6 controls and the delegated-DNS control. The actual server and PostgreSQL namespaces reached their peer in both address families and got `ENETUNREACH` for the off-link TCP controls. All service ports remained unpublished. |
 | Independent reader | Trials D and E returned exactly `42` after the guarded DuckLake attachment and signed S3 identity verification. The retired bucket bootstrap identity got `403 InvalidAccessKeyId`. Only lab bootstrap metadata and identity markers were written. |
 | State authentication and server health | Trials D and E returned PostgreSQL `18.7 (Debian 18.7-1.pgdg13+5)`. The server failed authentication and never became healthy with the wrong password. With valid credentials, it started as `CE v1.883.0`, recorded successful migrations and reported a healthy state database. The detailed API returned `degraded` with zero workers in trial E. |
-| Worker registration and process isolation | Blocked. Windmill's mandatory startup probe `unshare --user --map-root-user --pid --fork` returned `Operation not permitted`. The worker exited 1 before registration with `OOMKilled=false`. Engine reported built-in seccomp and AppArmor, and the worker reported the `docker-default` AppArmor profile. |
-| Job execution and retained history | The admission gate stopped before Flow deployment. Dependency and routing results, manual and scheduled parent/step IDs and timestamps, job-window traffic and worker cgroup samples remain pending. Replacing both containers and retrieving original job records also remains pending. |
+| Worker registration and process isolation | Trial E stopped at mandatory unshare with EPERM. Trial G isolated Docker seccomp and admitted the exact flags with enforcing AppArmor. Trial H registered one v1.883.0 worker in group `lab` under the exact rule. The worker reported `unshare` isolation and exactly `dependency` and `lab-runtime` tags. |
+| Job execution and retained history | Trial H completed the dependency job and manual Flow on the registered worker. The pinned interpreter returned exactly `42` and the job reported the observed parent worker's cgroup and a nested PID/user namespace. Schedule creation returned HTTP 400 before any tick or retained-state replacement. |
 | Teardown and lease | Trial E removed the project containers, named volumes, bridges, firewall rules and private state. The guest reported `PHASE4_RESULT=1`, QEMU exited 0 after kernel powerdown, and the launcher removed the overlay. Nonblocking reacquisition of the lease after exit returned 0. |
-| Offline and repository checks | Docker Compose 2.40.3 rendered the expected quotas and isolation options. The Flow payload matched the tagged API schema with `jsonschema 4.10.3`. Repository validation, repository-check self-tests, shell syntax, Python compilation and 68 unit tests passed. |
+| Offline and repository checks | Docker Compose 2.40.3 rendered the expected quotas and isolation options. The Flow payload matched the tagged API schema with `jsonschema 4.10.3`. Repository validation, repository-check self-tests, shell syntax, Python compilation and 76 unit tests passed after refreshing main. |
 
 ### Configured caps and observed pre-worker use
 
@@ -411,13 +413,36 @@ for `windmill.tar` and
 `821a7a8ae83cd5e19c74eed1a354aba7d751cb15095d7341258a7347479583ac`
 for `windmill-state.tar`. Wrapper hashes can change on restaging.
 
+### Trial H checkpoint
+
+Trial H admitted the scoped worker and recorded its dependency log, the
+manual parent and step receipts, and sampled worker resource use. The
+dependency job logged an empty requirements list. The manual step ran as
+PID 2 in the new namespace and returned the expected interpreter hash
+and value. The observer counted local and denied TCP attempts in both IP
+families and the loopback resolver returned one internal A answer and
+SERVFAIL for the external-domain control. The capture bound only to the
+bridge masters missed intra-bridge IPv4 packets. Updating the capture to
+include the guest-side bridge ports addresses that measurement gap.
+
+The observed schedule failure was HTTP 400. The tagged API resolves the
+schedule's run identity before persisting it and rejects reserved internal
+superadmin identities. It also defaults schedule parsing to legacy cron
+when no version is supplied. The next trial explicitly selects cron v2
+and the synthetic workspace's ordinary `g/all` group as the schedule
+principal. The scheduled acceptance and retained-history tests still
+require observation.
+[Trial H excerpt](evidence/EXP-034-manual-flow.txt)
+· [Tagged schedule API](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-api-schedule/src/lib.rs)
+· [Tagged run identity guard](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-common/src/auth.rs)
+
 ## Interpretation and follow-up
 
 The approved guest admitted the catalog, object store, Windmill state
 DB and server, including the independent reader. The measured startup
 and reader samples establish bounded operation through worker admission.
 Concurrent Flow and independent-reader use remains a configured
-allowance. Trial G attributed the worker's default-profile failure to Docker
+allowance. The independent reader is checked at stage boundaries. Trial G attributed the worker's default-profile failure to Docker
 seccomp and verified the exact exception with the pinned image.
 [Trial G namespace and migration excerpt](evidence/EXP-034-worker-controls.txt) [Docker default syscall policy](https://docs.docker.com/engine/security/seccomp/)
 · [Windmill isolation startup](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-worker/src/worker.rs)
@@ -425,5 +450,6 @@ seccomp and verified the exact exception with the pinned image.
 Keep 4.1 open at this boundary and retain the 4.3 dependency. R10 remains
 open for a registered worker and its eventual shared-lake read. R15
 retains the standalone data-path evidence and now has measured Phase 4
-resource data through server startup. Worker load, job traffic and
-independent file-backed reads during materialization remain open.
+resource data through server startup. Trial H adds measured worker startup and manual execution. The completed
+traffic, scheduled job and retained history checks, and file-backed
+reads during materialization remain open.
