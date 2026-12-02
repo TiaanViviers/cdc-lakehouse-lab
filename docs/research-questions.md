@@ -195,3 +195,14 @@ R15 has the standalone catalog and object data-path evidence and measured
 Phase 4 cgroups and consumption through server startup. Worker usage,
 job traffic and the materialization data path remain **OPEN**.
 [EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
+
+### Phase 4 offline output contract (4.2)
+
+R13 and R32 gain independent exact expectations for seven Silver and Gold
+relations at each certified fixture prefix. The held S03 view, the complete S04
+view, the later and replayed cuts, and all four supplemental generations matched
+offline. The checker rejected malformed or contradictory input and incorrect
+output, including a payment join that doubled item revenue. Deferred lake
+publication and replay remain **OPEN**. R33 gains a fixed output parity
+criterion and remains **OPEN** for the paired efficiency and freshness
+measurements. [Contract](materialization-contract.md) · [Offline experiment](experiments/EXP-035-materialization-oracles.md)

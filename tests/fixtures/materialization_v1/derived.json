@@ -1,0 +1,57 @@
+{
+  "S00": {
+    "order_lines": [[101, 1, 600], [201, 2, 500]],
+    "report_updated_minute": [0, 0],
+    "payment_features": [[1, 0, 0, 0], [2, 1, 500, 0]]
+  },
+  "S01": {
+    "order_lines": [[101, 1, 600], [102, 1, 500], [201, 2, 500]],
+    "report_updated_minute": [1, 0],
+    "payment_features": [[1, 0, 0, 0], [2, 1, 500, 0]]
+  },
+  "S02": {
+    "order_lines": [[101, 1, 900], [102, 1, 500], [201, 2, 500]],
+    "report_updated_minute": [2, 0],
+    "payment_features": [[1, 0, 0, 0], [2, 1, 500, 0]]
+  },
+  "S03": {
+    "order_lines": [[101, 1, 900], [201, 2, 500]],
+    "report_updated_minute": [2, 0],
+    "payment_features": [[1, 0, 0, 0], [2, 1, 500, 0]]
+  },
+  "S04": {
+    "order_lines": [[101, 1, 900], [201, 2, 500], [301, 1, 400]],
+    "report_updated_minute": [4, 0],
+    "payment_features": [[1, 1, 400, 4], [2, 1, 500, 0]]
+  },
+  "S05-A": {
+    "order_lines": [[101, 1, 1200], [201, 2, 500], [301, 1, 400]],
+    "report_updated_minute": [5, 0],
+    "payment_features": [[1, 1, 400, 4], [2, 1, 500, 0]]
+  },
+  "S05": {
+    "order_lines": [[101, 1, 1200], [201, 2, 500], [301, 1, 400]],
+    "report_updated_minute": [5, 0],
+    "payment_features": [[1, 2, 600, 5], [2, 1, 500, 0]]
+  },
+  "S04-rollback-after-A": {
+    "order_lines": [[101, 1, 1200], [201, 2, 500]],
+    "report_updated_minute": [5, 0],
+    "payment_features": [[1, 0, 0, 0], [2, 1, 500, 0]]
+  },
+  "S04-rollback-after-B": {
+    "order_lines": [[101, 1, 1200], [201, 2, 500]],
+    "report_updated_minute": [5, 0],
+    "payment_features": [[1, 1, 200, 5], [2, 1, 500, 0]]
+  },
+  "repeated-key": {
+    "order_lines": [[101, 1, 1500], [201, 2, 500], [301, 1, 400]],
+    "report_updated_minute": [7, 0],
+    "payment_features": [[1, 2, 600, 5], [2, 1, 500, 0]]
+  },
+  "zero-payments": {
+    "order_lines": [[101, 1, 600], [201, 2, 500]],
+    "report_updated_minute": [0, 0],
+    "payment_features": [[1, 0, 0, 0], [2, 0, 0, 0]]
+  }
+}
