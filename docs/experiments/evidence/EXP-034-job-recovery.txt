@@ -50,3 +50,21 @@ windmill-db effective memory=536870912 swap=0 cpu=50000/100000 pids=64 fds=256; 
 windmill-server effective memory=805306368 swap=0 cpu=100000/100000 pids=128 fds=512; observed peak_bytes=161230848 peak_pids=54 cpu_use_usec=1572034
 windmill-worker effective memory=1610612736 swap=0 cpu=200000/100000 pids=128 fds=512; observed peak_bytes=138985472 peak_pids=52 cpu_use_usec=665881
 QEMU exit=0 after kernel powerdown. Guest overlay absent. Nonblocking lease reacquisition returned 0.
+
+Trial K runtime revision 9b655a0b23aa73eeec1d3a8f805af506971ecb24
+Trial K ISO SHA-256 bad9218743cb9b953a2f7d03df80bc317cd56d832a4efa7e352a78a59e249eef
+Registered worker wk-lab-e554d42bb07b-jcSNg v1.883.0 unshare
+Scheduled queue {"id": "01a235b9-c832-9471-21e5-3add81ad6fdb", "tag": "lab-runtime", "job_kind": "flow", "scheduled_for": "2026-12-02T07:48:35Z", "created_at": "2026-12-02T07:48:17.573419Z", "schedule_path": "f/runtime/offline_tick"}
+Registered worker wk-lab-afe7b127ed46-kafNo v1.883.0 unshare
+Original dependency and both parent/step records retained after replacement
+Persisted routing receipts matched after replacement.
+Bridge packets {"ipv4": 38, "ipv6": 25591} drops 0
+Guest destination attempts by phase {"deployment": {"delegated_dns": 2, "internal_ipv4": 2, "internal_ipv6": 4, "loopback": 10}, "manual": {"loopback": 6}, "observer-controls": {"delegated_dns": 4, "internal_ipv4": 2, "internal_ipv6": 2, "loopback": 10, "off_link_ipv4": 2, "off_link_ipv6": 2}, "replacement": {"delegated_dns": 22, "internal_ipv4": 14, "internal_ipv6": 32, "loopback": 79}, "replacement-controls": {"internal_ipv4": 2, "internal_ipv6": 3, "loopback": 102, "off_link_ipv4": 2, "off_link_ipv6": 2}, "retention": {"delegated_dns": 10, "internal_ipv4": 8, "internal_ipv6": 29, "loopback": 157}, "scheduled": {"delegated_dns": 2, "loopback": 85}, "server-startup": {"delegated_dns": 13, "internal_ipv4": 7, "internal_ipv6": 17, "loopback": 196}, "worker-controls": {"internal_ipv4": 2, "internal_ipv6": 4, "loopback": 9, "off_link_ipv4": 2, "off_link_ipv6": 2}, "worker-startup": {"delegated_dns": 9, "internal_ipv4": 5, "internal_ipv6": 11, "loopback": 134}} trace overruns 0 pending 0
+STOP: capture controls, completeness or offline job destination check failed
+STOP: traffic observer incomplete or saw unexpected egress
+Phase 4 teardown verified: no project containers, volumes, bridges, firewall rules or private state
+PHASE4_RESULT=1
+Only the explicit controls attempted off-link destinations. All off-link TCP controls were denied.
+Deployment and scheduled phases each showed two Docker resolver socket events from tokio-rt-worker.
+Those events show the resolver address, not the DNS question. The offline job DNS gate remained open.
+Kernel poweroff, QEMU exit 0, overlay removal and lease reacquisition verified.

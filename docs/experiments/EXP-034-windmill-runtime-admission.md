@@ -2,7 +2,7 @@
 
 - **Dates** 2026-12-01–02 UTC
 - **Research questions** R10, R15
-- **Status** Trial J verified scoped state, both Flow triggers and retained job history. Loss-free traffic gate pending.
+- **Status** Both Flow triggers and retained job history verified. Workload DNS attribution pending.
 - **Issue** [4.1 / #85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85)
 - **Operator** Codex
 - **Baseline** `97d64e7` for trial E, refreshed against `c73222f` from `main` for subsequent trials
@@ -463,10 +463,16 @@ observed that cap, zero swap, 2 CPUs, 128 PIDs and soft/hard FDs of 512.
 The observer caught both IP families and drained without trace overruns
 or pending trace events. It reported 341 packet drops and attributed
 controlled socket destinations to unrelated guest processes. These
-results leave the traffic gate open. The next trial tests socket address
-length checks and reads explicit connect and sendto addresses before the
-kernel copies them. It uses a larger bounded observer receive buffer and
-records ingress onto the guest-side veths.
+results left the traffic gate open. Trial K checked socket address
+lengths, read explicit connect and sendto addresses before the kernel
+copied them, and used a larger bounded ingress buffer. It observed 38
+IPv4 and 25,591 IPv6 packets with no packet drops, trace overruns or
+pending events. Only the controlled IPv4 and IPv6 denial probes
+attempted off-link TCP. The deployment and scheduled windows each had
+two Docker-resolver socket events from `tokio-rt-worker`. Socket metadata
+establishes the resolver destination. The follow-up trial observes
+question names from the actual worker and server loopback interfaces
+and requires calibrated, loss-free capture for the workload windows.
 [Linux 6.8 socket paths](https://github.com/torvalds/linux/blob/v6.8/net/socket.c)
 · [Linux 6.8 address structure](https://github.com/torvalds/linux/blob/v6.8/include/linux/socket.h)
 
@@ -485,5 +491,6 @@ Keep 4.1 open at this boundary and retain the 4.3 dependency. R10 remains
 open for a registered worker and its eventual shared-lake read. R15
 retains the standalone data-path evidence and now has measured Phase 4
 resource data through server startup. Trial J adds measured worker startup, manual and scheduled execution,
-and retained state after replacement. Loss-free traffic evidence and the
-materialization data path remain open.
+and retained state after replacement. Trial K adds loss-free bridge and
+socket evidence. Workload DNS attribution and the materialization data
+path remain open.
