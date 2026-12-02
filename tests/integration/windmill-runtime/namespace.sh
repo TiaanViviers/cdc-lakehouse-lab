@@ -2,6 +2,7 @@
 # Namespace attribution in the already verified disconnected Phase 4 guest.
 set -Eeuo pipefail
 image=${1:?pinned worker image required}
+profile=${2:?verified worker profile required}
 trace_root=/sys/kernel/tracing
 mounted=0
 instance=
@@ -17,8 +18,8 @@ if ! mountpoint -q "$trace_root"; then
     mount -t tracefs -o nodev,nosuid,noexec tracefs "$trace_root"
     mounted=1
 fi
+mkdir "$trace_root/instances/cdc41-namespace"
 instance="$trace_root/instances/cdc41-namespace"
-mkdir "$instance"
 echo 16 > "$instance/buffer_size_kb"
 echo 0 > "$instance/tracing_on"
 for event in sys_enter_unshare sys_exit_unshare; do
@@ -42,29 +43,36 @@ same_flags=(--user --map-root-user --pid --fork)
 unprivileged=(setpriv --reuid=1000 --regid=1000 --clear-groups
     --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs)
 run_case() {
-    local label=$1 rc=0
-    shift
+    local label=$1 expected=$2 rc=0
+    shift 2
     echo "Namespace control: $label"
     : > "$instance/trace"
     echo 1 > "$instance/tracing_on"
     timeout -k 1s 8s "$@" || rc=$?
     echo 0 > "$instance/tracing_on"
     echo "Namespace control exit=$rc"
-    awk '/unshare-[0-9]+.*sys_(enter|exit)_unshare/ {print; found++}
+    awk '/unshare-[0-9]+.*sys_(enter_|exit_)?unshare/ {print; found++}
          END {if (!found) print "No unshare syscall trace event"}' "$instance/trace"
-    ((rc < 124))
+    [[ $rc == "$expected" ]]
 }
-run_case docker-default docker run --rm --network none --pull never --user 1000:1000 \
-    --cap-drop ALL --security-opt no-new-privileges:true --pids-limit 24 --cpus .5 \
-    --memory 96m --memory-swap 96m --ulimit nofile=128:128 --log-driver none \
-    --entrypoint /bin/sh "$image" -ec "$probe" probe "${same_flags[@]}"
-run_case guest-pid-with-capability sh -ec "$probe" probe --pid --fork
-run_case guest-pid-without-capability "${unprivileged[@]}" sh -ec "$probe" probe --pid --fork
-run_case guest-user-and-pid "${unprivileged[@]}" sh -ec "$probe" probe "${same_flags[@]}"
+container=(docker run --rm --network none --pull never --user 1000:1000
+    --cap-drop ALL --security-opt no-new-privileges:true --pids-limit 24 --cpus .5
+    --memory 96m --memory-swap 96m --ulimit nofile=128:128 --log-driver none
+    --entrypoint /bin/sh)
+run_case docker-default 1 "${container[@]}" "$image" -ec "$probe" probe "${same_flags[@]}"
+run_case docker-exact-rule 0 "${container[@]}" --security-opt "seccomp=$profile" "$image" \
+    -ec "$probe" probe "${same_flags[@]}"
+run_case docker-extra-net-denied 1 "${container[@]}" --security-opt "seccomp=$profile" "$image" \
+    -ec "$probe" probe "${same_flags[@]}" --net
+run_case docker-user-only-denied 1 "${container[@]}" --security-opt "seccomp=$profile" "$image" \
+    -ec "$probe" probe --user --map-root-user
+run_case guest-pid-with-capability 0 sh -ec "$probe" probe --pid --fork
+run_case guest-pid-without-capability 1 "${unprivileged[@]}" sh -ec "$probe" probe --pid --fork
+run_case guest-user-and-pid 1 "${unprivileged[@]}" sh -ec "$probe" probe "${same_flags[@]}"
 if command -v aa-exec >/dev/null; then
-    run_case guest-docker-default-without-container-filter aa-exec -p docker-default -- \
+    run_case guest-docker-default-without-container-filter 0 aa-exec -p docker-default -- \
         "${unprivileged[@]}" sh -ec "$probe" probe "${same_flags[@]}"
 else
     echo 'AppArmor-only comparison unavailable: aa-exec absent'
 fi
-journalctl -k -b --no-pager -o cat -g 'apparmor="DENIED".*(userns|comm="unshare"|comm="setpriv")' -n 8 || true
+SYSTEMD_COLORS=0 journalctl -k -b --no-pager -o cat -g 'apparmor="DENIED".*(userns|comm="unshare"|comm="setpriv")' -n 8 || true

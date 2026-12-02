@@ -1,7 +1,7 @@
 """Submit and reconcile the bounded Flow cases from the server's network namespace."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
 import sys
@@ -15,6 +15,12 @@ WORKSPACE = "lab_runtime"
 PREFIX = f"/w/{WORKSPACE}"
 FLOW = "f/runtime/offline_probe"
 SCHEDULE = "f/runtime/offline_tick"
+EXPECTED_LIMITS = {
+    "cpu.max": "200000 100000",
+    "memory.max": "1610612736",
+    "memory.swap.max": "0",
+    "pids.max": "128",
+}
 PYTHON_SHA = "e74c565bbccaaf3c2ec6527962890418ab6fe740c19129b02ae1b7effc322230"
 
 
@@ -55,7 +61,7 @@ class Run:
         UUID(job_id)
         return self.get(f"{PREFIX}/jobs_u/completed/get/{job_id}", allow_missing=True)
 
-    def submit(self, root, out, outer_namespace):
+    def submit(self, root, out, worker_context):
         self.request("POST", "/workspaces/create", {"id": WORKSPACE, "name": "Lab runtime"})
         self.request("POST", f"{PREFIX}/folders/create", {"name": "runtime"})
         flow = json.loads((root / "flow.json").read_text())
@@ -63,14 +69,22 @@ class Run:
         self.request("POST", f"{PREFIX}/flows/create", flow)
         deploy = self.get(f"{PREFIX}/flows/deployment_status/p/{FLOW}")
         dependency = wait_for(lambda: self.completed(deploy["job_id"]), 30, "deployment dependency")
-        expect(dependency["success"], "deployment dependency failed")
-        print("Deployment dependency", json.dumps(identity(dependency)), flush=True)
+        logs = self.get(f"{PREFIX}/jobs_u/get_completed_logs_tail/{dependency['id']}")
+        expect(isinstance(logs, str) and 0 < len(logs) <= 20000, "dependency log absent or oversized")
+        # The fixture is synthetic. The guest redactor still filters this bounded excerpt.
+        print("Deployment dependency log", json.dumps(logs[:4000]), flush=True)
+        expect(dependency["success"] and dependency["tag"] == "dependency"
+               and dependency["job_kind"] == "flowdependencies" and not deploy["lock_error_logs"],
+               "deployment dependency failed or was routed incorrectly")
+        print("Deployment dependency", json.dumps(identity(dependency, timed=True)), flush=True)
 
         reply = self.request("POST", f"{PREFIX}/jobs/run/f/{FLOW}", {})
         manual_id = str(UUID(reply.decode().strip().strip('"')))
-        manual = self.prove(manual_id, None, outer_namespace, 20)
+        print("Manual enqueue acknowledged", manual_id, datetime.now(timezone.utc).isoformat(), flush=True)
+        manual = self.prove(manual_id, None, worker_context, 20)
+        target_tick = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(seconds=18)
         self.request("POST", f"{PREFIX}/schedules/create", {
-            "path": SCHEDULE, "schedule": "0 * * * * *", "timezone": "UTC",
+            "path": SCHEDULE, "schedule": f"{target_tick.second} * * * * *", "timezone": "UTC",
             "script_path": FLOW, "is_flow": True, "enabled": True, "args": {},
             "tag": "lab-runtime", "no_flow_overlap": True,
         })
@@ -84,31 +98,42 @@ class Run:
 
             queued = wait_for(tick, 15, "schedule queue insertion")
             tick_id = queued["id"]
-            expect(tick_id != manual_id, "manual and scheduled job IDs match")
+            expect(tick_id != manual_id and queued.get("running") is False
+                   and datetime.fromisoformat(queued["scheduled_for"]) == target_tick,
+                   "scheduled queue ID, state or cron time mismatch")
             print("Scheduled queue", json.dumps(identity(queued)), flush=True)
-            scheduled = self.prove(tick_id, SCHEDULE, outer_namespace, 80)
+            scheduled = self.prove(tick_id, SCHEDULE, worker_context, 50)
+            expect(datetime.fromisoformat(scheduled[0]["started_at"]) >= target_tick,
+                   "scheduled Flow started before its cron tick")
         finally:
             self.request("POST", f"{PREFIX}/schedules/setenabled/{SCHEDULE}", {"enabled": False})
-        expect(manual[1]["worker"] == scheduled[1]["worker"], "steps routed to different workers")
-        out.write_text(json.dumps(manual + scheduled))
+        out.write_text(json.dumps([identity(dependency, include_result=True)] + manual + scheduled))
 
-    def prove(self, job_id, schedule, outer_namespace, seconds):
+    def prove(self, job_id, schedule, worker_context, seconds):
         parent = wait_for(lambda: self.completed(job_id), seconds, "Flow completion")
-        expect(parent["success"] and parent.get("schedule_path") == schedule, "parent result or trigger mismatch")
+        expect(parent["success"] and parent["tag"] == "lab-runtime"
+               and parent.get("schedule_path") == schedule, "parent result, tag or trigger mismatch")
         module, = parent["flow_status"]["modules"]
         expect(module["type"] == "Success", "Flow step did not succeed")
         child = wait_for(lambda: self.completed(module["job"]), 4, "completed step record")
         expect(child["success"] and child["parent_job"] == job_id and child["tag"] == "lab-runtime",
                "child status, parent link or tag mismatch")
-        expect(child["worker"] == parent["worker"], "parent and step worker differ")
         result = child["result"]
         expect(
             result == parent["result"]
             and result["total"] == 42 and result["python_version"] == "3.12.16"
             and result["python_sha256"] == PYTHON_SHA and result["pid"] > 0
             and re.fullmatch(r"pid:\[\d+\]", result["pid_namespace"])
-            and result["pid_namespace"] != outer_namespace,
-            "exact payload or step PID namespace mismatch",
+            and result["pid_namespace"] != worker_context["pid_namespace"]
+            and result["user_namespace"] != worker_context["user_namespace"]
+            and result["net_namespace"] == worker_context["net_namespace"]
+            and len(result["process_namespace_pids"]) == 2
+            and result["process_namespace_pids"][-1] == result["pid"]
+            and result["no_new_privileges"] == 1 and result["seccomp"] == 2
+            and result["nofile"] == [512, 512]
+            and result["cgroup_inode"] == worker_context["cgroup_inode"]
+            and result["cgroup"] == EXPECTED_LIMITS,
+            "exact payload or step isolation/resource mismatch",
         )
         records = [identity(job, include_result=True) for job in (parent, child)]
         print("Completed Flow", json.dumps(records), flush=True)
@@ -118,15 +143,16 @@ class Run:
         for record in json.loads(saved.read_text()):
             actual = self.completed(record["id"])
             expect(actual and identity(actual, include_result=True) == record, "original job record changed")
-        print("Original manual and scheduled parent/step records retained after replacement", flush=True)
+        print("Original dependency and both parent/step records retained after replacement", flush=True)
 
 
-def identity(job, *, include_result=False):
+def identity(job, *, include_result=False, timed=False):
     keys = ("id", "tag", "job_kind", "scheduled_for", "created_at", "started_at", "completed_at",
             "duration_ms", "worker", "parent_job", "schedule_path", "success")
-    if include_result:
+    if include_result or timed:
         stamps = [datetime.fromisoformat(job[key]) for key in ("created_at", "started_at", "completed_at")]
         expect(stamps == sorted(stamps), "non-monotonic job timestamps")
+    if include_result:
         keys += ("result",)
     return {key: job[key] for key in keys if key in job}
 
@@ -135,7 +161,7 @@ def main():
     token_file, mode, evidence, *arguments = sys.argv[1:]
     run = Run(Path(token_file).read_text().strip())
     if mode == "submit":
-        run.submit(Path(__file__).parent, Path(evidence), arguments[0])
+        run.submit(Path(__file__).parent, Path(evidence), json.loads(Path(arguments[0]).read_text()))
     elif mode == "reconcile":
         run.reconcile(Path(evidence))
     else:

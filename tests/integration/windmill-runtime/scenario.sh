@@ -83,13 +83,16 @@ import json, sys
 workers = json.load(sys.stdin)
 assert len(workers) == 1 and workers[0]["worker_group"] == "lab"
 assert set(workers[0]["custom_tags"]) == {"lab-runtime", "dependency"}
+assert "1.883.0" in workers[0]["wm_version"]
 ' <<<"$workers" 2>/dev/null; then
+            worker_name=$(jq -er '.[0].worker' <<<"$workers")
             python3 -c 'import json,sys; w=json.load(sys.stdin)[0]; print("Registered worker", w["worker"], w["wm_version"], w.get("job_isolation"))' <<<"$workers"
             break
         fi
         sleep 1
     done
     ((i < 45)) || die "worker did not register with exact group and tags"
+    [[ $(docker_local inspect -f '{{.AppArmorProfile}} {{.HostConfig.CapDrop}}' "$worker") == 'docker-default [ALL]' ]]
     inspect_service windmill-worker "$WINDMILL_STATE_ID" 2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3
     service_network windmill-worker windmill-db 5432
     service_network windmill-worker windmill-server 8000
@@ -131,7 +134,16 @@ for ((i=0; i<20; i++)); do
     sleep .1
 done
 [[ -f $work/capture-ready ]] || die "bounded capture did not start"
-ns_api submit "$work/job-records.json" "$(readlink "/proc/$(pid_of "$worker")/ns/pid")" &
+python3 - "$(pid_of "$worker")" >"$work/worker-context.json" <<'PYCONTEXT'
+import json, os, pathlib, sys
+proc = pathlib.Path("/proc") / sys.argv[1]
+path = (proc / "cgroup").read_text().split("0::", 1)[1].strip()
+context = {f"{kind}_namespace": os.readlink(proc / "ns" / kind) for kind in ("pid", "user", "net")}
+context["cgroup_inode"] = pathlib.Path("/sys/fs/cgroup", path.lstrip("/")).stat().st_ino
+print(json.dumps(context))
+PYCONTEXT
+ns_api submit "$work/job-records.json" "$work/worker-context.json" \
+    > >(python3 "$suite/redact.py" "$state") 2>&1 &
 jobs_pid=$!
 while kill -0 "$jobs_pid" 2>/dev/null; do
     sample
@@ -139,6 +151,23 @@ while kill -0 "$jobs_pid" 2>/dev/null; do
 done
 wait "$jobs_pid"
 jobs_pid=
+route_receipts() {
+    local job_ids
+    job_ids=$(python3 - "$work/job-records.json" <<'PYIDS'
+import json, sys
+from uuid import UUID
+with open(sys.argv[1]) as evidence:
+    ids = [str(UUID(record["id"])) for record in json.load(evidence)]
+assert len(set(ids)) == len(ids) == 5
+print(",".join("'" + job_id + "'" for job_id in ids))
+PYIDS
+)
+    state_query "SELECT id, worker FROM v2_job_completed WHERE id IN ($job_ids) ORDER BY id"
+}
+route_receipts > "$work/routes"
+[[ $(wc -l < "$work/routes") == 5 && $(cut -d '|' -f2 "$work/routes" | sort -u) == "$worker_name" ]]
+echo 'All five persisted job IDs routed to the single registered worker.'
+cat "$work/routes"
 kill -TERM "$trace_pid"
 wait "$trace_pid"
 trace_pid=
@@ -157,5 +186,7 @@ start_worker
 [[ $(docker_local volume inspect -f '{{.Name}} {{.Mountpoint}}' "${project}_windmill-data") == "$retained" ]]
 timeout -k 2s 20s nsenter --target "$(pid_of "$server")" --net \
     python3 "$suite/flows.py" "$WINDMILL_API_ADMIN_FILE" reconcile "$work/job-records.json"
+route_receipts | cmp -s "$work/routes" -
+echo 'Persisted routing receipts matched after replacement.'
 sample
 lake_read

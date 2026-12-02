@@ -103,6 +103,9 @@ services:
 
   windmill-worker:
     <<: *windmill
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:${WINDMILL_WORKER_SECCOMP_FILE:?set the verified worker-only profile}
     environment:
       MODE: worker
       NUM_WORKERS: "1"

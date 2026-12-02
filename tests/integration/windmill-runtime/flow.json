@@ -10,6 +10,7 @@
         "value": {
           "type": "rawscript",
           "language": "python3",
+          "tag": "lab-runtime",
           "content": "",
           "lock": "",
           "input_transforms": {}

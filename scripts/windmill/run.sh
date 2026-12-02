@@ -49,7 +49,9 @@ mem_kib=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
 [[ -z $(docker_local ps -aq) && -z $(docker_local volume ls -q) && -z $(docker_local image ls -q) ]]
 network_baseline=$(docker_local network ls --no-trunc -q | sort)
 echo "Phase 4 isolated guest ABI $(uname -r), MemTotal KiB=$mem_kib UTC $(date -u +%FT%TZ)"
-docker_local version --format 'Docker Engine {{.Server.Version}}'
+[[ $(docker_local version --format '{{.Server.Version}}') == 29.1.3 && $(uname -m) == x86_64 ]] ||
+    die "worker seccomp baseline was reviewed for Docker Engine 29.1.3 on amd64"
+echo 'Docker Engine 29.1.3'
 docker_local compose version
 require_free_space
 (cd "$media" && sha256sum -c SHA256SUMS &&
@@ -61,6 +63,7 @@ export CATALOG_REPO_DIR=$PWD CATALOG_SCENARIO_DIR="$PWD/$suite"
 export CATALOG_STAGE_DIR="$work/stage" CATALOG_COORD_DIR="$work/coord" CATALOG_ADMIN_FILE="$state/admin"
 export S3_IDENTITIES_FILE="$state/bootstrap.json"
 export WINDMILL_STATE_ADMIN_FILE="$state/state-admin" WINDMILL_SERVER_DB_URL_FILE="$state/server-url"
+export WINDMILL_WORKER_SECCOMP_FILE="$work/worker-seccomp.json"
 export WINDMILL_WORKER_DB_URL_FILE="$state/worker-url" WINDMILL_API_ADMIN_FILE="$state/api-admin"
 unset LAKE_CATALOG_ID LAKE_OBJECTS_ID WINDMILL_STATE_ID
 bridges=()
@@ -115,7 +118,10 @@ verify_image windmill-state docker.io/library/postgres@sha256:eece53c7c4410fb9c6
 verify_image windmill ghcr.io/windmill-labs/windmill@sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89 \
     2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3
 
-bash "$suite/namespace.sh" ghcr.io/windmill-labs/windmill@sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89
+python3 scripts/windmill/worker-seccomp.py "$media/docker-29.1.3-seccomp.json" "$WINDMILL_WORKER_SECCOMP_FILE"
+bash "$suite/namespace.sh" \
+    ghcr.io/windmill-labs/windmill@sha256:f7eda36e78ba3df7ff566ff0a02b9af90d46311fca674b33d20de062efeacd89 \
+    "$WINDMILL_WORKER_SECCOMP_FILE"
 
 mkdir "$CATALOG_COORD_DIR"
 mount -t tmpfs -o size=1m,nr_inodes=64,uid=65534,gid=65534,mode=0700,nodev,nosuid,noexec tmpfs "$CATALOG_COORD_DIR"
@@ -129,13 +135,14 @@ chmod -R a+rX "$CATALOG_STAGE_DIR"
 chmod a+x "$CATALOG_STAGE_DIR/duckdb"
 python3 tests/integration/seaweedfs/credentials.py "$state"
 chown 1000:1000 "$state/"{bootstrap,runtime}.json
-for path in "$CATALOG_ADMIN_FILE" "$state/writer" "$state/reader" "$WINDMILL_STATE_ADMIN_FILE" "$WINDMILL_API_ADMIN_FILE"; do
+for path in "$CATALOG_ADMIN_FILE" "$state/writer" "$state/reader" "$WINDMILL_STATE_ADMIN_FILE" \
+    "$WINDMILL_API_ADMIN_FILE" "$state/server-password" "$state/worker-password"; do
     openssl rand -hex 24 > "$path"
 done
 chown 999:999 "$CATALOG_ADMIN_FILE" "$WINDMILL_STATE_ADMIN_FILE"
 cat /proc/sys/kernel/random/uuid > "$state/catalog-id"
-printf 'postgresql://postgres:wrong-password-control@windmill-db:5432/windmill\n' > "$WINDMILL_SERVER_DB_URL_FILE"
-printf 'postgresql://postgres:%s@windmill-db:5432/windmill\n' "$(<"$WINDMILL_STATE_ADMIN_FILE")" > "$WINDMILL_WORKER_DB_URL_FILE"
+printf 'postgresql://wm41_server:wrong-password-control@windmill-db:5432/windmill\n' > "$WINDMILL_SERVER_DB_URL_FILE"
+printf 'postgresql://wm41_worker:%s@windmill-db:5432/windmill\n' "$(<"$state/worker-password")" > "$WINDMILL_WORKER_DB_URL_FILE"
 chown 1000:1000 "$WINDMILL_SERVER_DB_URL_FILE" "$WINDMILL_WORKER_DB_URL_FILE" "$WINDMILL_API_ADMIN_FILE"
 
 modprobe br_netfilter
@@ -246,10 +253,25 @@ lake_read
 compose up --no-build --pull never -d --wait --wait-timeout 90 windmill-db
 inspect_service windmill-db "$WINDMILL_STATE_ID" 32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3
 inspect_volume windmill-db windmill-data /var/lib/postgresql
-state_query() {
+state_sql() {
     compose exec -T --user postgres windmill-db \
-        psql -Xwq -v ON_ERROR_STOP=1 -d windmill -Atc "$1"
+        psql -Xwq -v ON_ERROR_STOP=1 -d windmill -At "$@"
 }
+state_query() { state_sql -c "$1"; }
+state_login() {
+    local identity=$1
+    shift
+    compose exec -T --user postgres windmill-db sh -ec '
+        read -r PGPASSWORD
+        export PGPASSWORD
+        exec psql -Xwq -h 127.0.0.1 -v VERBOSITY=sqlstate -v ON_ERROR_STOP=1 -At "$@"
+    ' state-login -U "wm41_$identity" "$@" < "$state/$identity-password"
+}
+{
+    printf '\\set server_password %s\n\\set worker_password %s\n' \
+        "$(<"$state/server-password")" "$(<"$state/worker-password")"
+    cat config/windmill/state-roles.sql
+} | state_sql
 version=$(state_query 'SHOW server_version')
 [[ $version == '18.7'* ]]
 printf 'State PostgreSQL: %s\n' "$version"
@@ -262,7 +284,8 @@ grep -qi 'password authentication failed' "$work/bad-server"
 [[ $(docker_local inspect -f '{{.State.Health.Status}}' "$(compose ps -aq windmill-server)") != healthy ]]
 echo 'Wrong state password: authentication rejected and server readiness blocked'
 compose rm -fs windmill-server
-cat "$WINDMILL_WORKER_DB_URL_FILE" > "$WINDMILL_SERVER_DB_URL_FILE"
+printf 'postgresql://wm41_server:%s@windmill-db:5432/windmill\n' \
+    "$(<"$state/server-password")" > "$WINDMILL_SERVER_DB_URL_FILE"
 if ! compose up --no-build --pull never -d --wait --wait-timeout 150 windmill-server; then
     compose logs --no-color --tail 20 windmill-server | python3 "$suite/redact.py" "$state"
     die "pinned server did not reach readiness with valid state credentials"
@@ -270,4 +293,5 @@ fi
 inspect_service windmill-server "$WINDMILL_STATE_ID" 2034afd2004f01c81ba4cc7457c3524d7fef23469bb49077a6be432ea88b6ac3
 [[ $(state_query 'SELECT count(*) > 0 AND bool_and(success) FROM _sqlx_migrations') == t ]]
 echo 'State schema migration receipts successful'
+source "$suite/state-grants.sh"
 source "$suite/scenario.sh"
