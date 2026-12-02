@@ -1,12 +1,12 @@
 # EXP-034 — Windmill runtime resource admission
 
-- **Date** 2026-12-01 UTC
+- **Dates** 2026-12-01–02 UTC
 - **Research questions** R10, R15
-- **Status** Blocked at mandatory worker PID isolation
+- **Status** Namespace blocker diagnosed and isolated control passed. Integrated job gate pending.
 - **Issue** [4.1 / #85](https://github.com/TiaanViviers/cdc-lakehouse-lab/issues/85)
 - **Operator** Codex
-- **Baseline** `97d64e7` from updated `main`, branch `research/4.1-offline-windmill`
-- **Guest runtime revision** `d475f2c` (trial E, all 17 runtime files byte-checked against Git)
+- **Baseline** `97d64e7` for trial E, refreshed against `c73222f` from `main` for subsequent trials
+- **Guest runtime revisions** `d475f2c` (trial E) and `5604578` (trial G). See staged archive and ISO evidence.
 
 ## Hypothesis
 
@@ -224,7 +224,7 @@ the staged files. The Flow must independently report the executable hash.
    curl -fsSL --max-time 30 \
        https://raw.githubusercontent.com/moby/moby/fbf3ed25f893e6ce21336f1101590e40a13934f4/vendor/github.com/moby/profiles/seccomp/default.json \
        -o "$media/docker-29.1.3-seccomp.json"
-   python3 scripts/windmill/worker-seccomp.py "$media/docker-29.1.3-seccomp.json" "$scratch-seccomp.json"
+   python3 scripts/windmill/worker-seccomp.py "$media/docker-29.1.3-seccomp.json" "${scratch}-seccomp.json"
    git archive --format=tar HEAD > "$media/repo.tar"
    (cd "$media" && sha256sum *.tar *.zip *.whl *.gz docker-29.1.3-seccomp.json > SHA256SUMS && sha256sum -c SHA256SUMS)
    xorriso -as mkisofs -quiet -r -J -o "$iso" "$media"
@@ -307,24 +307,54 @@ bootstrap creates the catalog metadata and the signed object identity
 marker. The Flow has no analytical credentials and makes no lake writes.
 [Guest runner](../../scripts/windmill/run.sh)
 
-The state trial uses a generated SCRAM password scoped to a disposable
-PostgreSQL 18.7 cluster and a separate API bootstrap token. The pinned
-Windmill server must reject the wrong state password before it can prove
-version, live migration state and authenticated connectivity with the
-correct one. The runner verifies effective cgroups and dual-stack local
-TCP and off-link controls before worker admission. The worker requires unshare and uses the generated worker-only seccomp
-profile under Docker's default AppArmor enforcement.
+## State authorization
+
+The PostgreSQL 18.7 bootstrap principal creates the tagged release's
+`windmill_user` and `windmill_admin` group roles and two independent
+SCRAM logins. The server login owns only the disposable Windmill database
+and runs tagged migrations. The worker login assumes Windmill's
+`windmill_admin` database role for its direct queue SQL. That role has
+broad state access and bypasses row-level security in the dedicated state
+database. The worker receives read-only access to the SQLx migration
+receipts, which its startup uses to wait for a compatible server. Neither
+login has cluster superuser, role creation, database creation or
+replication attributes. The bootstrap password is mounted only in the
+state DB. The server rejects a wrong password for its own login before
+migrating with the valid one.
+[Tagged role initialization](https://github.com/windmill-labs/windmill/blob/v1.883.0/init-db-as-superuser.sql)
+· [Tagged startup](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/src/main.rs)
+· [Tagged migration wait](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-api/src/db.rs)
+· [PostgreSQL 18 role attributes](https://www.postgresql.org/docs/18/role-attributes.html)
+· [Lab grants](../../config/windmill/state-roles.sql)
+
+Trial G verified server readiness and successful migration receipts with
+the non-superuser database owner. It then stopped on the harness's
+matching of the unrelated-database connection failure diagnostic. The
+follow-up gate expects a connection privilege denial in that diagnostic
+and SQLSTATE `42501` for statements issued after login.
+[Grant controls](../../tests/integration/windmill-runtime/state-grants.sh)
+
+## Workload and traffic checks
 
 The Flow scenario verifies an exact fresh worker/group/tag, the deploy
 dependency job, an explicitly submitted job and one cron tick. It
 checks parent/step linkage, job timestamps, the expected Python hash,
-the distinct PID namespace and the result `42`. The job window samples
-resource use and counts packets on the internal bridges. After disabling
-the schedule, it recreates the server and worker and reconciles original
-job records against the same state volume. Each case is bounded and a
-failure exits through project teardown and isolated poweroff.
+the exact result `42`, and the Python process's PID/user namespaces,
+network namespace, cgroup and FD limit against guest observations and the
+expected caps. The guest traces IP connect and addressed-send attempts
+before routing, including Docker's loopback resolver, and counts packets
+on the three bridges. It counts controlled local successes, denied
+off-link attempts on both IP families and loopback DNS separately from
+deployment, manual, schedule and replacement phases. It retains
+destination counts and drop counters without retaining packet payloads.
+After disabling the schedule, it recreates the server and worker and
+reconciles original job records and persisted routing against the same
+state volume. Each case has a deadline, and failure goes through teardown
+and guest poweroff.
 [Scenario](../../tests/integration/windmill-runtime/scenario.sh)
 · [Flow checks](../../tests/integration/windmill-runtime/flows.py)
+· [Kernel probe interface](https://docs.kernel.org/trace/kprobetrace.html)
+· [Traffic collector](../../tests/integration/windmill-runtime/traffic.py)
 
 ## Expected results and actual observations
 
@@ -387,10 +417,9 @@ The approved guest admitted the catalog, object store, Windmill state
 DB and server, including the independent reader. The measured startup
 and reader samples establish bounded operation through worker admission.
 Concurrent Flow and independent-reader use remains a configured
-allowance. The worker error isolates the failure to namespace creation
-under the selected default container profiles. The evidence leaves
-attribution between the kernel and its seccomp and AppArmor controls
-open. [Docker default syscall policy](https://docs.docker.com/engine/security/seccomp/)
+allowance. Trial G attributed the worker's default-profile failure to Docker
+seccomp and verified the exact exception with the pinned image.
+[Trial G namespace and migration excerpt](evidence/EXP-034-worker-controls.txt) [Docker default syscall policy](https://docs.docker.com/engine/security/seccomp/)
 · [Windmill isolation startup](https://github.com/windmill-labs/windmill/blob/v1.883.0/backend/windmill-worker/src/worker.rs)
 
 Keep 4.1 open at this boundary and retain the 4.3 dependency. R10 remains

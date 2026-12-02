@@ -188,11 +188,12 @@ R10–R12 and R14 remain open for the actual worker, Pipeline, triggers and fail
 
 ### Phase 4 runtime admission (4.1)
 
-R10 remains **OPEN**. The pinned Windmill worker stopped at mandatory
-PID namespace initialization in the isolated 6-vCPU, 5-GiB guest.
-Registration, Flow execution and shared-lake reads remain unverified.
-R15 has the standalone catalog and object data-path evidence and measured
-Phase 4 cgroups and consumption through server startup. Worker usage,
+R10 remains **OPEN** for the shared-lake worker read. The namespace
+controls in the isolated 6-vCPU, 5-GiB guest attributed Docker's startup
+denial to its default seccomp filter. The approved exact-flag exception
+passed a disposable container control with enforcing AppArmor and zero
+outer capabilities. R15 has the standalone catalog and object data-path
+evidence and measured Phase 4 use through server startup. Flow execution,
 job traffic and the materialization data path remain **OPEN**.
 [EXP-034](experiments/EXP-034-windmill-runtime-admission.md)
 
